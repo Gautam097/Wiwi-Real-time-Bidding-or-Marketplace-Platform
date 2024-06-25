@@ -2,6 +2,8 @@ const moment = require('moment-timezone');
 const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
 const crypto = require('crypto');
+const fs = require('fs');
+const csvParser = require('csv-parser');
 
 let sendErrorResponse = function (err, res) {
     return res.status(err.status_code || 200)
@@ -139,6 +141,23 @@ const generateHashKey = (length = 30, start_with = "tok") => {
     return start_with + crypto.randomBytes(length).toString('hex');
 };
 
+// Function to convert CSV file to JSON array
+const csvToJson = async (filePath) => {
+    return new Promise((resolve, reject) => {
+        const results = [];
+        fs.createReadStream(filePath)
+            .pipe(csvParser())
+            .on('data', (data) => results.push(data))
+            .on('end', () => {
+                resolve(results);
+            })
+            .on('error', (error) => {
+                reject(error);
+            });
+    });
+};
+
+
 module.exports = {
     sendErrorResponse,
     sendSuccessResponse,
@@ -158,5 +177,6 @@ module.exports = {
     verifyPassword,
     generateToken,
     verifyToken,
-    generateHashKey
+    generateHashKey,
+    csvToJson
 }

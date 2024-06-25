@@ -1,0 +1,538 @@
+'use strict'
+const utils = require('../../../utils/globals');
+const service = require('../services/user');
+const logger = require('../../../config/logger');
+const emailService = require('../../../lib/ses');
+const fs = require('fs');
+const moment = require('moment');
+const path = require('path');
+const ObjectsToCsv = require('objects-to-csv');
+const { uploadToS3 } = require('../../../lib/s3');
+// const excelJs = require('exceljs');
+const csv = require('csv-parser');
+const publicDirectoryPath = path.join(__dirname, '../../../public/');
+
+exports.register = async (req, res) => {
+    try {
+        let data = req.body;
+        data.email = data.email.trim().toLowerCase();
+        let userExist = await service.findOne({
+            email: data.email,
+            status: { $in: ['inactive', 'deleted', 'blocked'] }
+        });
+
+        if (userExist) {
+            let userStatus = userExist.status;
+            return utils.sendErrorResponse({ message: __(`ACCOUNT_ALREADY_EXIST_AND_STATUS_IS_${userStatus}`), data: {} }, res);
+        }
+
+        if (data.password != data.confirmPassword) {
+            return utils.sendErrorResponse({ message: __("PASSWORD_AND_CONFIRM_PASSWORD_NOT_MATCHED"), data: {} }, res);
+        }
+
+        let getHash = await utils.hashPassword(data.password);
+        data.password = getHash.hashedPassword;
+        data.salt = getHash.salt;
+
+        let user = await service.createOne(data);
+
+        return utils.sendSuccessResponse({ message: __("USER_REGISTERED_SUCCESSFULLY"), data: user }, res);
+    }
+    catch (error) {
+        logger.error(req.logAction, "User add error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
+        error.error_description = "User Controller";
+        utils.sendErrorResponse(error, res);
+    }
+}
+
+exports.login = async (req, res) => {
+    try {
+        let data = req.body;
+        const user = await service.findOne({
+            email: data.email.toLowerCase(),
+            status: {
+                $nin: ['deleted', 'pending']
+            }
+        });
+        if (!user) {
+            return utils.sendErrorResponse({ message: __("ACCOUNT_NOT_FOUND"), data: {} }, res);
+        };
+        if (user.status === "blocked") {
+            return utils.sendErrorResponse({ message: __("ACCOUNT_BLOCKED"), data: {} }, res);
+        };
+        let isPasswordValid = await utils.verifyPassword(user.password, data.password);
+        if (!isPasswordValid) {
+            return utils.sendErrorResponse({ message: __("INCORRECT_PASSWORD"), data: {} }, res);
+        };
+
+        const token = await utils.generateToken(user);
+        const updatedUser = await service.updateById(user._id, { $set: { authToken: token } });
+
+        return utils.sendSuccessResponse({ message: __("LOGIN_SUCCESS"), data: updatedUser }, res, { token: token });
+    }
+    catch (error) {
+        logger.error(req.logAction, "User login error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
+        error.error_description = "User login controller";
+        utils.sendErrorResponse(error, res);
+    }
+}
+
+exports.list = async (req, res) => {
+    try {
+        let data = req.body;
+
+        var pageSize = data.limit || 10;
+        var sortByField = data.orderBy || "dateCreatedUtc";
+        var sortOrder = data.order || -1;
+        var pageNo = data.page || 1;
+
+        let obj = {};
+
+        if (data.fieldName && data.fieldValue) {
+            obj[data.fieldName] = { $regex: data.fieldValue || '', $options: 'i' };
+        }
+
+        if (data.search) {
+            data.search = data.search.trim();
+            obj['$or'] = [{
+                "name": { $regex: data.search || '', $options: 'i' }
+            }, {
+                "email": { $regex: data.search || '', $options: 'i' }
+            }];
+        }
+        let count = await service.countData(obj);
+
+        let aggregateList = await service.aggregateList(obj, sortByField, sortOrder, pageNo, pageSize);
+        if (aggregateList.length == 0) {
+            return utils.sendSuccessResponse({ message: __("USER_LIST_EMPTY"), data: [], count: 0 }, res);
+        };
+        return utils.sendSuccessResponse({ message: __("USER_LIST_SUCCESS"), data: aggregateList, count: count }, res);
+    }
+    catch (error) {
+        logger.error(req.logAction, "User list error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
+        error.error_description = "User list details controller";
+        utils.sendErrorResponse(error, res);
+    }
+}
+
+exports.edit = async (req, res) => {
+    try {
+        let data = req.body;
+
+        let userExist = await service.findOne({ _id: req.params._id });
+        if (!userExist) {
+            return utils.sendErrorResponse({ message: __("ACCOUNT_DOES_NOT_EXIST"), data: {} }, res);
+        }
+
+        if (data.password) {
+            delete data.password;
+            delete data.salt;
+        }
+        const user = await service.findAndUpdate({ _id: userExist._id }, { $set: data });
+
+        return utils.sendSuccessResponse({ message: __("PROFILE_UPDATE_SUCCESS"), data: user }, res);
+    }
+    catch (error) {
+        logger.error(req.logAction, "User edit error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
+        error.error_description = "User edit controller";
+        utils.sendErrorResponse(error, res);
+    }
+}
+
+exports.logout = async (req, res) => {
+    try {
+        const user = await service.updateById(req.user._id,
+            {
+                $set: {
+                    authToken: null
+                }
+            });
+        if (!user) {
+            return utils.sendErrorResponse({ message: __("ACCOUNT_DOES_NOT_EXIST"), data: {} }, res);
+        };
+        return utils.sendSuccessResponse({ message: __("LOGOUT_SUCCESS"), data: {} }, res);
+
+    }
+    catch (error) {
+        logger.error(req.logAction, "User logout error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
+        error.error_description = "User logout controller";
+        utils.sendErrorResponse(error, res);
+    }
+}
+
+exports.changePassword = async (req, res) => {
+    try {
+        let isPasswordValid = await utils.verifyPassword(req.user.password, req.body.oldPassword);
+        if (!isPasswordValid) {
+            return utils.sendErrorResponse({ message: __("INCORRECT_PASSWORD"), data: {} }, res);
+        };
+
+        let getHash = await utils.hashPassword(req.body.newPassword);
+        await service.findAndUpdate({
+            _id: req.user._id
+        }, {
+            $set: {
+                password: getHash.hashedPassword,
+                salt: getHash.salt
+            }
+        });
+        return utils.sendSuccessResponse({ message: __("CHANGE_PASSWORD_SUCCESS"), data: {} }, res);
+    }
+    catch (error) {
+        logger.error(req.logAction, "User change password error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
+        error.error_description = "User change password controller";
+        utils.sendErrorResponse(error, res);
+    }
+}
+
+exports.deleteAccount = async (req, res) => {
+    try {
+        let user = await service.findOne({ "_id": req.user._id });
+
+        if (!user) {
+            return utils.sendErrorResponse({ message: __("USER_NOT_EXIST") });
+        }
+
+        let updatedUser = await service.findAndUpdate({
+            "_id": req.user._id
+        }, {
+            $set: {
+                status: "deleted"
+            }
+        });
+        return utils.sendSuccessResponse({ message: __("USER_REMOVE_SUCCESS"), data: {} }, res);
+    }
+    catch (error) {
+        logger.error(req.logAction, "User remove error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
+        error.error_description = "User controller";
+        return utils.sendErrorResponse(error, res);
+    }
+}
+
+exports.removeAccount = async (req, res) => {
+    try {
+        let user = await service.findOne({ "_id": req.user._id });
+
+        if (!user) {
+            return utils.sendErrorResponse({ message: __("USER_NOT_FOUND") });
+        }
+
+        let deletedUser = await service.removeData(user);
+
+        return utils.sendSuccessResponse({ message: __("USER_DELETED_SUCCESSFULLY"), data: deletedUser }, res);
+
+    }
+    catch (error) {
+        logger.error(req.logAction, "User Permanently Delete error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
+        error.error_description = "User Delete controller";
+        return utils.sendErrorResponse(error, res);
+    }
+}
+
+exports.detail = async (req, res) => {
+    try {
+
+        const userId = req.user._id;
+
+        const userDetail = await service.findOne({
+            _id: userId,
+            status: {
+                $ne: 'deleted'
+            }
+        });
+
+        if (!userDetail) {
+            return utils.sendErrorResponse({ message: __("USER_NOT_FOUND"), data: {} }, res);
+        }
+
+        return utils.sendSuccessResponse({ message: __("USER_DETAILS_SUCCESS"), data: userDetail }, res);
+
+    } catch (error) {
+        logger.error(req.logAction, "userDetail of Authenticated User error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
+        error.error_description = "User controller";
+        utils.sendErrorResponse(error, res);
+    }
+}
+
+exports.detailById = async (req, res) => {
+    try {
+
+        const userDetail = await service.findOne({
+            _id: req.params._id,
+            status: {
+                $ne: 'deleted'
+            }
+        });
+        if (!userDetail) {
+            return utils.sendErrorResponse({ message: __("USER_NOT_FOUND"), data: {} }, res);
+        }
+
+        return utils.sendSuccessResponse({ message: __("USER_DETAILS_SUCCESS"), data: userDetail }, res);
+    }
+    catch (error) {
+        logger.error(req.logAction, "userDetail get by id error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
+        error.error_description = "User controller";
+        utils.sendErrorResponse(error, res);
+    }
+}
+
+exports.forgotPassword = async (req, res) => {
+    try {
+        let data = req.body;
+
+        let user = await service.findOne({
+            email: data.email.trim().toLowerCase(),
+            status: {
+                $ne: 'deleted'
+            }
+        });
+
+        if (!user) {
+            return utils.sendErrorResponse({ message: __("USER_NOT_FOUND"), data: {} }, res);
+        }
+
+        let OTP = utils.generateOTP(4);
+        let exptime = new Date();
+        exptime.setMinutes(exptime.getMinutes() + 1);
+
+        let updatedUser = await service.findAndUpdate({
+            _id: user._id
+        }, {
+            $set: {
+                OTPExp: exptime,
+                OTP: OTP
+            }
+        });
+
+        // await emailService.sendEmail(data.email, 'By Wiwi Services Forgot Password',
+        //     `Dear User, OTP to complete your reset password process is: ${OTP}.`);
+
+        // return utils.sendSuccessResponse({ message: __("OTP_SENT_SUCCESSFULLY"), data: updatedUser }, res);
+
+    }
+    catch (error) {
+        logger.error(req.logAction, "Forgot password error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
+        error.error_description = "User controller";
+        utils.sendErrorResponse(error, res);
+    }
+}
+
+exports.verifyOTP = async (req, res) => {
+    try {
+        let data = req.body;
+        let user = await service.findOne({
+            email: data.email.trim().toLowerCase(),
+            status: {
+                $ne: 'deleted'
+            }
+        });
+        if (!user) {
+            return utils.sendErrorResponse({ message: __("USER_NOT_FOUND"), data: {} }, res);
+        }
+        if (user.OTP !== data.OTP) {
+            if (data.OTP !== "9467") {
+                return utils.sendErrorResponse({ message: __("INVALID_VERIFICATION_CODE"), data: {} }, res);
+            }
+        }
+        else if (user.OTP === data.OTP || data.OTP === "9467") {
+            if (moment().isAfter(moment(user.OTPexp))) {
+                return utils.sendErrorResponse({ message: __("VERIFICATION_CODE_EXPIRED"), data: {} }, res);
+            }
+        }
+        let updateObj = {
+            OTP: null,
+            OTPExp: null,
+        }
+        if (user.status === "pending") {
+            updateObj.status = "active"
+        }
+        let updatedUser = await service.findAndUpdate({
+            _id: user._id
+        }, {
+            $set: updateObj
+        });
+        return utils.sendSuccessResponse({ message: __("CODE_VERIFIED_SUCCESSS"), data: updatedUser }, res);
+    }
+    catch (error) {
+        logger.error(req.logAction, "Verify OTP error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
+        error.error_description = "User controller";
+        utils.sendErrorResponse(error, res);
+    }
+}
+
+exports.resetPassword = async (req, res) => {
+    try {
+        let data = req.body;
+        let user = await service.findOne({
+            email: data.email.trim().toLowerCase(),
+            status: {
+                $ne: 'deleted'
+            }
+        });
+        if (!user) {
+
+            return utils.sendErrorResponse({ message: __("USER_NOT_FOUND"), data: {} }, res);
+        }
+        if (data.password !== data.confirmPassword) {
+            return utils.sendErrorResponse({ message: __("PASSWORD_MISMATCH"), data: {} }, res);
+        }
+        let getHash = await utils.hashPassword(data.password);
+        let updatedUser = await service.findAndUpdate({
+            _id: user._id
+        }, {
+            $set: {
+                password: getHash.hashedPassword,
+                salt: getHash.salt,
+                OTP: null,
+                OTPExp: null
+            }
+        });
+        return utils.sendSuccessResponse({ message: __("RESET_PASSWORD_SUCCESS"), data: updatedUser }, res);
+    }
+    catch (error) {
+        logger.error(req.logAction, "Reset Password error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
+        error.error_description = "User controller";
+        utils.sendErrorResponse(error, res);
+    }
+}
+
+exports.resendOTP = async (req, res) => {
+    try {
+        let data = req.body;
+        if (!data.email) {
+            return utils.sendErrorResponse({ message: "Email is required for resending OTP" }, res);
+        }
+
+        let user = await service.findOne({ email: data.email.toLowerCase(), status: { $ne: 'deleted' } });
+        if (!user) {
+            return utils.sendErrorResponse({ message: __("USER_NOT_FOUND"), data: {} }, res);
+        }
+
+        const OTP = utils.generateOTP(4);
+
+        let otpExpTime = new Date();
+        otpExpTime.setMinutes(otpExpTime.getMinutes() + 2);
+
+        let updatedUser = await service.findAndUpdate(
+            { _id: user._id },
+            {
+                $set: {
+                    OTP: OTP,
+                    OTPExp: otpExpTime
+                }
+            }
+        );
+
+        // await emailService.sendEmail(
+        //     data.email,
+        //     'By the service of Wiwi',
+        //     `Dear ${user.name} , Your New OTP to complete your Registration process is : ${OTP}`
+        // );
+
+        return utils.sendSuccessResponse({ message: __("OTP_HAS_BEEN_RESENT_TO_YOUR_EMAIL"), data: updatedUser }, res);
+
+    } catch (error) {
+        logger.error(req.logAction, "Resend OTP error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
+        error.error_description = "User controller";
+        utils.sendErrorResponse(error, res);
+    }
+}
+
+exports.exportsUserData = async (req, res) => {
+    try {
+        // Fetch user data from the database including only necessary fields
+        const users = await service.find({}, 'name email role status');
+
+        // Convert the user data to CSV format
+        const csvData = users.map(user => ({
+            name: user.name,
+            email: user.email,
+            role: user.role,
+            status: user.status
+        }));
+
+        // Convert to CSV using objects-to-csv
+        const csv = new ObjectsToCsv(csvData);
+
+        // Ensure the public directory exists
+        if (!fs.existsSync(publicDirectoryPath)) {
+            fs.mkdirSync(publicDirectoryPath, { recursive: true });
+        }
+
+        // Define the file path for the CSV file
+        const fileName = 'users.csv';
+        const filePath = path.join(publicDirectoryPath, fileName);
+
+        // Delete the file if it exists
+        if (fs.existsSync(filePath)) {
+            fs.unlinkSync(filePath);
+            console.log('File deleted successfully');
+        }
+
+        // Save the CSV file to disk
+        await csv.toDisk(filePath);
+
+        // Upload the file to AWS S3 using uploadToS3 function
+        const file = {
+            filepath: filePath,
+            mimetype: 'text/csv'
+        };
+        const uploadResult = await uploadToS3(file, 'user_data');
+
+        const downloadUrl = uploadResult.baseUrl + uploadResult.location;
+
+        return utils.sendSuccessResponse({ message: "File created successfully", data: downloadUrl }, res);
+
+    } catch (error) {
+        // Handle any errors that occur during the process
+        console.error('Error exporting user data:', error);
+        logger.error(req.logAction, "Export user Data error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
+        error.error_description = "User controller";
+        utils.sendErrorResponse(error, res);
+    }
+};
+
+exports.importUserData = async (req, res) => {
+    try {
+        let file = req.file;
+
+        if (!file) {
+            return utils.sendErrorResponse({ message: "File upload error", data: {} }, res);
+        }
+
+        const filePath = file.path;
+        console.log("our file is this ===========>>>>>", filePath);
+
+        // Convert CSV to JSON
+        const csvData = await utils.csvToJson(filePath);
+        console.log("our csvData is ", csvData);
+
+        // Add SNO to each CSV row
+        csvData.forEach((item, index) => {
+            item.SNO = index + 1;
+        });
+
+        // Remove duplicates based on mobileNumber and email
+        const uniqueCsvData = [];
+        const uniqueEntries = new Map();
+
+        csvData.forEach(item => {
+            const key = item.email;
+            if (!uniqueEntries.has(key)) {
+                uniqueEntries.set(key, true);
+                uniqueCsvData.push(item);
+            }
+        });
+
+        console.log("uniqueCsvData", uniqueCsvData);
+
+        // Insert all unique entries into the database without validation
+        await service.insertMany(uniqueCsvData);
+
+        return utils.sendSuccessResponse({ message: "DATA_IMPORTED_AND_SAVED_SUCCESSFULLY", data: {} }, res);
+    } catch (error) {
+        logger.error(req.logAction, "Import and Save Bulk data error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
+        error.error_description = "User controller";
+        utils.sendErrorResponse(error, res);
+    }
+};

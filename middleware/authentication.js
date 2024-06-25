@@ -1,5 +1,5 @@
 const { verifyToken } = require("../utils/globals");
-const userService = require("../modules/user/services/user");
+const userService = require("../modules/users/services/user");
 const adminService = require("../modules/admin/services/admin");
 const mongoose = require('mongoose');
 const utils = require('../utils/globals');

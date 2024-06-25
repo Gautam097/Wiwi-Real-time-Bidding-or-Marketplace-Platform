@@ -23,7 +23,7 @@ else {
 global.env = process.env;
 require("./config/db")();
 const app = express();
-app.use(express.static(path.resolve(__dirname, "public")));
+app.use(express.static(path.resolve(__dirname, "./public")));
 // set security HTTP headers
 app.use(helmet());
 

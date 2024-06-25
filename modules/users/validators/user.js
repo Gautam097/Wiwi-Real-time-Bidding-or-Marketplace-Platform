@@ -1,0 +1,290 @@
+const Joi = require('joi');
+const { password, objectId } = require('../../users/validators/custom.validation');
+const { validateSchema } = require('../../../validators/validator');
+const logger = require('../../../config/logger');
+const utils = require('../../../utils/globals');
+
+const login = (req, res, next) => {
+    req.logAction = {
+        uuid: req.uuid,
+        apiModule: "user",
+        apiHandler: "login"
+    };
+    try {
+        logger.info(req.logAction, { REQUEST_BODY: req.body });
+        const schema = Joi.object().keys({
+            email: Joi.string().required().email(),
+            password: Joi.string().required(),
+        });
+        let validFields = validateSchema(req.body, schema);
+        if (validFields) {
+            return next();
+        };
+    } 
+    catch (error) {
+        logger.error(req.logAction, "User login validation Error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
+        return utils.sendErrorResponse({ message: __(error) }, res);
+    }
+};
+
+const register = (req, res, next) => {
+    req.logAction = {
+        uuid: req.uuid,
+        apiModule: "user",
+        apiHandler: "register"
+    };
+    try {
+        logger.info(req.logAction, { REQUEST_BODY: req.body });
+        const schema = Joi.object().keys({
+            name: Joi.string().required(),
+            email: Joi.string().required().email(),
+            password: Joi.string().required().custom(password),
+            confirmPassword: Joi.string().required().custom(password),
+            mobileNumber : Joi.string().required(),
+            role : Joi.string().optional(),
+        });
+        let validFields = validateSchema(req.body, schema);
+        if (validFields) {
+            return next();
+        };
+    } 
+    catch (error) {
+        logger.error(req.logAction, "User register validation error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
+        return utils.sendErrorResponse({ message: __(error) }, res);
+    }
+};
+
+const list = (req, res, next) => {
+    req.logAction = {
+        uuid: req.uuid,
+        apiModule: "user",
+        apiHandler: "list"
+    };
+    try {
+        logger.info(req.logAction, { REQUEST_BODY: req.body });
+        const schema = Joi.object().keys({
+            search: Joi.string().allow(null, '').optional(),
+            pageNo: Joi.number().required(),
+            limit: Joi.number().required(),
+            orderBy: Joi.string().required(),
+            order: Joi.number().required(),
+            status: Joi.string().allow(null, '').optional(),
+        });
+
+        let validFields = validateSchema(req.body, schema);
+        if (validFields) {
+            return next();
+        };
+    } 
+    catch (error) {
+        logger.error(req.logAction, "User list get validation error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
+        return utils.sendErrorResponse({ message: __(error) }, res);
+    }
+};
+
+const editData = (req, res, next) => {
+    req.logAction = {
+        uuid: req.uuid,
+        apiModule: "user",
+        apiHandler: "edit"
+    };
+    try {
+        logger.info(req.logAction, { REQUEST_BODY: req.body, REQUEST_PARAMS: req.params });
+        const schema = Joi.object().keys({
+            status:  Joi.string().optional(),
+            name:  Joi.string().optional(),
+            mobileNumber: Joi.string().optional(),
+            countryCode: Joi.string().optional(),
+            role : Joi.string().optional(),
+            socketId: Joi.string().optional(),
+            socketConnectedAt: Joi.date().optional(),
+            socketStatus: Joi.string().optional(),
+            firebaseToken: Joi.string().optional(),
+            apnsToken: Joi.string().optional(),
+            _id:  Joi.string().required(),
+        });
+        req.body._id = req.params._id;
+        let validFields = validateSchema(req.body, schema);
+        if (validFields) {
+            return next();
+        };
+    } 
+    catch (error) {
+        logger.error(req.logAction, "User edit validation Error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
+        return utils.sendErrorResponse({ message: __(error) }, res);
+    }
+};
+
+const profile = (req, res, next) => {
+    req.logAction = {
+        uuid: req.uuid,
+        apiModule: "user",
+        apiHandler: "profile"
+    };
+    try {
+        logger.info(req.logAction, { REQUEST_BODY: req.params });
+        const schema = Joi.object().keys({
+            _id: Joi.string().required(),
+        });
+        let validFields = validateSchema(req.params, schema);
+        if (validFields) {
+            return next();
+        };
+    } 
+    catch (error) {
+        logger.error(req.logAction, "User profile validation error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
+        return utils.sendErrorResponse({ message: __(error) }, res);
+    }
+};
+
+const forgotPassword = (req, res, next) => {
+    req.logAction = {
+        uuid: req.uuid,
+        apiModule: "user",
+        apiHandler: "forgot password"
+    };
+    try {
+        logger.info(req.logAction, { REQUEST_BODY: req.body });
+        const schema = Joi.object().keys({
+            email: Joi.string().email().required(),
+        });
+        let validFields = validateSchema(req.body, schema);
+        if (validFields) {
+            return next();
+        };
+    } 
+    catch (error) {
+        logger.error(req.logAction, "User forgot password validation error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
+        return utils.sendErrorResponse({ message: __(error) }, res);
+    }
+};
+
+const changePassword = (req, res, next) => {
+    req.logAction = {
+        uuid: req.uuid,
+        apiModule: "user",
+        apiHandler: "change passsword"
+    };
+    try {
+        logger.info(req.logAction, { REQUEST_BODY: req.body });
+        const schema = Joi.object().keys({
+            oldPassword: Joi.string().required().custom(password),
+            newPassword: Joi.string().required().custom(password),
+        });
+        let validFields = validateSchema(req.body, schema);
+        if (validFields) {
+            return next();
+        };
+    } 
+    catch (error) {
+        logger.error(req.logAction, "User change password validation error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
+        return utils.sendErrorResponse({ message: __(error) }, res);
+    }
+};
+
+const resendOtp = (req, res, next) => {
+    req.logAction = {
+        uuid: req.uuid,
+        apiModule: "user",
+        apiHandler: "resend otp"
+    };
+    try {
+        logger.info(req.logAction, { REQUEST_BODY: req.body });
+        const schema = Joi.object().keys({
+            mobileNumber: Joi.string().required(),
+        });
+        let validFields = validateSchema(req.body, schema);
+        if (validFields) {
+            return next();
+        };
+    } 
+    catch (error) {
+        logger.error(req.logAction, "User reset otp validation error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
+        return utils.sendErrorResponse({ message: __(error) }, res);
+    }
+};
+
+const verifyOtp = (req, res, next) => {
+    req.logAction = {
+        uuid: req.uuid,
+        apiModule: "user",
+        apiHandler: "verify otp"
+    };
+    try {
+        logger.info(req.logAction, { REQUEST_BODY: req.body });
+        const schema = Joi.object().keys({
+            OTP: Joi.string().required(),
+            mobileNumber: Joi.string().required(),
+
+        });
+        let validFields = validateSchema(req.body, schema);
+        if (validFields) {
+            return next();
+        };
+    } 
+    catch (error) {
+        logger.error(req.logAction, "User verify otp validation error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
+        return utils.sendErrorResponse({ message: __(error) }, res);
+    }
+};
+
+const resetPassword = (req, res, next) => {
+    req.logAction = {
+        uuid: req.uuid,
+        apiModule: "user",
+        apiHandler: "reset Password"
+    };
+    try {
+        logger.info(req.logAction, { REQUEST_BODY: req.body });
+        const schema = Joi.object().keys({
+            password: Joi.string().required().custom(password),
+            confirmPassword : Joi.string().required(),
+            email: Joi.string().email().required(),
+            
+        });
+        let validFields = validateSchema(req.body, schema);
+        if (validFields) {
+            return next();
+        };
+    } 
+    catch (error) {
+        logger.error(req.logAction, "User reset password validation error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
+        return utils.sendErrorResponse({ message: __(error) }, res);
+    }
+};
+
+const deleteAccount = (req, res, next) => {
+    req.logAction = {
+        uuid: req.uuid,
+        apiModule: "user",
+        apiHandler: "delete account"
+    };
+    try {
+        logger.info(req.logAction, { REQUEST_BODY: req.params });
+        const schema = Joi.object().keys({
+            _id: Joi.string().required()
+        });
+        let validFields = validateSchema(req.params, schema);
+        if (validFields) {
+            return next();
+        };
+    } 
+    catch (error) {
+        logger.error(req.logAction, "User delete validation error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
+        return utils.sendErrorResponse({ message: __(error) }, res);
+    }
+};
+
+module.exports = {
+    login,
+    register,
+    list,
+    editData,
+    profile,
+    forgotPassword,
+    changePassword,
+    resendOtp,
+    verifyOtp,
+    resetPassword,
+    deleteAccount,
+};
