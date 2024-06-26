@@ -1,6 +1,6 @@
 const mongoose = require('mongoose');
 
-const helpAndSupportSchema = mongoose.Schema(
+const contactSchema = mongoose.Schema(
     {
         offices: [
             {
@@ -19,4 +19,4 @@ const helpAndSupportSchema = mongoose.Schema(
     }
 );
 
-module.exports = mongoose.model('helpAndSupport', helpAndSupportSchema);
+module.exports = mongoose.model('contact', contactSchema);
