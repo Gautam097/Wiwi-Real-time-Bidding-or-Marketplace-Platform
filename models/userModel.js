@@ -9,7 +9,7 @@ let userSchema = mongoose.Schema(
         password: { type: String, default: null },
         salt: { type: String, default: null },
         profileImage: { type: String, default: null },
-        wallet: { type: mongoose.Schema.Types.ObjectId, ref: 'wallet', default: null },
+        walletBalance: { type: Number, default: 0 },
         userAddress: [{
             addressLine1: { type: String, default: null },
             addressLine2: { type: String, default: null },
