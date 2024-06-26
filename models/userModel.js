@@ -32,7 +32,8 @@ let userSchema = mongoose.Schema(
         socketStatus: { type: String, enum: ["yes", "no"], default: "no" },
         firebaseToken: { type: String, default: null },
         apnsToken: { type: String, default: null },
-        unreadNotificationCount: { type: Number, default: 0 }
+        unreadNotificationCount: { type: Number, default: 0 },
+        sellerSelectedCategories: [{ type: mongoose.Schema.Types.ObjectId, ref: 'category' }]
     },
     {
         versionKey: false,
