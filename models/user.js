@@ -19,8 +19,7 @@ let userSchema = mongoose.Schema(
             addressType: { type: String, enum: ['Home', 'Work', 'Other'], default: 'Home' },
             LandMark: { type: String },
             alternatePhone: { type: String },
-        }
-        ],
+        }],
         role: { type: String, enum: ['Buyer', 'Seller'], default: "Buyer" },
         country: { type: String, default: null },
         userLocation: { type: { type: String, enum: ['Point'], default: "Point" }, coordinates: { type: [Number], default: [0, 0] } },

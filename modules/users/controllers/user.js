@@ -512,7 +512,7 @@ exports.importUserData = async (req, res) => {
             item.SNO = index + 1;
         });
 
-        // Remove duplicates based on mobileNumber and email
+        // Remove duplicates based on email within the CSV file
         const uniqueCsvData = [];
         const uniqueEntries = new Map();
 
@@ -524,10 +524,18 @@ exports.importUserData = async (req, res) => {
             }
         });
 
-        console.log("uniqueCsvData", uniqueCsvData);
+        console.log("uniqueCsvData after removing duplicates within CSV", uniqueCsvData);
+
+        // Fetch existing emails from the database
+        const existingEmails = await service.getExistingEmails(uniqueCsvData.map(item => item.email));
+
+        // Filter out records with emails that already exist in the database
+        const newEntries = uniqueCsvData.filter(item => !existingEmails.includes(item.email));
+
+        console.log("newEntries after filtering out existing emails", newEntries);
 
         // Insert all unique entries into the database without validation
-        await service.insertMany(uniqueCsvData);
+        await service.insertMany(newEntries);
 
         return utils.sendSuccessResponse({ message: "DATA_IMPORTED_AND_SAVED_SUCCESSFULLY", data: {} }, res);
     } catch (error) {
@@ -536,3 +544,4 @@ exports.importUserData = async (req, res) => {
         utils.sendErrorResponse(error, res);
     }
 };
+
