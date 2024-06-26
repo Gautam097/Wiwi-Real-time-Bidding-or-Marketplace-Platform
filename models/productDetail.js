@@ -53,6 +53,7 @@ const specificationSchema = mongoose.Schema({
 const productDetailSchema = mongoose.Schema(
     {
         subCategoryId: { type: mongoose.Schema.Types.ObjectId, ref: 'subCategory' },
+        addedBy : {type:mongoose.Schema.Types.ObjectId, ref: 'user', default: null},
         brand: { type: String },
         description: { type: String },
         details: { type: String },
