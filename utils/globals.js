@@ -42,11 +42,15 @@ let roundNumber = (num) => {
     return Math.round(num * 100) / 100;
 }
 
-let generateOTP = () => {
+let generateOTP2 = () => {
     const defaultCodeLength = 6;
     const min = Math.pow(10, defaultCodeLength - 1);
     const max = Math.pow(10, defaultCodeLength) - 1;
     return Math.floor(Math.random() * (max - min + 1)) + min;
+};
+
+let generateOTP = (codelength) => {
+    return Math.floor(Math.random() * (Math.pow(10, (codelength - 1)) * 9)) + Math.pow(10, (codelength - 1));
 };
 
 
@@ -178,5 +182,6 @@ module.exports = {
     generateToken,
     verifyToken,
     generateHashKey,
-    csvToJson
+    csvToJson,
+    generateOTP2
 }

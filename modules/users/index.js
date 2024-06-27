@@ -19,13 +19,13 @@ router.put('/edit/:_id', authenticate, validators.editData, userController.edit)
 
 router.post('/logout', authenticateUser, userController.logout);
 
-router.post('/forgotPassword', validators.forgotPassword, userController.forgotPassword);
+router.post('/sendVerificationCode', validators.sendVerificationCode, userController.sendVerificationCode);
 
-router.post('/resendOtp', validators.resendOtp, userController.resendOTP);
+router.post('/resendCode', validators.resendCode, userController.resendCode);
 
 router.post('/changePassword', authenticateUser, validators.changePassword, userController.changePassword);
 
-router.post('/verifyOtp', validators.verifyOtp, userController.verifyOTP);
+router.post('/verifyCode', validators.verifyCode, userController.verifyCode);
 
 router.post('/resetPassword', validators.resetPassword, userController.resetPassword);
 

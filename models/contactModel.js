@@ -2,9 +2,9 @@ const mongoose = require('mongoose');
 
 const contactSchema = mongoose.Schema(
     {
-        offices: [
+        officePlace: { type: String },
+        details: [
             {
-                place: { type: String },
                 address: { type: String },
                 email: { type: String },
                 telphone: { type: Number },

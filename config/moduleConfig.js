@@ -8,6 +8,13 @@ const moduleConfig = [
         "routeName": "admin"
     },
     {
+        "type": "category",
+        "apiVersion": "v1",
+        "status": true,
+        "route": true,
+        "routeName": "category"
+    },
+    {
         "type": "users",
         "apiVersion": "v1",
         "status": true,

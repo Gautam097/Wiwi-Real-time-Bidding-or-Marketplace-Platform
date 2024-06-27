@@ -137,7 +137,7 @@ const profile = (req, res, next) => {
     }
 };
 
-const forgotPassword = (req, res, next) => {
+const sendVerificationCode = (req, res, next) => {
     req.logAction = {
         uuid: req.uuid,
         apiModule: "user",
@@ -146,7 +146,7 @@ const forgotPassword = (req, res, next) => {
     try {
         logger.info(req.logAction, { REQUEST_BODY: req.body });
         const schema = Joi.object().keys({
-            email: Joi.string().email().required(),
+            mobileNumber: Joi.string().required(),
         });
         let validFields = validateSchema(req.body, schema);
         if (validFields) {
@@ -182,7 +182,7 @@ const changePassword = (req, res, next) => {
     }
 };
 
-const resendOtp = (req, res, next) => {
+const resendCode = (req, res, next) => {
     req.logAction = {
         uuid: req.uuid,
         apiModule: "user",
@@ -204,7 +204,7 @@ const resendOtp = (req, res, next) => {
     }
 };
 
-const verifyOtp = (req, res, next) => {
+const verifyCode = (req, res, next) => {
     req.logAction = {
         uuid: req.uuid,
         apiModule: "user",
@@ -281,10 +281,10 @@ module.exports = {
     list,
     editData,
     profile,
-    forgotPassword,
+    sendVerificationCode,
     changePassword,
-    resendOtp,
-    verifyOtp,
+    resendCode,
+    verifyCode,
     resetPassword,
     deleteAccount,
 };

@@ -8,8 +8,7 @@ const moment = require('moment');
 const path = require('path');
 const ObjectsToCsv = require('objects-to-csv');
 const { uploadToS3 } = require('../../../lib/s3');
-// const excelJs = require('exceljs');
-const csv = require('csv-parser');
+const { sendTwilioMessage } = require('../../../lib/twilio');
 const publicDirectoryPath = path.join(__dirname, '../../../public/');
 
 exports.register = async (req, res) => {
@@ -276,12 +275,12 @@ exports.detailById = async (req, res) => {
     }
 }
 
-exports.forgotPassword = async (req, res) => {
+exports.sendVerificationCode = async (req, res) => {
     try {
         let data = req.body;
 
         let user = await service.findOne({
-            email: data.email.trim().toLowerCase(),
+            mobileNumber: data.mobileNumber.trim(),
             status: {
                 $ne: 'deleted'
             }
@@ -292,8 +291,9 @@ exports.forgotPassword = async (req, res) => {
         }
 
         let OTP = utils.generateOTP(4);
+        console.log("our 4 digit otp is ====>>>", OTP);
         let exptime = new Date();
-        exptime.setMinutes(exptime.getMinutes() + 1);
+        exptime.setMinutes(exptime.getMinutes() + 2);
 
         let updatedUser = await service.findAndUpdate({
             _id: user._id
@@ -304,10 +304,18 @@ exports.forgotPassword = async (req, res) => {
             }
         });
 
-        // await emailService.sendEmail(data.email, 'By Wiwi Services Forgot Password',
-        //     `Dear User, OTP to complete your reset password process is: ${OTP}.`);
+        const message = `Dear ${user.name}, Your Verification Code is: ${OTP}.`;
 
-        // return utils.sendSuccessResponse({ message: __("OTP_SENT_SUCCESSFULLY"), data: updatedUser }, res);
+        // Send OTP via SMS
+        const smsResponse = await sendTwilioMessage(data.mobileNumber, message);
+
+        if (smsResponse.status) {
+            console.log("our sms response status is ==============>>>>>", smsResponse.status);
+
+            return utils.sendSuccessResponse({ message: __("OTP_SENT_SUCCESSFULLY"), data: updatedUser }, res);
+        } else {
+            return utils.sendErrorResponse({ message: __("OTP_SEND_FAILED"), data: {} }, res);
+        }
 
     }
     catch (error) {
@@ -317,11 +325,11 @@ exports.forgotPassword = async (req, res) => {
     }
 }
 
-exports.verifyOTP = async (req, res) => {
+exports.verifyCode = async (req, res) => {
     try {
         let data = req.body;
         let user = await service.findOne({
-            email: data.email.trim().toLowerCase(),
+            mobileNumber: data.mobileNumber,
             status: {
                 $ne: 'deleted'
             }
@@ -335,7 +343,7 @@ exports.verifyOTP = async (req, res) => {
             }
         }
         else if (user.OTP === data.OTP || data.OTP === "9467") {
-            if (moment().isAfter(moment(user.OTPexp))) {
+            if (moment().isAfter(moment(user.OTPExp))) {
                 return utils.sendErrorResponse({ message: __("VERIFICATION_CODE_EXPIRED"), data: {} }, res);
             }
         }
@@ -396,14 +404,15 @@ exports.resetPassword = async (req, res) => {
     }
 }
 
-exports.resendOTP = async (req, res) => {
+exports.resendCode = async (req, res) => {
     try {
         let data = req.body;
-        if (!data.email) {
-            return utils.sendErrorResponse({ message: "Email is required for resending OTP" }, res);
-        }
 
-        let user = await service.findOne({ email: data.email.toLowerCase(), status: { $ne: 'deleted' } });
+        let user = await service.findOne({
+            mobileNumber: data.mobileNumber,
+            status: { $ne: 'deleted' }
+        });
+
         if (!user) {
             return utils.sendErrorResponse({ message: __("USER_NOT_FOUND"), data: {} }, res);
         }
@@ -423,14 +432,18 @@ exports.resendOTP = async (req, res) => {
             }
         );
 
-        // await emailService.sendEmail(
-        //     data.email,
-        //     'By the service of Wiwi',
-        //     `Dear ${user.name} , Your New OTP to complete your Registration process is : ${OTP}`
-        // );
+         const message = `Dear ${user.name}, Your Resend Verification Code is: ${OTP}.`;
 
-        return utils.sendSuccessResponse({ message: __("OTP_HAS_BEEN_RESENT_TO_YOUR_EMAIL"), data: updatedUser }, res);
+        // Send OTP via SMS
+        const smsResponse = await sendTwilioMessage(data.mobileNumber, message);
 
+        if (smsResponse.status) {
+            console.log("our sms response status is ==============>>>>>", smsResponse.status);
+
+            return utils.sendSuccessResponse({ message: __("OTP_SENT_SUCCESSFULLY"), data: updatedUser }, res);
+        } else {
+            return utils.sendErrorResponse({ message: __("OTP_SEND_FAILED"), data: {} }, res);
+        }
     } catch (error) {
         logger.error(req.logAction, "Resend OTP error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
         error.error_description = "User controller";
