@@ -1,2 +1,6 @@
 {"level":"info","message":"[ 06-27 11:17:05.939 ] server ::: server.js ::: \"Listening to port 4044\"\n"}
 {"level":"info","message":"[ 06-27 11:17:09.969 ] db connection ::: db.js ::: \"Connected to MongoDB\"\n"}
+{"level":"info","message":"[ 06-27 11:29:50.673 ] server ::: server.js ::: \"Listening to port 3096\"\n"}
+{"level":"info","message":"[ 06-27 11:29:53.926 ] db connection ::: db.js ::: \"Connected to MongoDB\"\n"}
+{"level":"info","message":"[ 06-27 11:30:19.487 ] server ::: server.js ::: \"Listening to port 3096\"\n"}
+{"level":"info","message":"[ 06-27 11:30:23.045 ] db connection ::: db.js ::: \"Connected to MongoDB\"\n"}
