@@ -68,6 +68,8 @@ const list = (req, res, next) => {
             limit: Joi.number().required(),
             orderBy: Joi.string().required(),
             order: Joi.number().required(),
+            fieldName: Joi.string().allow(null, '').optional(),
+            fieldValue: Joi.string().allow(null, '').optional(),
             status: Joi.string().allow(null, '').optional(),
         });
 

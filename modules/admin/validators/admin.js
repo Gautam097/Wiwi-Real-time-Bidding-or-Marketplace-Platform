@@ -20,7 +20,7 @@ const login = (req, res, next) => {
         if (validFields) {
             return next();
         };
-    } 
+    }
     catch (error) {
         logger.error(req.logAction, "Admin login validation error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
         return utils.sendErrorResponse({ message: __(error) }, res);
@@ -45,7 +45,7 @@ const changePassword = (req, res, next) => {
         if (validFields) {
             return next();
         };
-    } 
+    }
     catch (error) {
         logger.error(req.logAction, "Admin change password validation error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
         return utils.sendErrorResponse({ message: __(error) }, res);
@@ -63,14 +63,14 @@ const addAdmin = (req, res, next) => {
         const schema = Joi.object().keys({
             name: Joi.string().required(),
             email: Joi.string().required().email(),
-            mobileNumber : Joi.string().required(),
+            mobileNumber: Joi.string().required(),
             password: Joi.string().required().custom(password),
         });
         let validFields = validateSchema(req.body, schema);
         if (validFields) {
             return next();
         };
-    } 
+    }
     catch (error) {
         logger.error(req.logAction, "Admin add validation error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
         return utils.sendErrorResponse({ message: __(error) }, res);
@@ -84,20 +84,20 @@ const editAdmin = (req, res, next) => {
         apiHandler: "editAdmin"
     };
     try {
-        logger.info(req.logAction, { REQUEST_BODY: req.body , REQUEST_PARAMS: req.params });
+        logger.info(req.logAction, { REQUEST_BODY: req.body, REQUEST_PARAMS: req.params });
         const schema = Joi.object().keys({
             _id: Joi.string().required(),
             name: Joi.string().optional(),
-            mobileNumber : Joi.string().optional(),
+            mobileNumber: Joi.string().optional(),
             status: Joi.string().optional(),
-            role : Joi.string().optional(),
+            role: Joi.string().optional(),
         });
         req.body._id = req.params._id;
         let validFields = validateSchema(req.body, schema);
         if (validFields) {
             return next();
         };
-    } 
+    }
     catch (error) {
         logger.error(req.logAction, "Admin edit validation error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
         return utils.sendErrorResponse({ message: __(error) }, res);
@@ -117,14 +117,17 @@ const list = (req, res, next) => {
             pageNo: Joi.number().required(),
             limit: Joi.number().required(),
             orderBy: Joi.string().required(),
-            order: Joi.number().required()
+            order: Joi.number().required(),
+            fieldName: Joi.string().allow(null, '').optional(),
+            fieldValue: Joi.string().allow(null, '').optional(),
+            status: Joi.string().allow(null, '').optional(),
         });
 
         let validFields = validateSchema(req.body, schema);
         if (validFields) {
             return next();
         };
-    } 
+    }
     catch (error) {
         logger.error(req.logAction, "Admin list get validation error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
         return utils.sendErrorResponse({ message: __(error) }, res);
