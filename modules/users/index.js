@@ -9,7 +9,7 @@ router.post('/register', validators.register, userController.register);
 
 router.post('/login', validators.login, userController.login);
 
-router.post('/list', authenticate, validators.list, userController.list);
+router.post('/list' , validators.list, userController.list);
 
 router.get('/profileGetById/:_id', authenticateUser, validators.profile, userController.detailById);
 

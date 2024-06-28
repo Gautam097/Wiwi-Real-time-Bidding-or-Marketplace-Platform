@@ -97,8 +97,19 @@ exports.list = async (req, res) => {
                 "name": { $regex: data.search || '', $options: 'i' }
             }, {
                 "email": { $regex: data.search || '', $options: 'i' }
+            },
+            {
+                "status": { $regex: data.search || '', $options: 'i' }
+            },
+            {
+                "role": { $regex: data.search || '', $options: 'i' }
             }];
         }
+
+        if (data.status) {
+            obj.status = data.status
+        }
+
         let count = await service.countData(obj);
 
         let aggregateList = await service.aggregateList(obj, sortByField, sortOrder, pageNo, pageSize);
@@ -293,7 +304,7 @@ exports.sendVerificationCode = async (req, res) => {
         let OTP = utils.generateOTP(4);
         console.log("our 4 digit otp is ====>>>", OTP);
         let exptime = new Date();
-        exptime.setMinutes(exptime.getMinutes() + 2);
+        exptime.setMinutes(exptime.getMinutes() + 5);
 
         let updatedUser = await service.findAndUpdate({
             _id: user._id
@@ -307,11 +318,9 @@ exports.sendVerificationCode = async (req, res) => {
         const message = `Dear ${user.name}, Your Verification Code is: ${OTP}.`;
 
         // Send OTP via SMS
-        const smsResponse = await sendTwilioMessage(data.mobileNumber, message);
+        const smsResponse = await sendTwilioMessage(data.mobileNumber, user.countryCode, message);
 
         if (smsResponse.status) {
-            console.log("our sms response status is ==============>>>>>", smsResponse.status);
-
             return utils.sendSuccessResponse({ message: __("OTP_SENT_SUCCESSFULLY"), data: updatedUser }, res);
         } else {
             return utils.sendErrorResponse({ message: __("OTP_SEND_FAILED"), data: {} }, res);
@@ -329,7 +338,7 @@ exports.verifyCode = async (req, res) => {
     try {
         let data = req.body;
         let user = await service.findOne({
-            mobileNumber: data.mobileNumber,
+            mobileNumber: data.mobileNumber.trim(),
             status: {
                 $ne: 'deleted'
             }
@@ -409,7 +418,7 @@ exports.resendCode = async (req, res) => {
         let data = req.body;
 
         let user = await service.findOne({
-            mobileNumber: data.mobileNumber,
+            mobileNumber: data.mobileNumber.trim(),
             status: { $ne: 'deleted' }
         });
 
@@ -420,7 +429,8 @@ exports.resendCode = async (req, res) => {
         const OTP = utils.generateOTP(4);
 
         let otpExpTime = new Date();
-        otpExpTime.setMinutes(otpExpTime.getMinutes() + 2);
+        otpExpTime.setMinutes(otpExpTime.getMinutes() + 5);
+        console.log("otpExpTime =========>>>", otpExpTime);
 
         let updatedUser = await service.findAndUpdate(
             { _id: user._id },
@@ -432,10 +442,9 @@ exports.resendCode = async (req, res) => {
             }
         );
 
-         const message = `Dear ${user.name}, Your Resend Verification Code is: ${OTP}.`;
+        const message = `Dear ${user.name}, Your Resend Verification Code is: ${OTP}.`;
 
-        // Send OTP via SMS
-        const smsResponse = await sendTwilioMessage(data.mobileNumber, message);
+        const smsResponse = await sendTwilioMessage(data.mobileNumber, user.countryCode, message);
 
         if (smsResponse.status) {
             console.log("our sms response status is ==============>>>>>", smsResponse.status);

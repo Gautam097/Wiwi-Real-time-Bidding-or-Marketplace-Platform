@@ -50,8 +50,19 @@ exports.list = async (req, res) => {
                 "name": { $regex: data.search || '', $options: 'i' }
             }, {
                 "email": { $regex: data.search || '', $options: 'i' }
+            },
+            {
+                "status": { $regex: data.search || '', $options: 'i' }
+            },
+            {
+                "role": { $regex: data.search || '', $options: 'i' }
             }];
         }
+
+        if (data.status) {
+            obj.status = data.status
+        }
+
         let count = await service.countData(obj);
         let aggregateList = await service.aggregateList(obj, sortByField, sortOrder, pageNo, pageSize);
         if (aggregateList.length == 0) {
