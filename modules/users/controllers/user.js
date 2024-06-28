@@ -65,7 +65,7 @@ exports.login = async (req, res) => {
         };
 
         const token = await utils.generateToken(user);
-        const updatedUser = await service.updateById(user._id, { $set: { authToken: token } });
+        const updatedUser = await service.updateById(user._id, { $set: { authToken: token, loginDateTime: Date.now() } });
 
         return utils.sendSuccessResponse({ message: __("LOGIN_SUCCESS"), data: updatedUser }, res, { token: token });
     }
@@ -130,6 +130,7 @@ exports.edit = async (req, res) => {
         let data = req.body;
 
         let userExist = await service.findOne({ _id: req.params._id });
+        
         if (!userExist) {
             return utils.sendErrorResponse({ message: __("ACCOUNT_DOES_NOT_EXIST"), data: {} }, res);
         }
@@ -154,7 +155,8 @@ exports.logout = async (req, res) => {
         const user = await service.updateById(req.user._id,
             {
                 $set: {
-                    authToken: null
+                    authToken: null,
+                    logoutDateTime: Date.now()
                 }
             });
         if (!user) {

@@ -54,29 +54,29 @@ exports.list = async (req, res) => {
             {
                 status: { $regex: data.search || '', $options: 'i' }
             }];
-
         }
 
         if (data.status) {
-            obj.status = data.status
+            obj.status = data.status;
         }
-        else {
-            obj.status = 'active'
-        }
+
+        // console.log('Filter object:', JSON.stringify(obj, null, 2));
 
         let count = await service.countData(obj);
         let aggregateList = await service.aggregateList(obj, sortByField, sortOrder, pageNo, pageSize);
+
+        // console.log('Aggregated list:', JSON.stringify(aggregateList, null, 2));
+
         if (aggregateList.length == 0) {
             return utils.sendSuccessResponse({ message: __("CATEGORY_LIST_EMPTY"), data: [], count: 0 }, res);
-        };
+        }
         return utils.sendSuccessResponse({ message: __("CATEGORY_LIST_SUCCESS"), data: aggregateList, count: count }, res);
-    }
-    catch (error) {
+    } catch (error) {
         logger.error(req.logAction, "category list error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
         error.error_description = "category controller";
         return utils.sendErrorResponse(error, res);
     }
-}
+};
 
 exports.update = async (req, res) => {
     try {
@@ -98,7 +98,7 @@ exports.update = async (req, res) => {
 
 exports.detail = async (req, res) => {
     try {
-        let category = await service.findOne({ _id: req.params._id , status: 'active'});
+        let category = await service.findOneAndPopulate({ _id: req.params._id , status: 'active'});
 
         if (!category) {
             return utils.sendErrorResponse({ message: __("CATEGORY_NOT_EXIST"), data: {} }, res);

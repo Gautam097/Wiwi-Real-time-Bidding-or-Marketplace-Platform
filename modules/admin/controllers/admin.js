@@ -127,7 +127,7 @@ exports.login = async (req, res) => {
 
         // Generate token and update user
         const token = await utils.generateToken(admin);
-        const updatedUser = await service.updateById(admin._id, { $set: { authToken: token } });
+        const updatedUser = await service.updateById(admin._id, { $set: { authToken: token , loginDateTime: Date.now()} });
 
         return utils.sendSuccessResponse({ message: __("LOGIN_SUCCESS"), data: updatedUser }, res, { token: token });
     } catch (error) {
@@ -142,7 +142,8 @@ exports.logout = async (req, res) => {
         const admin = await service.updateById(req.admin._id,
             {
                 $set: {
-                    authToken: null
+                    authToken: null,
+                    logoutDateTime: Date.now()
                 }
             });
         if (!admin) {

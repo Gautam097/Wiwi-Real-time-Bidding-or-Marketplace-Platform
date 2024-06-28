@@ -7,8 +7,8 @@ const contactSchema = mongoose.Schema(
             {
                 address: { type: String },
                 email: { type: String },
-                telphone: { type: Number },
-                fax: { type: Number },
+                telphone: { type: String },
+                fax: { type: String },
                 officeHours: { type: String },
             }
         ],

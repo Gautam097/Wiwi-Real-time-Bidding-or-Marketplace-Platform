@@ -5,7 +5,7 @@ const { authenticate } = require('../../middleware/authentication')
 const categoryValidators = require('./validators/category');
 const categoryControllers = require('./controllers/category');
 
-router.post('/list', authenticate, categoryValidators.list, categoryControllers.list);
+router.post('/list' , categoryValidators.list, categoryControllers.list);
 router.post('/add', authenticate, categoryValidators.add, categoryControllers.add);
 router.put('/update/:_id', authenticate, categoryValidators.update, categoryControllers.update);
 router.delete('/remove/:_id', authenticate, categoryValidators.remove, categoryControllers.remove);

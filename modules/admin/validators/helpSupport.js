@@ -12,9 +12,16 @@ const add = (req, res, next) => {
     try {
         logger.info(req.logAction, { REQUEST_BODY: req.body });
         const schema = Joi.object().keys({
-            name: Joi.string().required().trim(true),
-            parentDetails: Joi.string().custom(objectId, 'ObjectId validation').required(),
-            status: Joi.string().optional(),
+            officePlace: Joi.string().required().trim(true),
+            details: Joi.array().items(
+                Joi.object({
+                    address: Joi.string().required().trim(true),
+                    email: Joi.string().required().email(),
+                    telphone: Joi.number().required(),
+                    fax: Joi.number().optional(),
+                    officeHours: Joi.string().required().trim(true),
+                })
+            ).required()
         });
         let validFields = validateSchema(req.body, schema);
         if (validFields) {
@@ -65,13 +72,21 @@ const update = (req, res, next) => {
         apiModule: "admin",
         apiHandler: "update"
     };
-    try {category
+    try {
         logger.info(req.logAction, { REQUEST_BODY: req.body, PATH_PARAMS: req.params });
+        
         const schema = Joi.object().keys({
             _id: Joi.string().required(),
-            name: Joi.string().optional().trim(true),
-            parentDetails: Joi.string().custom(objectId, 'ObjectId validation').optional(),
-            status: Joi.string().optional()
+            officePlace: Joi.string().optional().trim(true),
+            details: Joi.array().items(
+                Joi.object({
+                    address: Joi.string().optional().trim(true),
+                    email: Joi.string().optional().email(),
+                    telphone: Joi.number().optional(),
+                    fax: Joi.number().optional(),
+                    officeHours: Joi.string().optional().trim(true),
+                })
+            ).optional()
         });
         req.body._id = req.params._id;
         let validFields = validateSchema(req.body, schema);

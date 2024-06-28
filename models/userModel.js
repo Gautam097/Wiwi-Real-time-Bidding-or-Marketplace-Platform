@@ -33,7 +33,9 @@ let userSchema = mongoose.Schema(
         firebaseToken: { type: String, default: null },
         apnsToken: { type: String, default: null },
         unreadNotificationCount: { type: Number, default: 0 },
-        sellerSelectedCategories: [{ type: mongoose.Schema.Types.ObjectId, ref: 'category' }]
+        sellerSelectedCategories: [{ type: mongoose.Schema.Types.ObjectId, ref: 'category' }],
+        loginDateTime: { type: Date, default: null },
+        logoutDateTime: { type: Date, default: null }
     },
     {
         versionKey: false,
