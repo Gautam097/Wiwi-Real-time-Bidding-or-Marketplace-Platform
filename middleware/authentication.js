@@ -4,7 +4,7 @@ const adminService = require("../modules/admin/services/admin");
 const mongoose = require('mongoose');
 const utils = require('../utils/globals');
 
-const authenticateUser = async (req, res, next) => {
+const authenticateBuyer = async (req, res, next) => {
     try {
         const authorizationHeader = req.get('Authorization');
         if (!authorizationHeader) {
@@ -12,10 +12,16 @@ const authenticateUser = async (req, res, next) => {
         }
         const token = authorizationHeader.replace('Bearer ', '');
         const decodedToken = verifyToken(token);
+
+        if (!decodedToken || !decodedToken.id) {
+            return utils.sendErrorResponse({ message: __("INVALID_TOKEN") }, res);
+        }
+
         const userConditions = {
             _id: new mongoose.Types.ObjectId(decodedToken.id),
             status: { $ne: "deleted" },
-            authToken: token
+            authToken: token,
+            role: "Buyer"
         };
         const user = await userService.findOne(userConditions);
         if (!user) {
@@ -27,15 +33,103 @@ const authenticateUser = async (req, res, next) => {
         if (user.status === "blocked") {
             return utils.sendErrorResponse({ message: __("ACCOUNT_BLOCKED") }, res);
         }
-        if (user && user.status === "archived") {
-            return utils.sendErrorResponse({ message: __("ACCOUNT_ARCHIVED") }, res);
+        if (user && user.status === "deleted") {
+            return utils.sendErrorResponse({ message: __("ACCOUNT_DELETED") }, res);
         }
-        req.user = user;
+        req.buyer = user;
         req.token = token;
 
         next();
     }
     catch (error) {
+        utils.sendErrorResponse({ message: __("INVALID_TOKEN") }, res);
+    }
+};
+
+const authenticateSeller = async (req, res, next) => {
+    try {
+        const authorizationHeader = req.get('Authorization');
+        if (!authorizationHeader) {
+            return utils.sendErrorResponse({ message: __("AUTHORIZATION_TOKEN_IS_REQUIRED") }, res);
+        }
+        const token = authorizationHeader.replace('Bearer ', '');
+        const decodedToken = verifyToken(token);
+
+
+        if (!decodedToken || !decodedToken.id) {
+            return utils.sendErrorResponse({ message: __("INVALID_TOKEN") }, res);
+        }
+
+        const userConditions = {
+            _id: new mongoose.Types.ObjectId(decodedToken.id),
+            status: { $ne: "deleted" },
+            authToken: token,
+            role: "Seller"
+        };
+        const user = await userService.findOne(userConditions);
+        if (!user) {
+            return utils.sendErrorResponse({ message: __("NOT_AUTHORIZED"), status_code: 401 }, res);
+        }
+        if (user.status === "inactive") {
+            return utils.sendErrorResponse({ message: __("ACCOUNT_INACTIVE") }, res);
+        }
+        if (user.status === "blocked") {
+            return utils.sendErrorResponse({ message: __("ACCOUNT_BLOCKED") }, res);
+        }
+        if (user && user.status === "deleted") {
+            return utils.sendErrorResponse({ message: __("ACCOUNT_DELETED") }, res);
+        }
+        req.seller = user;
+        req.token = token;
+
+        next();
+    }
+    catch (error) {
+        utils.sendErrorResponse({ message: __("INVALID_TOKEN") }, res);
+    }
+};
+
+
+const authenticateUser = async (req, res, next) => {
+    try {
+        const authorizationHeader = req.get('Authorization');
+        if (!authorizationHeader) {
+            return utils.sendErrorResponse({ message: __("AUTHORIZATION_TOKEN_IS_REQUIRED") }, res);
+        }
+
+        const token = authorizationHeader.replace('Bearer ', '');
+        const decodedToken = verifyToken(token);
+
+        if (!decodedToken || !decodedToken.id) {
+            return utils.sendErrorResponse({ message: __("INVALID_TOKEN") }, res);
+        }
+
+        const userConditions = {
+            _id: new mongoose.Types.ObjectId(decodedToken.id),
+            status: { $ne: "deleted" },
+            authToken: token
+        };
+
+        const user = await userService.findOne(userConditions);
+        if (!user) {
+            return utils.sendErrorResponse({ message: __("NOT_AUTHORIZED"), status_code: 401 }, res);
+        }
+
+        if (user.status === "inactive") {
+            return utils.sendErrorResponse({ message: __("ACCOUNT_INACTIVE") }, res);
+        }
+        if (user.status === "blocked") {
+            return utils.sendErrorResponse({ message: __("ACCOUNT_BLOCKED") }, res);
+        }
+        if (user.status === "deleted") {
+            return utils.sendErrorResponse({ message: __("ACCOUNT_DELETED") }, res);
+        }
+
+        req.user = user;
+        req.token = token;
+        next();
+    } catch (error) {
+        console.error("Error in authenticateUser middleware:", error);
         utils.sendErrorResponse({ message: __("INVALID_TOKEN") }, res);
     }
 };
@@ -46,32 +140,40 @@ const authenticateAdmin = async (req, res, next) => {
         if (!authorizationHeader) {
             return utils.sendErrorResponse({ message: __("AUTHORIZATION_TOKEN_IS_REQUIRED") }, res);
         }
+
         const token = authorizationHeader.replace('Bearer ', '');
         const decodedToken = verifyToken(token);
-        const userConditions = {
+
+        if (!decodedToken || !decodedToken.id) {
+            return utils.sendErrorResponse({ message: __("INVALID_TOKEN") }, res);
+        }
+
+        const adminConditions = {
             _id: new mongoose.Types.ObjectId(decodedToken.id),
             status: { $ne: "deleted" },
-            authToken: token
-        }
-        const user = await adminService.findOne(userConditions);
-        if (!user) {
+            authToken: token,
+            role: 'Admin'
+        };
+
+        const admin = await adminService.findOne(adminConditions);
+        if (!admin) {
             return utils.sendErrorResponse({ message: __("NOT_AUTHORIZED"), status_code: 401 }, res);
         }
-        if (user.status === "inactive") {
+
+        if (admin.status === "inactive") {
             return utils.sendErrorResponse({ message: __("ACCOUNT_INACTIVE") }, res);
         }
-        if (user.status === "blocked") {
+        if (admin.status === "blocked") {
             return utils.sendErrorResponse({ message: __("ACCOUNT_BLOCKED") }, res);
         }
-        if (user && user.status === "archived") {
-            return utils.sendErrorResponse({ message: __("ACCOUNT_ARCHIVED") }, res);
+        if (admin.status === "deleted") {
+            return utils.sendErrorResponse({ message: __("ACCOUNT_DELETED") }, res);
         }
-        req.admin = user;
-        req.token = token;
 
+        req.admin = admin;
+        req.token = token;
         next();
-    }
-    catch (error) {
+    } catch (error) {
         console.log("error", error);
         utils.sendErrorResponse({ message: __("INVALID_TOKEN") }, res);
     }
@@ -83,8 +185,13 @@ const authenticate = async (req, res, next) => {
         if (!authorizationHeader) {
             return utils.sendErrorResponse({ message: __("AUTHORIZATION_TOKEN_IS_REQUIRED") }, res);
         }
+
         const token = authorizationHeader.replace('Bearer ', '');
         const decodedToken = verifyToken(token);
+
+        if (!decodedToken || !decodedToken.id) {
+            return utils.sendErrorResponse({ message: __("INVALID_TOKEN") }, res);
+        }
 
         const userConditions = {
             _id: new mongoose.Types.ObjectId(decodedToken.id),
@@ -92,40 +199,48 @@ const authenticate = async (req, res, next) => {
             authToken: token
         };
 
-        let user = null;
-        let admin = await adminService.findOne(userConditions);
+        const adminConditions = {
+            _id: new mongoose.Types.ObjectId(decodedToken.id),
+            status: { $ne: "deleted" },
+            authToken: token,
+            role: 'Admin'
+        };
 
-        if (!admin) {
-            user = await userService.findOne(userConditions);
-            if (!user) {
-                return utils.sendErrorResponse({ message: __("NOT_AUTHORIZED"), status_code: 401 }, res);
-            }
-            if (user && user.status === "inactive") {
-                return utils.sendErrorResponse({ message: __("ACCOUNT_INACTIVE") }, res);
-            }
-            if (user && user.status === "blocked") {
-                return utils.sendErrorResponse({ message: __("ACCOUNT_BLOCKED") }, res);
-            }
-            if (user && user.status === "archived") {
-                return utils.sendErrorResponse({ message: __("ACCOUNT_ARCHIVED") }, res);
-            }
-            req.role = 'user';
-        } else {
-            if (admin && admin.status === "inactive") {
-                return utils.sendErrorResponse({ message: __("ACCOUNT_INACTIVE") }, res);
-            }
-            if (admin && admin.status === "blocked") {
-                return utils.sendErrorResponse({ message: __("ACCOUNT_BLOCKED") }, res);
-            }
-            if (user && user.status === "archived") {
-                return utils.sendErrorResponse({ message: __("ACCOUNT_ARCHIVED") }, res);
-            }
-            req.role = 'admin';
+        let user = await userService.findOne(userConditions);
+        let admin = await adminService.findOne(adminConditions);
+
+        if (!admin && !user) {
+            return utils.sendErrorResponse({ message: __("NOT_AUTHORIZED"), status_code: 401 }, res);
         }
 
-        req.admin = admin;
-        req.user = user;
+        if (admin) {
+            if (admin.status === "inactive") {
+                return utils.sendErrorResponse({ message: __("ACCOUNT_INACTIVE") }, res);
+            }
+            if (admin.status === "blocked") {
+                return utils.sendErrorResponse({ message: __("ACCOUNT_BLOCKED") }, res);
+            }
+            if (admin.status === "deleted") {
+                return utils.sendErrorResponse({ message: __("ACCOUNT_DELETED") }, res);
+            }
+            req.admin = admin;
+        }
+
+        if (user) {
+            if (user.status === "inactive") {
+                return utils.sendErrorResponse({ message: __("ACCOUNT_INACTIVE") }, res);
+            }
+            if (user.status === "blocked") {
+                return utils.sendErrorResponse({ message: __("ACCOUNT_BLOCKED") }, res);
+            }
+            if (user.status === "deleted") {
+                return utils.sendErrorResponse({ message: __("ACCOUNT_DELETED") }, res);
+            }
+            req.user = user;
+        }
+
         req.token = token;
+
         next();
     } catch (error) {
         console.log("error", error);
@@ -133,45 +248,4 @@ const authenticate = async (req, res, next) => {
     }
 };
 
-const authenticateForRole = async (req, res, next) => {
-    try {
-        const authorizationHeader = req.get('Authorization');
-        if (!authorizationHeader) {
-            return utils.sendErrorResponse({ message: __("AUTHORIZATION_TOKEN_IS_REQUIRED") }, res);
-        }
-        const token = authorizationHeader.replace('Bearer ', '');
-        const decodedToken = verifyToken(token);
-
-        const userConditions = {
-            _id: new mongoose.Types.ObjectId(decodedToken.id),
-            status: { $ne: "deleted" },
-            authToken: token
-        };
-
-        const user = await userService.findOne(userConditions);
-
-        if (!user) {
-            return utils.sendErrorResponse({ message: __("NOT_AUTHORIZED"), status_code: 401 }, res);
-        }
-        if (user.status === "inactive") {
-            return utils.sendErrorResponse({ message: __("ACCOUNT_INACTIVE") }, res);
-        }
-        if (user.status === "blocked") {
-            return utils.sendErrorResponse({ message: __("ACCOUNT_BLOCKED") }, res);
-        }
-        if (user && user.status === "archived") {
-            return utils.sendErrorResponse({ message: __("ACCOUNT_ARCHIVED") }, res);
-        }
-
-        req.user = user;
-        req.role = user.role;
-        req.token = token;
-        next();
-    } catch (error) {
-        console.log("Error during authentication:", error);
-        return utils.sendErrorResponse({ message: __("INVALID_TOKEN") }, res);
-    }
-};
-
-
-module.exports = { authenticateUser, authenticateAdmin, authenticate, authenticateForRole };
+module.exports = { authenticateUser, authenticateAdmin, authenticate, authenticateBuyer, authenticateSeller };

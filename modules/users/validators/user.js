@@ -42,6 +42,7 @@ const register = (req, res, next) => {
             confirmPassword: Joi.string().required().custom(password),
             mobileNumber : Joi.string().required(),
             role : Joi.string().optional(),
+            countryCode : Joi.string().optional()
         });
         let validFields = validateSchema(req.body, schema);
         if (validFields) {

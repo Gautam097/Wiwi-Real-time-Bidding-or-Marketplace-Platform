@@ -33,6 +33,9 @@ module.exports = {
     countData: async (obj = {}) => {
         return await productModel.countDocuments(obj);
     },
+    removeData : async(data) => {
+        return await productModel.findByIdAndDelete(data);
+    },
     aggregateList: async (obj, sortByField, sortOrder, pageNo, pageSize) => {
         return await productModel.aggregate([
             { $match: obj },

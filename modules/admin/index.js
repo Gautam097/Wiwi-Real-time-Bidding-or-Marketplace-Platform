@@ -9,7 +9,7 @@ const helpAndSupportValidators = require('./validators/helpSupport');
 const helpAndSupportControllers = require('./controllers/helpSupport')
 
 //admin
-router.post('/list', adminValidators.list, adminController.list);
+router.post('/list',authenticateAdmin, adminValidators.list, adminController.list);
 router.post('/add', adminValidators.addAdmin, adminController.register);
 router.put('/edit/:_id', authenticateAdmin, adminValidators.editAdmin, adminController.edit);
 router.post('/login', adminValidators.login, adminController.login);

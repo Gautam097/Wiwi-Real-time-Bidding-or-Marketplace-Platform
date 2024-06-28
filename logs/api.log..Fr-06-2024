@@ -1,0 +1,2 @@
+{"level":"info","message":"[ 06-28 12:04:23.567 ] server ::: server.js ::: \"Listening to port 3096\"\n"}
+{"level":"info","message":"[ 06-28 12:04:27.455 ] db connection ::: db.js ::: \"Connected to MongoDB\"\n"}

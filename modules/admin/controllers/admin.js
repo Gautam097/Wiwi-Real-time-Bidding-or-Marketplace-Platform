@@ -19,6 +19,8 @@ exports.register = async (req, res) => {
         let getHash = await utils.hashPassword(data.password);
         data.password = getHash.hashedPassword;
         data.salt = getHash.salt;
+        data.role = 'Admin';
+
         let admin = await service.createOne(data);
         return utils.sendSuccessResponse({ message: __("ADMIN_CREATE_SUCCESS"), data: admin }, res);
     }
@@ -62,6 +64,12 @@ exports.list = async (req, res) => {
         if (data.status) {
             obj.status = data.status
         }
+        
+        if (data.role) {
+            obj.role = obj.role
+        }else{
+            obj.role = 'Admin'
+        }
 
         let count = await service.countData(obj);
         let aggregateList = await service.aggregateList(obj, sortByField, sortOrder, pageNo, pageSize);
@@ -104,13 +112,13 @@ exports.login = async (req, res) => {
 
         // Find admin with status other than 'inactive', 'blocked', or 'deleted'
         const admin = await service.findOne({
-            email: body.email
+            email: body.email,
+            role : 'Admin'
         });
-        // console.log("admin is ", admin);
 
         // Check if admin is null
         if (!admin) {
-            return utils.sendErrorResponse({ message: __("USER_NOT_FOUND"), data: {} }, res);
+            return utils.sendErrorResponse({ message: __("ADMIN_NOT_FOUND"), data: {} }, res);
         }
 
         // Check account status

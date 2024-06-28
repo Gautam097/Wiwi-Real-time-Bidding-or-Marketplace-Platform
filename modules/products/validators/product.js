@@ -12,11 +12,20 @@ const add = (req, res, next) => {
     };
     try {
         logger.info(req.logAction, { REQUEST_BODY: req.body });
+
         const schema = Joi.object().keys({
-            name: Joi.string().required().trim(true),
-            parentDetails: Joi.string().custom(objectId, 'ObjectId validation').optional(),
-            status: Joi.string().optional(),
+            categoryId: Joi.string().custom(objectId, 'ObjectId validation').required(),
+            buyer: Joi.string().custom(objectId, 'ObjectId validation').optional(),
+            description: Joi.string().optional().allow(null, ''),
+            details: Joi.string().optional().allow(null, ''),
+            price: Joi.number().required().min(0),
+            currency: Joi.string().optional().default('USD'),
+            currencySymbol: Joi.string().optional().default('$'),
+            quantity: Joi.number().required().min(0),
+            images: Joi.array().items(Joi.string().uri()).optional().allow(null, []),
+            bids: Joi.array().items(Joi.string().custom(objectId, 'ObjectId validation')).optional().allow(null, []),
         });
+
         let validFields = validateSchema(req.body, schema);
         if (validFields) {
             return next();
@@ -37,6 +46,7 @@ const list = (req, res, next) => {
     try {
 
         logger.info(req.logAction, { REQUEST_BODY: req.body });
+
         const schema = Joi.object().keys({
             search: Joi.string().allow(null, '').optional(),
             pageNo: Joi.number().required(),
@@ -68,13 +78,22 @@ const update = (req, res, next) => {
     };
     try {
         logger.info(req.logAction, { REQUEST_BODY: req.body, PATH_PARAMS: req.params });
+
         const schema = Joi.object().keys({
             _id: Joi.string().required(),
-            name: Joi.string().optional().trim(true),
-            parentDetails: Joi.string().custom(objectId, 'ObjectId validation').optional(),
-            status: Joi.string().optional()
+            categoryId: Joi.string().custom(objectId, 'ObjectId validation').optional(),
+            buyer: Joi.string().custom(objectId, 'ObjectId validation').optional(),
+            description: Joi.string().optional().allow(null, ''),
+            details: Joi.string().optional().allow(null, ''),
+            price: Joi.number().optional().min(0),
+            currency: Joi.string().optional().default('USD').valid('USD', 'EUR', 'GBP', 'INR'),
+            currencySymbol: Joi.string().optional().default('$'),
+            quantity: Joi.number().optional().min(0),
+            images: Joi.array().items(Joi.string().uri()).optional().allow(null, []),
+            bids: Joi.array().items(Joi.string().custom(objectId, 'ObjectId validation')).optional().allow(null, []),
         });
         req.body._id = req.params._id;
+
         let validFields = validateSchema(req.body, schema);
 
         if (validFields) {

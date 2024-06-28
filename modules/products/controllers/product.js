@@ -7,18 +7,6 @@ exports.add = async (req, res) => {
     try {
         let data = req.body;
 
-        let productExist = await service.findOne({
-            name: data.name,
-            status: { $in: ['active', 'inactive', 'deleted'] },
-            parentDetails : data.parentDetails
-        });
-
-        if (productExist) {
-            return utils.sendErrorResponse({ message: __(`PRODUCT_ALREADY_EXIST_AND_STATUS_IS_${catStatus.toUppercase()}`), data: {} }, res);
-        }
-
-        data.parentId = data.parentDetails;
-
         let product = await service.createOne(data);
 
         return utils.sendSuccessResponse({ message: __("PRODUCT_ADD_SUCCESS"), data: product }, res);
@@ -48,15 +36,11 @@ exports.list = async (req, res) => {
         if (data.search) {
             data.search = data.search.trim();
             obj['$or'] = [{
-                name: { $regex: data.search || '', $options: 'i' }
+                description: { $regex: data.search || '', $options: 'i' }
             },
             {
-                status: { $regex: data.search || '', $options: 'i' }
+                details: { $regex: data.search || '', $options: 'i' }
             }];
-        }
-
-        if (data.status) {
-            obj.status = data.status;
         }
 
         let count = await service.countData(obj);
@@ -77,6 +61,7 @@ exports.update = async (req, res) => {
     try {
         let data = req.body;
         let product = await service.findOne({ _id: req.params._id });
+        
         if (!product) {
             return utils.sendErrorResponse({ message: __("PRODUCT_DOES_NOT_EXIST"), data: {} }, res);
         }
@@ -93,10 +78,10 @@ exports.update = async (req, res) => {
 
 exports.detail = async (req, res) => {
     try {
-        let product = await service.findOneAndPopulate({ _id: req.params._id , status: 'active'});
+        let product = await service.findOneAndPopulate({ _id: req.params._id });
 
         if (!product) {
-            return utils.sendErrorResponse({ message: __("PRODUCT_NOT_EXIST"), data: {} }, res);
+            return utils.sendErrorResponse({ message: __("PRODUCT_DOES_NOT_EXIST"), data: {} }, res);
         }
         return utils.sendSuccessResponse({ message: __("PRODUCT_DETAILS_SUCCESS"), data: product }, res);
     }
@@ -109,20 +94,13 @@ exports.detail = async (req, res) => {
 
 exports.remove = async (req, res) => {
     try {
-        let product = await service.findOne({
-            _id: req.params._id,
-            status: { $ne: 'deleted' }
-        });
+        let product = await service.findOne({ _id: req.params._id });
 
         if (!product) {
-            return utils.sendErrorResponse({ message: __("PRODUCT_NOT_EXIST"), data: {} }, res);
+            return utils.sendErrorResponse({ message: __("PRODUCT_DOES_NOT_EXIST"), data: {} }, res);
         }
 
-        let updatedProduct = await service.findAndUpdate({
-            "_id": req.params._id
-        }, {
-            status: "deleted"
-        });
+        await service.removeData({ "_id": req.params._id });
 
         return utils.sendSuccessResponse({ message: __("PRODUCT_REMOVE_SUCCESS"), data: {} }, res);
     }
