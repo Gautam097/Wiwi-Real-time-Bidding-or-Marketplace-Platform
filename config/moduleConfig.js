@@ -15,6 +15,13 @@ const moduleConfig = [
         "routeName": "category"
     },
     {
+        "type": "notification",
+        "apiVersion": "v1",
+        "status": true,
+        "route": true,
+        "routeName": "notification"
+    },
+    {
         "type": "products",
         "apiVersion": "v1",
         "status": true,

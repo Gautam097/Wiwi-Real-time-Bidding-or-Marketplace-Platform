@@ -34,24 +34,20 @@ module.exports = {
         return await categoryModel.countDocuments(obj);
     },
     aggregateList: async (obj, sortByField, sortOrder, pageNo, pageSize) => {
-        const aggregatePipeline = [
+        return await categoryModel.aggregate([
             { $match: obj },
             { $sort: { [sortByField]: parseInt(sortOrder) } },
             { $skip: (pageNo - 1) * pageSize },
             { $limit: parseInt(pageSize) },
             {
                 $lookup: {
-                    from: 'category', // Ensure this matches the actual collection name
+                    from: 'category', 
                     localField: 'parentDetails',
                     foreignField: '_id',
                     as: 'parentDetails'
                 }
             },
             { $unwind: { path: "$parentDetails", preserveNullAndEmptyArrays: true } }
-        ];
-
-        console.log('Aggregation pipeline:', JSON.stringify(aggregatePipeline, null, 2));
-
-        return await categoryModel.aggregate(aggregatePipeline);
+        ]);
     }
 };

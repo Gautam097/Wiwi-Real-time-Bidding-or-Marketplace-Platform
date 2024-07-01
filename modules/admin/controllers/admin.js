@@ -67,7 +67,8 @@ exports.list = async (req, res) => {
         
         if (data.role) {
             obj.role = obj.role
-        }else{
+        }
+        else{
             obj.role = 'Admin'
         }
 

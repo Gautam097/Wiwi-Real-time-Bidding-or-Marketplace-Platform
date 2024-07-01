@@ -110,6 +110,10 @@ exports.list = async (req, res) => {
             obj.status = data.status
         }
 
+        if (data.role){
+            obj.role = data.role;
+        }
+        
         let count = await service.countData(obj);
 
         let aggregateList = await service.aggregateList(obj, sortByField, sortOrder, pageNo, pageSize);
