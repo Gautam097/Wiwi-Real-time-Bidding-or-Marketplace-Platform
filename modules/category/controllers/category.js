@@ -110,7 +110,11 @@ exports.list = async (req, res) => {
         // Check if parent category filter is applied
         if (data.parentId) {
             query.parentId = data.parentId; // Assuming data.parentId contains the _id of the parent category
+        }else{
+            query.parentId = null;
+            query.parentDetails = null;
         }
+
         if (data.parentDetails) {
             query.parentDetails = data.parentDetails;
         }
