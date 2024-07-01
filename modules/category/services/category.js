@@ -38,16 +38,33 @@ module.exports = {
             { $match: obj },
             { $sort: { [sortByField]: parseInt(sortOrder) } },
             { $skip: (pageNo - 1) * pageSize },
-            { $limit: parseInt(pageSize) },
-            {
-                $lookup: {
-                    from: 'category', 
-                    localField: 'parentDetails',
-                    foreignField: '_id',
-                    as: 'parentDetails'
-                }
-            },
-            { $unwind: { path: "$parentDetails", preserveNullAndEmptyArrays: true } }
+            { $limit: parseInt(pageSize) }
         ]);
-    }
+    },
+    fetchCategoriesWithPagination: async (query, sortByField, sortOrder, pageNo, pageSize) => {
+        try {
+            const options = {
+                limit: pageSize,
+                skip: (pageNo - 1) * pageSize,
+                sort: { [sortByField]: sortOrder } // Ensure sortOrder is already parsed as an integer
+            };
+    
+            // Populate parent category
+            const categories = await categoryModel.find(query)
+                .populate({
+                    path: 'parentId',
+                    select: 'name' // Specify fields you want to select from parent category
+                })
+                .sort(options.sort)
+                .skip(options.skip)
+                .limit(options.limit)
+                .lean(); // Convert Mongoose documents to plain JavaScript objects
+    
+            return categories;
+            
+        } catch (error) {
+            throw error;
+        }
+    },
+    
 };

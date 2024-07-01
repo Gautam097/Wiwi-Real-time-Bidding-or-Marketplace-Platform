@@ -31,53 +31,103 @@ exports.add = async (req, res) => {
     }
 }
 
+// exports.list = async (req, res) => {
+//     try {
+//         let data = req.body;
+
+//         var pageSize = data.limit || 10;
+//         var sortByField = data.orderBy || "createdAt";
+//         var sortOrder = data.order || -1;
+//         var pageNo = data.pageNo || 1;
+
+//         let obj = {};
+
+//         if (data.fieldName && data.fieldValue) {
+//             obj[data.fieldName] = { $regex: data.fieldValue || '', $options: 'i' };
+//         }
+
+//         if (data.search) {
+//             data.search = data.search.trim();
+//             obj['$or'] = [{
+//                 name: { $regex: data.search || '', $options: 'i' }
+//             },
+//             {
+//                 status: { $regex: data.search || '', $options: 'i' }
+//             }];
+//         }
+
+//         if (data.status) {
+//             obj.status = data.status;
+//         }
+
+//         if (data.parentId) {
+//             obj.parentId = data.parentId;
+//         }
+
+
+//         let count = await service.countData(obj);
+//         let aggregateList = await service.aggregateList2(obj, sortByField, sortOrder, pageNo, pageSize);
+
+
+//         if (aggregateList.length == 0) {
+//             return utils.sendSuccessResponse({ message: __("CATEGORY_LIST_EMPTY"), data: [], count: 0 }, res);
+//         }
+//         return utils.sendSuccessResponse({ message: __("CATEGORY_LIST_SUCCESS"), data: aggregateList, count: count }, res);
+//     } catch (error) {
+//         logger.error(req.logAction, "category list error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
+//         error.error_description = "category controller";
+//         return utils.sendErrorResponse(error, res);
+//     }
+// };
+
 exports.list = async (req, res) => {
     try {
         let data = req.body;
 
-        var pageSize = data.limit || 10;
-        var sortByField = data.orderBy || "createdAt";
-        var sortOrder = data.order || -1;
-        var pageNo = data.pageNo || 1;
+        const pageSize = data.limit || 10;
+        const sortByField = data.orderBy || "createdAt";
+        const sortOrder = parseInt(data.order) || -1;
+        const pageNo = parseInt(data.pageNo) || 1;
 
-        let obj = {};
+        let query = {};
 
         if (data.fieldName && data.fieldValue) {
-            obj[data.fieldName] = { $regex: data.fieldValue || '', $options: 'i' };
+            query[data.fieldName] = { $regex: data.fieldValue || '', $options: 'i' };
         }
 
         if (data.search) {
             data.search = data.search.trim();
-            obj['$or'] = [{
-                name: { $regex: data.search || '', $options: 'i' }
-            },
-            {
-                status: { $regex: data.search || '', $options: 'i' }
-            }];
+            query['$or'] = [
+                { name: { $regex: data.search || '', $options: 'i' } },
+                { status: { $regex: data.search || '', $options: 'i' } }
+            ];
         }
 
         if (data.status) {
-            obj.status = data.status;
+            query.status = data.status;
         }
 
-        // console.log('Filter object:', JSON.stringify(obj, null, 2));
+        // Check if parent category filter is applied
+        if (data.parentId) {
+            query.parentId = data.parentId; // Assuming data.parentId contains the _id of the parent category
+        }
+        if (data.parentDetails) {
+            query.parentDetails = data.parentDetails;
+        }
 
-        let count = await service.countData(obj);
-        let aggregateList = await service.aggregateList(obj, sortByField, sortOrder, pageNo, pageSize);
+        const categories = await service.fetchCategoriesWithPagination(query, sortByField, sortOrder, pageNo, pageSize);
 
-        // console.log('Aggregated list:', JSON.stringify(aggregateList, null, 2));
-
-        if (aggregateList.length == 0) {
+        if (categories.length === 0) {
             return utils.sendSuccessResponse({ message: __("CATEGORY_LIST_EMPTY"), data: [], count: 0 }, res);
         }
-        return utils.sendSuccessResponse({ message: __("CATEGORY_LIST_SUCCESS"), data: aggregateList, count: count }, res);
+
+        return utils.sendSuccessResponse({ message: __("CATEGORY_LIST_SUCCESS"), data: categories, count: categories.length }, res);
     } catch (error) {
         logger.error(req.logAction, "category list error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
         error.error_description = "category controller";
         return utils.sendErrorResponse(error, res);
     }
 };
-
 exports.update = async (req, res) => {
     try {
         let data = req.body;

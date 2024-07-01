@@ -46,6 +46,8 @@ const list = (req, res, next) => {
             fieldName: Joi.string().allow(null, '').optional(),
             fieldValue: Joi.string().allow(null, '').optional(),
             status: Joi.string().allow(null, '').optional(),
+            parentId : Joi.string().allow(null, '').optional(),
+            parentDetails : Joi.string().allow(null,'').optional()
         });
 
         let validFields = validateSchema(req.body, schema);

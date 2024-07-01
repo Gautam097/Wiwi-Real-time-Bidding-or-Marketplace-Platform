@@ -64,6 +64,28 @@ let generatorRandomNumber = (length) => {
     return token;
 };
 
+// console.log("generateRandom number are predefined",generatorRandomNumber(9));
+
+let generateRandomOrderID = (length) => {
+    if (!length || length <= 0) {
+        throw new Error("Length parameter must be a positive number greater than 0.");
+    }
+
+    const characters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+    let orderId = '';
+
+    for (let i = 0; i < length; i++) {
+        const randomIndex = Math.floor(Math.random() * characters.length);
+        orderId += characters[randomIndex];
+    }
+
+    return orderId;
+};
+
+
+// console.log("our generate random orderId ============>>>",generateRandomOrderID(25));
+
+
 let getScheduleData = (format, sd, st, pickupTimezone) => {
     let dateStructure = sd + " " + st;
     let ar = helper.getDateAndTimeInCityTimezone(dateStructure, pickupTimezone);
@@ -183,5 +205,6 @@ module.exports = {
     verifyToken,
     generateHashKey,
     csvToJson,
-    generateOTP2
+    generateOTP2,
+    generateRandomOrderID
 }

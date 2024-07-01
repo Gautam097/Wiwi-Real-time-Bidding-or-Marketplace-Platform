@@ -11,6 +11,7 @@ const cors = require('cors');
 const morgan = require('morgan');
 const path = require('path');
 const setup = require('./envSetup');
+const http = require('http');
 
 if (process.env.NODE_ENV == "production") {
     console.log("environment", "prod")
@@ -44,7 +45,7 @@ app.use(morgan('dev'));
 app.use(i18n);
 
 // app.js
-// require('./sockets/socket')(http, app);
+require('./sockets/socket')(http, app);
 
 // Load your routes
 require('./routes')(app);
