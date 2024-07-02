@@ -22,40 +22,82 @@ exports.list = async (req, res) => {
     try {
         let data = req.body;
 
-        var pageSize = data.limit || 10;
-        var sortByField = data.orderBy || "createdAt";
-        var sortOrder = data.order || -1;
-        var pageNo = data.pageNo || 1;
+        const pageSize = data.limit || 10;
+        const sortByField = data.orderBy || "createdAt";
+        const sortOrder = parseInt(data.order) || -1;
+        const pageNo = parseInt(data.pageNo) || 1;
 
-        let obj = {};
+        let query = {};
 
         if (data.fieldName && data.fieldValue) {
-            obj[data.fieldName] = { $regex: data.fieldValue || '', $options: 'i' };
+            query[data.fieldName] = { $regex: data.fieldValue || '', $options: 'i' };
         }
 
         if (data.search) {
             data.search = data.search.trim();
-            obj['$or'] = [{
-                description: { $regex: data.search || '', $options: 'i' }
-            },
-            {
-                details: { $regex: data.search || '', $options: 'i' }
-            }];
+            query['$or'] = [
+                { description: { $regex: data.search || '', $options: 'i' } },
+                { details: { $regex: data.search || '', $options: 'i' } },
+                { 'CategoryDetails.name': { $regex: data.search || '', $options: 'i' } } // Add this line to search by category name
+            ];
         }
 
-        let count = await service.countData(obj);
-        let aggregateList = await service.aggregateList(obj, sortByField, sortOrder, pageNo, pageSize);
+        if (data.status) {
+            query.status = data.status;
+        }
 
-        if (aggregateList.length == 0) {
+        const products = await service.aggregateList(query, sortByField, sortOrder, pageNo, pageSize);
+
+        if (products.length === 0) {
             return utils.sendSuccessResponse({ message: __("PRODUCT_LIST_EMPTY"), data: [], count: 0 }, res);
         }
-        return utils.sendSuccessResponse({ message: __("PRODUCT_LIST_SUCCESS"), data: aggregateList, count: count }, res);
+
+        return utils.sendSuccessResponse({ message: __("PRODUCT_LIST_SUCCESS"), data: products, count: products.length }, res);
     } catch (error) {
-        logger.error(req.logAction, "Product list error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
-        error.error_description = "Products controller";
+        logger.error(req.logAction, "product list error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
+        error.error_description = "product controller";
         return utils.sendErrorResponse(error, res);
     }
 };
+
+// exports.list = async (req, res) => {
+//     try {
+//         let data = req.body;
+
+//         var pageSize = data.limit || 10;
+//         var sortByField = data.orderBy || "createdAt";
+//         var sortOrder = data.order || -1;
+//         var pageNo = data.pageNo || 1;
+
+//         let obj = {};
+
+//         if (data.fieldName && data.fieldValue) {
+//             obj[data.fieldName] = { $regex: data.fieldValue || '', $options: 'i' };
+//         }
+
+//         if (data.search) {
+//             data.search = data.search.trim();
+//             obj['$or'] = [{
+//                 description: { $regex: data.search || '', $options: 'i' }
+//             },
+//             {
+//                 details: { $regex: data.search || '', $options: 'i' }
+//             }];
+//         }
+
+//         let count = await service.countData(obj);
+//         let aggregateList = await service.aggregateList(obj, sortByField, sortOrder, pageNo, pageSize);
+
+//         if (aggregateList.length == 0) {
+//             return utils.sendSuccessResponse({ message: __("PRODUCT_LIST_EMPTY"), data: [], count: 0 }, res);
+//         }
+//         return utils.sendSuccessResponse({ message: __("PRODUCT_LIST_SUCCESS"), data: aggregateList, count: count }, res);
+//     } catch (error) {
+//         logger.error(req.logAction, "Product list error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
+//         error.error_description = "Products controller";
+//         return utils.sendErrorResponse(error, res);
+//     }
+// };
 
 exports.update = async (req, res) => {
     try {

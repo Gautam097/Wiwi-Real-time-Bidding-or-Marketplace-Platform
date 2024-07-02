@@ -33,12 +33,65 @@ module.exports = {
     removeData : async(data) => {
         return await productModel.findByIdAndDelete(data);
     },
+    // aggregateList: async (obj, sortByField, sortOrder, pageNo, pageSize) => {
+    //     return await productModel.aggregate([
+    //         { $match: obj },
+    //         { $sort: { [sortByField]: parseInt(sortOrder) } },
+    //         { $skip: (pageNo - 1) * pageSize },
+    //         { $limit: parseInt(pageSize) },
+    //         {
+    //             $lookup: {
+    //                 from: 'categories', 
+    //                 localField: 'categoryId',
+    //                 foreignField: '_id',
+    //                 as: 'CategoryDetails'
+    //             }
+    //         },
+    //         { $unwind: { path: "$CategoryDetails", preserveNullAndEmptyArrays: true } },
+    //         {
+    //             $lookup: {
+    //                 from: 'users', 
+    //                 localField: 'buyer',
+    //                 foreignField: '_id',
+    //                 as: 'UserDetails'
+    //             }
+    //         },
+    //         { $unwind: { path: "$UserDetails", preserveNullAndEmptyArrays: true } },
+    //         {
+    //             $lookup: {
+    //                 from: 'bids', 
+    //                 localField: 'bids',
+    //                 foreignField: '_id',
+    //                 as: 'BidDetails'
+    //             }
+    //         },
+    //         {
+    //             $addFields: {
+    //                 BidDetails: {
+    //                     $map: {
+    //                         input: "$BidDetails",
+    //                         as: "bid",
+    //                         in: {
+    //                             _id: "$$bid._id",
+    //                             bidAmount: "$$bid.bidAmount",  // Replace with actual fields in the bid schema
+    //                             product: "$$bid.product",
+    //                             bidder: "$$bid.bidder",
+    //                             receiver: "$$bid.receiver",
+    //                             status : "$$bid.status",
+    //                             createdAt: "$$bid.createdAt",
+    //                             updatedAt: "$$bid.updatedAt"
+    //                         }
+    //                     }
+    //                 }
+    //             }
+    //         }
+    //     ]);
+    // },
+
+    // trial 
     aggregateList: async (obj, sortByField, sortOrder, pageNo, pageSize) => {
         return await productModel.aggregate([
             { $match: obj },
-            { $sort: { [sortByField]: parseInt(sortOrder) } },
-            { $skip: (pageNo - 1) * pageSize },
-            { $limit: parseInt(pageSize) },
             {
                 $lookup: {
                     from: 'categories', 
@@ -59,32 +112,16 @@ module.exports = {
             { $unwind: { path: "$UserDetails", preserveNullAndEmptyArrays: true } },
             {
                 $lookup: {
-                    from: 'bids', 
+                    from: 'bids',
                     localField: 'bids',
                     foreignField: '_id',
-                    as: 'BidDetails'
+                    as: 'BidsDetails'
                 }
             },
-            {
-                $addFields: {
-                    BidDetails: {
-                        $map: {
-                            input: "$BidDetails",
-                            as: "bid",
-                            in: {
-                                _id: "$$bid._id",
-                                bidAmount: "$$bid.bidAmount",  // Replace with actual fields in the bid schema
-                                product: "$$bid.product",
-                                bidder: "$$bid.bidder",
-                                receiver: "$$bid.receiver",
-                                status : "$$bid.status",
-                                createdAt: "$$bid.createdAt",
-                                updatedAt: "$$bid.updatedAt"
-                            }
-                        }
-                    }
-                }
-            }
+            { $unwind: { path: "$BidsDetails", preserveNullAndEmptyArrays: true } },
+            { $sort: { [sortByField]: sortOrder } },
+            { $skip: (pageNo - 1) * pageSize },
+            { $limit: pageSize }
         ]);
     },
     
