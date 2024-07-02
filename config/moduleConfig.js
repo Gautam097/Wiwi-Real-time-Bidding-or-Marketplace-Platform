@@ -29,6 +29,13 @@ const moduleConfig = [
         "routeName": "products"
     },
     {
+        "type": "settings",
+        "apiVersion": "v1",
+        "status": true,
+        "route": true,
+        "routeName": "settings"
+    },
+    {
         "type": "users",
         "apiVersion": "v1",
         "status": true,

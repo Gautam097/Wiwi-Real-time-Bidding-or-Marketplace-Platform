@@ -78,7 +78,7 @@ exports.update = async (req, res) => {
 
 exports.detail = async (req, res) => {
     try {
-        let product = await service.findOneAndPopulate({ _id: req.params._id });
+        let product = await service.findOne({ _id: req.params._id });
 
         if (!product) {
             return utils.sendErrorResponse({ message: __("PRODUCT_DOES_NOT_EXIST"), data: {} }, res);

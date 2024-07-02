@@ -22,8 +22,8 @@ const add = (req, res, next) => {
             currency: Joi.string().optional().default('USD'),
             currencySymbol: Joi.string().optional().default('$'),
             quantity: Joi.number().required().min(0),
-            images: Joi.array().items(Joi.string().uri()).optional().allow(null, []),
-            bids: Joi.array().items(Joi.string().custom(objectId, 'ObjectId validation')).optional().allow(null, []),
+            images: Joi.array().items(Joi.string()).optional(),
+            bids: Joi.array().items(Joi.string().custom(objectId, 'ObjectId validation')).optional()
         });
 
         let validFields = validateSchema(req.body, schema);
@@ -89,8 +89,8 @@ const update = (req, res, next) => {
             currency: Joi.string().optional().default('USD').valid('USD', 'EUR', 'GBP', 'INR'),
             currencySymbol: Joi.string().optional().default('$'),
             quantity: Joi.number().optional().min(0),
-            images: Joi.array().items(Joi.string().uri()).optional().allow(null, []),
-            bids: Joi.array().items(Joi.string().custom(objectId, 'ObjectId validation')).optional().allow(null, []),
+            images: Joi.array().items(Joi.string().uri()).optional(),
+            bids: Joi.array().items(Joi.string().custom(objectId, 'ObjectId validation')).optional(),
         });
         req.body._id = req.params._id;
 

@@ -5,9 +5,6 @@ module.exports = {
     findOne: async (data) => {
         return await productModel.findOne(data);
     },
-    findOneAndPopulate: async (data) => {
-        return await productModel.findOne(data).populate('parentDetails');
-    },
     find: async (data) => {
         return await productModel.find(data);
     },
@@ -28,7 +25,7 @@ module.exports = {
             .limit(row_per_page);
     },
     list: async (obj = {}) => {
-        return await productModel.find(obj).populate('parentDetails');
+        return await productModel.find(obj);
     },
     countData: async (obj = {}) => {
         return await productModel.countDocuments(obj);
@@ -39,15 +36,6 @@ module.exports = {
     aggregateList: async (obj, sortByField, sortOrder, pageNo, pageSize) => {
         return await productModel.aggregate([
             { $match: obj },
-            {
-                $lookup: {
-                    from: 'category',
-                    localField: 'parentDetails',
-                    foreignField: '_id',
-                    as: 'parentDetails'
-                }
-            },
-            { $unwind: { path: '$parentDetails', preserveNullAndEmptyArrays: true } },
             { $sort: { [sortByField]: parseInt(sortOrder) } },
             { $skip: (pageNo - 1) * pageSize },
             { $limit: parseInt(pageSize) }
