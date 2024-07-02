@@ -4,7 +4,6 @@ const OrderService = require('../modules/order/services/order');
 const chatMessageServices = require('../modules/chat/services/chatMessage');
 const ChatService = require('../modules/chat/services/chat');
 const utils = require('../utils/globals');
-const Push = require('../helper/pushNotification');
 
 module.exports = function (socket) {
     socket.on("sendMessage", async function (data, acknowledgement) {
@@ -17,12 +16,31 @@ module.exports = function (socket) {
                 return acknowledgement(data);
             }
 
+            let chat = await ChatService.findOne({
+                $or: [
+                    { buyer: data.sender, seller: data.receiver, product: data.product },
+                    { buyer: data.receiver, seller: data.sender, product: data.product }
+                ]
+            });
+
+            if (!chat) {
+                chat = await ChatService.createOne({
+                    buyer: data.sender,
+                    seller: data.receiver,
+                    product: data.product,
+                    lastMessage: data.msg
+                });
+            }
+
             const newMessage = await chatMessageServices.createOne({
-                chatId: data.chatId,
+                chatId: chat._id,
                 sender: data.sender,
                 message: data.msg,
                 type: 'text'
             });
+
+            chat.lastMessage = data.msg;
+            await ChatService.findAndUpdate({ _id: chat._id }, { $set: { lastMessage: data.msg } });
 
             const populatedMessage = await newMessage
                 .populate('sender', 'name profileImage')
@@ -31,18 +49,19 @@ module.exports = function (socket) {
 
             io.to(data.receiver.toString()).emit("getMessage", populatedMessage);
 
-            // Send push notification if receiver is not joined
+             // Send push notification if receiver is not joined
             // const receiverData = await UserService.findOne(data.receiver).populate('store');
             // if (receiverData && !receiverData.socketStatus =='yes' && receiverData.store.firebase) {
             //     const fcmData = {
-            //         orderId: data.orderId,
+            //         message: data.msg,
             //         type: "newMessage"
             //     };
 
-            //     Push.sendPushToAll(receiverData.firebaseTokens, "New Message", data.msg, fcmData, receiverData.store.firebase);
+            //     Push.sendPushToAll(receiverData.firebaseToken, "New Message", data.msg, fcmData, receiverData.store.firebase);
             // }
 
             acknowledgement(populatedMessage);
+            
         } catch (error) {
             console.error(error);
             acknowledgement({ error: "Failed to send message." });
@@ -58,23 +77,27 @@ module.exports = function (socket) {
                 return acknowledgement(data);
             }
 
-            const messages = await ChatService.find({
+            const chat = await ChatService.findOne({
                 $or: [
-                    { sender: data.sender, receiver: data.receiver },
-                    { sender: data.receiver, receiver: data.sender }
+                    { buyer: data.sender, seller: data.receiver, product: data.product },
+                    { buyer: data.receiver, seller: data.sender, product: data.product }
                 ]
-            })
+            });
+
+            if (!chat) {
+                return acknowledgement({ messages: [] });
+            }
+
+            const messages = await chatMessageServices.find({ chatId: chat._id })
                 .populate('sender', 'name profileImage')
                 .populate('receiver', 'name profileImage')
                 .lean();
 
-            await ChatService.updateMany({
-                isRead: false,
-                $or: [
-                    { sender: data.sender, receiver: data.receiver },
-                    { sender: data.receiver, receiver: data.sender }
-                ]
-            }, { $set: { isRead: true } });
+            await chatMessageServices.updateMany({
+                chatId: chat._id,
+                read: false,
+                sender: { $ne: data.sender }
+            }, { $set: { read: true } });
 
             acknowledgement(messages);
         } catch (error) {
@@ -85,11 +108,9 @@ module.exports = function (socket) {
 
     socket.on("acceptBid", async function (data, acknowledgement) {
         try {
-
             console.log("acceptBid-------", data);
 
-            // Create a new order when bid is accepted
-            const newOrder = new Order({
+            const newOrder = {
                 orderID: utils.generateRandomOrderID(20),
                 product: data.productId,
                 buyer: data.buyerId,
@@ -97,11 +118,10 @@ module.exports = function (socket) {
                 amount: data.amount,
                 quantity: data.quantity,
                 buyerAddress: data.buyerAddress
-            });
+            };
 
             const savedOrder = await OrderService.createOne(newOrder);
 
-            // Notify the buyer and seller about the new order
             socket.to(data.buyerId.toString()).emit("orderCreated", savedOrder);
             socket.to(data.sellerId.toString()).emit("orderCreated", savedOrder);
 
@@ -111,5 +131,5 @@ module.exports = function (socket) {
             acknowledgement({ error: "Failed to create order." });
         }
     });
+};
 
-}

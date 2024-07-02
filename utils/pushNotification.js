@@ -1,18 +1,20 @@
 // I am using this for pushNotification using FireBase
+const admin = require('firebase-admin');
+const keys = require('../config/firebase');
+
 
 module.exports = {
 
-    sendPushNotification: (title, body, registrationToken, cdata, keys) => {
+    sendPushNotification: (title, body, registrationToken, cdata) => {
         try {
-            const admin = require('firebase-admin');
-
+            
             //console.log("keys", keys);
 
             let fcm = admin.initializeApp({
                 credential: admin.credential.cert({
-                    projectId: keys.FCM_PROJECTID, // I get no error here
-                    clientEmail: keys.FCM_CLIENT_EMAIL, // I get no error here
-                    privateKey: keys.FCM_PRIVATE_KEY.replace(/\\n/g, '\n') // NOW THIS WORKS!!!
+                    projectId: keys.project_id, // I get no error here
+                    clientEmail: keys.client_email, // I get no error here
+                    privateKey: keys.private_key.replace(/\\n/g, '\n') // NOW THIS WORKS!!!
                 })
             }, 'other' + new Date().getTime());
 
@@ -28,8 +30,8 @@ module.exports = {
                 registrationToken = [...new Set(registrationToken.map(item => item.token))];
             }
 
-            //console.log("registrationToken", registrationToken);
-            //console.log("payload", registrationToken);
+            // console.log("registrationToken", registrationToken);
+            // console.log("payload", registrationToken);
 
             if (registrationToken != undefined && registrationToken != '' && registrationToken != null && registrationToken != "none") {
 
@@ -98,9 +100,9 @@ module.exports = {
 
             let FDB = admin.initializeApp({
                 credential: admin.credential.cert({
-                    projectId: keys.FCM_PROJECTID, // I get no error here
-                    clientEmail: keys.FCM_CLIENT_EMAIL, // I get no error here
-                    privateKey: keys.FCM_PRIVATE_KEY.replace(/\\n/g, '\n') // NOW THIS WORKS!!!
+                    projectId: keys.project_id, // I get no error here
+                    clientEmail: keys.client_email, // I get no error here
+                    privateKey: keys.private_key.replace(/\\n/g, '\n') // NOW THIS WORKS!!!
                 })
             }, 'batch' + new Date().getTime() + ranNum);
 

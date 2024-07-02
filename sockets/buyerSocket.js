@@ -2,32 +2,21 @@ const userService = require('../modules/users/services/user');
 const ObjectId = require('objectid');
 const ChatService = require('../modules/chat/services/chat');
 const ChatMessageService = require('../modules/chat/services/chatMessage');
-const OrderService = require('../modules/order/services/order');
 
 module.exports = function (socket) {
 
-    socket.on('customersocket', async (data, acknowledgement) => {
-        socket.type = "customer";
-        socket.userId = data.customerId;
-        data.currentOrderId = null;
+    socket.on('buyersocket', async (data, acknowledgement) => {
+        socket.type = "buyer";
+        socket.userId = data.buyerId;
+
         try {
-            if (data.customerId) {
-                socket.join(data.customerId.toString());
-
-                console.log("customer socket join", data.customerId);
-
-                let getDriverCurrentOrder = await userService.findOne(data.customerId, 'currentOrderId onlineStatus');
-
-                if (getDriverCurrentOrder.currentOrderId != null) {
-                    let getOrder = await Order.findById(getDriverCurrentOrder.currentOrderId, 'orderStatus isScheduleProcess');
-                    if (["confirmed", "inroute"].includes(getOrder.orderStatus) && getOrder.isScheduleProcess) {
-                        data.currentOrderId = getDriverCurrentOrder.currentOrderId;
-                    }
-                }
+            if (data.buyerId) {
+                socket.join(data.buyerId.toString());
+                console.log("Buyer socket join", data.buyerId);
+                // let getBuyer = await userService.findOne(data.buyerId, 'name profileImage');
             }
             acknowledgement(data);
-        }
-        catch (err) {
+        } catch (err) {
             acknowledgement(data);
         }
     });
@@ -35,11 +24,8 @@ module.exports = function (socket) {
     socket.on("joinChatRoomUser", async (data, acknowledgement) => {
         try {
             console.log("joinChatRoomUser---------", data);
-
-            if (data.userId != null && data.userId != "") {
-                await userService.findAndUpdate(data.userId, {
-                    $set: { socketStatus: "yes" }
-                });
+            if (data.userId) {
+                await userService.findAndUpdate(data.userId, { $set: { socketStatus: "yes" } });
             }
             acknowledgement({ success: true, data: data });
         } catch (error) {
@@ -50,12 +36,8 @@ module.exports = function (socket) {
     socket.on("leaveChatRoomUser", async (data, acknowledgement) => {
         console.log("leaveChatRoomUser--------", data);
         try {
-            if (data.userId != null && data.userId != "") {
-                await userService.findAndUpdate({
-                    _id: ObjectId(data.userId)
-                }, {
-                    $set: { socketStatus: "no" }
-                });
+            if (data.userId) {
+                await userService.findAndUpdate(data.userId, { $set: { socketStatus: "no" } });
             }
             acknowledgement({ success: true, data: data });
         } catch (error) {
@@ -96,18 +78,10 @@ module.exports = function (socket) {
             });
 
             chat.lastMessage = data.message;
-
-            await ChatService.findAndUpdate({
-                $or: [
-                    { buyer: data.sender, seller: data.receiver, product: data.product },
-                    { buyer: data.receiver, seller: data.sender, product: data.product }
-                ]
-            },{$set: data})
+            await ChatService.findAndUpdate({ _id: chat._id }, { $set: { lastMessage: data.message } });
 
             io.to(data.receiver.toString()).emit("getMessage", newMessage);
-
             acknowledgement(newMessage);
-
         } catch (error) {
             console.error(error);
             acknowledgement({ error: "Failed to send message." });
@@ -133,9 +107,8 @@ module.exports = function (socket) {
                 return acknowledgement({ messages: [] });
             }
 
-            const messages = await ChatMessageService.findOne({ chatId: chat._id })
+            const messages = await ChatMessageService.find({ chatId: chat._id })
                 .populate('sender', 'name profileImage')
-                .populate('receiver', 'name profileImage')
                 .lean();
 
             await ChatMessageService.updateMany({
@@ -150,4 +123,4 @@ module.exports = function (socket) {
             acknowledgement({ error: "Failed to fetch messages." });
         }
     });
-}
+};

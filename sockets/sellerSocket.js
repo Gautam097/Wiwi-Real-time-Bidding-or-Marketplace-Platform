@@ -2,12 +2,11 @@ const userService = require('../modules/users/services/user');
 const ObjectId = require('objectid');
 const ChatService = require('../modules/chat/services/chat');
 const ChatMessageService = require('../modules/chat/services/chatMessage');
-const OrderService = require('../modules/order/services/order');
 
 module.exports = function (socket) {
 
     socket.on('connectSellerSocket', async (data, ack) => {
-        console.log("========connectSellerSocket=========", data)
+        console.log("========connectSellerSocket=========", data);
         try {
             socket.type = "seller";
             socket.userId = data.sellerId;
@@ -15,55 +14,8 @@ module.exports = function (socket) {
             if (data.sellerId) {
                 socket.join(data.sellerId.toString());
                 console.log("Seller socket ", data.sellerId + ' Joined!!');
-
-                let getSellerCurrentOrderAndStatus = await userService.findOne(data.sellerId, 'currentOrderId userLocation onlineStatus');
-
-                if (["pickupInroute", "pickupArrived", "destinationInroute"].includes(getSellerCurrentOrderAndStatus.onlineStatus)) {
-                    if (getSellerCurrentOrderAndStatus.currentOrderId) {
-                        let updateOrder = await OrderService.findOne(ObjectId(getSellerCurrentOrderAndStatus.currentOrderId));
-                        if (updateOrder && !["completed", "archived", "cancelled", "rejected"].includes(updateOrder.orderStatus)) {
-                            let orderResponseData = {
-                                success: true,
-                                onlineStatus: getSellerCurrentOrderAndStatus.onlineStatus,
-                                orderId: updateOrder._id,
-                            };
-                            console.log("orderResponseData:=>", orderResponseData);
-                            ack(orderResponseData);
-                        } else {
-                            let updateStatus = await userService.updateById({ _id: ObjectId(data.sellerId) }, { onlineStatus: "online" }, { new: true });
-                            let orderResponseData = {
-                                success: true,
-                                orderId: null,
-                                onlineStatus: updateStatus.onlineStatus
-                            };
-                            console.log("orderResponseData:", orderResponseData);
-                            ack(orderResponseData);
-                        }
-                    } else {
-                        let updateStatus = await userService.updateById({ _id: ObjectId(data.sellerId) }, { onlineStatus: "online" }, { new: true });
-                        let orderResponseData = {
-                            success: true,
-                            orderId: null,
-                            onlineStatus: updateStatus.onlineStatus
-                        };
-                        ack(orderResponseData);
-                    }
-                } else {
-                    let orderResponseData = {
-                        success: true,
-                        orderId: null,
-                        onlineStatus: getSellerCurrentOrderAndStatus.onlineStatus
-                    };
-                    ack(orderResponseData);
-                }
             }
         } catch (error) {
-            let orderResponseData = {
-                success: false,
-                orderId: null,
-                onlineStatus: "UNKNOWN"
-            };
-            ack(orderResponseData);
             console.log("connectSellerSocket err", error);
         }
     });
@@ -72,13 +24,7 @@ module.exports = function (socket) {
         try {
             console.log("joinChatRoomSeller---------", data);
             if (data.sellerId) {
-                await userService.updateById(data.sellerId, {
-                    $set: {
-                        socketStatus: "yes",
-                    }
-                }, {
-                    new: true
-                });
+                await userService.findAndUpdate(data.sellerId, { $set: { socketStatus: "yes" } });
             }
             acknowledgement({ success: true, data: data });
         } catch (error) {
@@ -90,22 +36,91 @@ module.exports = function (socket) {
         console.log("leaveChatRoomSeller--------", data);
         try {
             if (data.sellerId) {
-                await userService.updateById({
-                    _id: ObjectId(data.sellerId)
-                }, {
-                    $set: {
-                        socketStatus: 'no',
-                    }
-                }, {
-                    new: true
-                });
+                await userService.findAndUpdate(data.sellerId, { $set: { socketStatus: 'no' } });
             }
             acknowledgement({ success: true, data: data });
         } catch (error) {
-            console.log("errooo------", error);
+            console.log("error--------", error);
             acknowledgement({ success: false, data: data });
         }
     });
 
-    // we can add more socket if required ==================>>
-}
+    socket.on("sendMessage", async (data, acknowledgement) => {
+        try {
+            console.log("sendMessage-------", data);
+
+            if (!data.sender || !data.receiver || !data.message) {
+                return acknowledgement({ error: "Please fill all required fields" });
+            }
+
+            let chat = await ChatService.findOne({
+                $or: [
+                    { buyer: data.receiver, seller: data.sender, product: data.product },
+                    { buyer: data.sender, seller: data.receiver, product: data.product }
+                ]
+            });
+
+            if (!chat) {
+                chat = await ChatService.createOne({
+                    buyer: data.receiver,
+                    seller: data.sender,
+                    product: data.product,
+                    lastMessage: data.message
+                });
+            }
+
+            const newMessage = await ChatMessageService.createOne({
+                chatId: chat._id,
+                sender: data.sender,
+                message: data.message,
+                type: 'text'
+            });
+
+            chat.lastMessage = data.message;
+            await ChatService.findAndUpdate({ _id: chat._id }, { $set: { lastMessage: data.message } });
+
+            io.to(data.receiver.toString()).emit("getMessage", newMessage);
+            acknowledgement(newMessage);
+        } catch (error) {
+            console.error(error);
+            acknowledgement({ error: "Failed to send message." });
+        }
+    });
+
+    socket.on("messagesList", async (data, acknowledgement) => {
+        try {
+            console.log("messagesList---------", data);
+
+            if (!data.sender || !data.receiver) {
+                return acknowledgement({ error: "Please fill all required fields" });
+            }
+
+            const chat = await ChatService.findOne({
+                $or: [
+                    { buyer: data.receiver, seller: data.sender, product: data.product },
+                    { buyer: data.sender, seller: data.receiver, product: data.product }
+                ]
+            });
+
+            if (!chat) {
+                return acknowledgement({ messages: [] });
+            }
+
+            const messages = await ChatMessageService.find({ chatId: chat._id })
+                .populate('sender', 'name profileImage')
+                .populate('receiver', 'name profileImage')
+                .lean();
+
+            await ChatMessageService.updateMany({
+                chatId: chat._id,
+                read: false,
+                sender: { $ne: data.sender }
+            }, { $set: { read: true } });
+
+            acknowledgement(messages);
+        } catch (error) {
+            console.error(error);
+            acknowledgement({ error: "Failed to fetch messages." });
+        }
+    });
+};
