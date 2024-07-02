@@ -1,7 +1,7 @@
 const socketIo = require('socket.io');
 
 module.exports = function (http, app) {
-
+    console.log("--------socket ---------")
     var io = require('socket.io')(http);
     const redisAdapter = require('socket.io-redis');
     io.adapter(redisAdapter({ host: 'localhost', port: 6379 }));
