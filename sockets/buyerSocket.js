@@ -5,7 +5,7 @@ const ChatMessageService = require('../modules/chat/services/chatMessage');
 
 module.exports = function (socket) {
 
-    socket.on('buyersocket', async (data, acknowledgement) => {
+    socket.on('buyerSocket', async (data, acknowledgement) => {
         socket.type = "buyer";
         socket.userId = data.buyerId;
 

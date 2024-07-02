@@ -4,7 +4,8 @@ module.exports = function (http, app) {
     const io = socketIo(http);
 
     io.on('connection', function (socket) {
-        
+        console.log("--------connection---------")
+
         require('./buyerSocket')(socket);
         require('./sellerSocket')(socket);
         require('./chatSocket')(socket);
