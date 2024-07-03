@@ -13,7 +13,7 @@ module.exports = function (socket) {
         socket.emit("message", "Okk")
     })
 
-    socket.on('sellerSocket', async (data, acknowledgement) => {
+    socket.on('sellerSocket', async (data) => {
         console.log("========connection of SellerSocket=========", data);
         try {
             socket.type = "seller";
@@ -24,10 +24,9 @@ module.exports = function (socket) {
                 console.log("Seller socket Joined ::::", data.sellerId);
 
             }
-            acknowledgement(data);
+            socket.emit(data);
         } catch (error) {
-            console.log("connectSellerSocket err", error);
-            acknowledgement(data);
+            socket.emit(data);
         }
     });
 
