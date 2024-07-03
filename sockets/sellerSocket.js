@@ -5,7 +5,7 @@ const ChatMessageService = require('../modules/chat/services/chatMessage');
 
 module.exports = function (socket) {
 
-    socket.on('connectSellerSocket', async (data, ack) => {
+    socket.on('connectSellerSocket', async (data, acknowledgement) => {
         console.log("========connectSellerSocket=========", data);
         try {
             socket.type = "seller";
@@ -15,8 +15,10 @@ module.exports = function (socket) {
                 socket.join(data.sellerId.toString());
                 console.log("Seller socket ", data.sellerId + ' Joined!!');
             }
+            acknowledgement(data);
         } catch (error) {
             console.log("connectSellerSocket err", error);
+            acknowledgement(data);
         }
     });
 
@@ -108,7 +110,6 @@ module.exports = function (socket) {
 
             const messages = await ChatMessageService.find({ chatId: chat._id })
                 .populate('sender', 'name profileImage')
-                .populate('receiver', 'name profileImage')
                 .lean();
 
             await ChatMessageService.updateMany({
