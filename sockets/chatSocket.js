@@ -43,7 +43,6 @@ module.exports = function (socket) {
 
             const populatedMessage = await newMessage
                 .populate('sender', 'name profileImage')
-                .execPopulate();
 
             io.to(data.receiver.toString()).emit("getMessage", populatedMessage);
 
@@ -88,7 +87,6 @@ module.exports = function (socket) {
 
             const messages = await chatMessageServices.find({ chatId: chat._id })
                 .populate('sender', 'name profileImage')
-                .populate('receiver', 'name profileImage')
                 .lean();
 
             await chatMessageServices.updateMany({
