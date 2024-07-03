@@ -27,7 +27,7 @@ module.exports = function (socket) {
         try {
             console.log("joinChatRoomSeller---------", data);
             if (data.sellerId) {
-                await userService.findAndUpdate(data.sellerId, { $set: { socketStatus: "yes" } });
+                await userService.findAndUpdate({ _id: data.sellerId }, { $set: { socketStatus: "yes" } });
             }
             acknowledgement({ success: true, data: data });
         } catch (error) {
@@ -39,7 +39,7 @@ module.exports = function (socket) {
         console.log("leaveChatRoomSeller--------", data);
         try {
             if (data.sellerId) {
-                await userService.findAndUpdate(data.sellerId, { $set: { socketStatus: 'no' } });
+                await userService.findAndUpdate({ _id: data.sellerId }, { $set: { socketStatus: 'no' } });
             }
             acknowledgement({ success: true, data: data });
         } catch (error) {
