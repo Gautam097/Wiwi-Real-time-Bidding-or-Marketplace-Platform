@@ -1,10 +1,11 @@
 const logger = require('./config/logger');
 const app = require('./app');
+const http = require('http');
 require('./sockets/socket')(http, app);
 let server = app.listen(global.env.PORT, () => {
   logger.info({ apiModule: "server", apiHandler: "server.js" }, `Listening to port ${global.env.PORT}`);
 });
-const http = require('http');
+
 
 //exitHandler
 const exitHandler = () => {
