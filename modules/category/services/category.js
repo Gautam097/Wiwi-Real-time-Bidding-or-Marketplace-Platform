@@ -42,12 +42,12 @@ module.exports = {
             {
                 $lookup: {
                     from: 'categories', 
-                    localField: 'parentDetails',
+                    localField: 'subCategories',
                     foreignField: '_id',
-                    as: 'parentDetails'
+                    as: 'subCategoryDetails'
                 }
             },
-            { $unwind: { path: "$parentDetails", preserveNullAndEmptyArrays: true } }
+            { $unwind: { path: "$subCategoryDetails", preserveNullAndEmptyArrays: true } }
         ]);
     },
     fetchCategoriesWithPagination: async (query, sortByField, sortOrder, pageNo, pageSize) => {

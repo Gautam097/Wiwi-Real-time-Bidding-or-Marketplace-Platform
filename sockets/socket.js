@@ -5,9 +5,9 @@ module.exports = function (http, app) {
         pingInterval: 25000,
         pingTimeout: 60000
     });
-    
-    const redisAdapter = require('socket.io-redis');
-    io.adapter(redisAdapter({ host: 'localhost', port: 6379 }));
+
+    // const redisAdapter = require('socket.io-redis');
+    // io.adapter(redisAdapter({ host: 'localhost', port: 6379 }));
     app.set('socketio', io);
 
     //const User = require('../models/userTable');

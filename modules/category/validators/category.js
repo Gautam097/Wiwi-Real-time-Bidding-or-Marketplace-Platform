@@ -14,7 +14,7 @@ const add = (req, res, next) => {
         logger.info(req.logAction, { REQUEST_BODY: req.body });
         const schema = Joi.object().keys({
             name: Joi.string().required().trim(true),
-            parentDetails: Joi.string().custom(objectId, 'ObjectId validation').optional(),
+            parentDetails: Joi.string().allow('', null).optional(),
             status: Joi.string().optional(),
         });
         let validFields = validateSchema(req.body, schema);
@@ -46,8 +46,8 @@ const list = (req, res, next) => {
             fieldName: Joi.string().allow(null, '').optional(),
             fieldValue: Joi.string().allow(null, '').optional(),
             status: Joi.string().allow(null, '').optional(),
-            parentId : Joi.string().allow(null, '').optional(),
-            parentDetails : Joi.string().allow(null,'').optional()
+            parentId: Joi.string().allow(null, '').optional(),
+            parentDetails: Joi.string().allow(null, '').optional()
         });
 
         let validFields = validateSchema(req.body, schema);
