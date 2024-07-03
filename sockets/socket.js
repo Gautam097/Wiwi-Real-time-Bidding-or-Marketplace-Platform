@@ -1,20 +1,21 @@
 const socketIo = require('socket.io');
+const redisAdapter = require('socket.io-redis');
 
-module.exports = function (server, app) {
+module.exports = function initializeSocket(server) {
     console.log("socket called");
-    var io = require('socket.io')(server);
-    const redisAdapter = require('socket.io-redis');
+    const io = socketIo(server);
     io.adapter(redisAdapter({ host: 'localhost', port: 6379 }));
-    app.set('socketio', io);
-    const socketIo = require('socket.io');
-    io.on('connection', function (socket) {
+
+    io.on('connection', (socket) => {
         console.log('socket connected', socket.id);
-       // require('./ChatSocket')(socket);
-      //  require('./call')(socket);
-        socket.on('disconnect', async function (reason) {
+        // require('./ChatSocket')(socket);
+        // require('./call')(socket);
+        
+        socket.on('disconnect', async (reason) => {
             console.log("Reason Disconnect type", socket.type, socket.userId);
             console.log("Reason Disconnect", reason);
         });
     });
- 
+
+    return io;
 };
