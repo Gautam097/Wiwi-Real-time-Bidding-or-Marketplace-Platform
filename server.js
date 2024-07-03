@@ -1,15 +1,16 @@
 const logger = require('./config/logger');
 const app = require('./app');
 const http = require('http');
-const initializeSocket = require('./sockets/socket'); // Importing the socket initialization function
+const initializeSocket = require('./sockets/socket'); // Ensure this import is correct where socket.js file is 
 
 const httpServer = http.createServer(app);
 
 let server = httpServer.listen(global.env.PORT, () => {
   logger.info({ apiModule: "server", apiHandler: "server.js" }, `Listening to port ${global.env.PORT}`);
-});
 
-const io = initializeSocket(httpServer); // Initialize socket with the HTTP server
+  // Initialize socket after the server starts listening
+  initializeSocket(httpServer, app);
+});
 
 // Exit handler
 const exitHandler = () => {
