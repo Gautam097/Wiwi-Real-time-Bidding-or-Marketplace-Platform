@@ -3,13 +3,13 @@ const OrderService = require('../modules/order/services/order');
 const chatMessageServices = require('../modules/chat/services/chatMessage');
 const ChatService = require('../modules/chat/services/chat');
 const utils = require('../utils/globals');
+const Push = require('../utils/pushNotification')
 
 module.exports = function (socket) {
     socket.on("sendMessage", async function (data, acknowledgement) {
         try {
             console.log("sendMessage-------", data);
 
-            data.date_created_utc = new Date();
             if (!data.sender || !data.receiver || !data.message) {
                 data.message = "Please fill all required fields";
                 return acknowledgement(data);
@@ -47,7 +47,7 @@ module.exports = function (socket) {
             io.to(data.receiver.toString()).emit("getMessage", populatedMessage);
 
             // Send push notification if receiver is not joined
-            // const receiverData = await UserService.findOne(data.receiver).populate('store');
+            // const receiverData = await UserService.findOne({_id: data.receiver}).populate('store');
             // if (receiverData && !receiverData.socketStatus =='yes' && receiverData.store.firebase) {
             //     const fcmData = {
             //         message: data.message,

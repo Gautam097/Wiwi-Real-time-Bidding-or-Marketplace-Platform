@@ -49,7 +49,7 @@ module.exports = {
         }
     },
 
-    sendPushToAll: (firebaseTokens, title, body, fcmData, keys) => {
+    sendPushToAll: (firebaseTokens, title, body, fcmData) => {
         try {
             let messages2 = [];
             let finalfirebaseTokens = [...new Set(firebaseTokens.map(item => item.token))];
@@ -85,14 +85,14 @@ module.exports = {
             console.log("messages2-------", messages2);
 
             if (messages2.length > 0) {
-                module.exports.sendBatchNotification(messages2, "USER", keys);
+                module.exports.sendBatchNotification(messages2, "USER");
             }
         } catch (error) {
             console.log("sendPushToAll err", error);
         }
     },
 
-    sendBatchNotification: (messages, role, keys) => {
+    sendBatchNotification: (messages, role ) => {
         try {
             const admin = require('firebase-admin');
             let codelength = 4;

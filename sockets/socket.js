@@ -11,7 +11,7 @@ module.exports = function (http, app) {
     });
 
     const redisAdapter = require('socket.io-redis');
-    io.adapter(redisAdapter({ host: 'localhost', port: 6379 }));
+    // io.adapter(redisAdapter({ host: 'localhost', port: 6379 }));
     app.set('socketio', io);
 
     //const User = require('../models/userTable');

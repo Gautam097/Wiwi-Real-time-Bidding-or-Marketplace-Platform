@@ -6,9 +6,13 @@ const logger = require('../../../config/logger');
 exports.register = async (req, res) => {
     try {
         let data = req.body;
+
+        const email = data.email.toLowerCase();
+
         let userExist = await service.findOne({
-            email: data.email,
-            status: { $in: ['inactive', 'deleted', 'blocked'] }
+            email: email,
+            status: { $in: ['inactive', 'deleted', 'blocked','active'] },
+            role : 'Admin'
         });
 
         if (userExist) {
@@ -16,6 +20,7 @@ exports.register = async (req, res) => {
 
             return utils.sendErrorResponse({ message: __(`ACCOUNT_ALREADY_EXIST_AND_STATUS_IS_${userStatus}`), data: {} }, res);
         }
+
         let getHash = await utils.hashPassword(data.password);
         data.password = getHash.hashedPassword;
         data.salt = getHash.salt;

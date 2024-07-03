@@ -50,5 +50,6 @@
 	"PRODUCT_UPDATE_SUCCESS": "Product updated Successfully",
 	"PRODUCT_DETAILS_SUCCESS": "Product Details ",
 	"PRODUCT_REMOVE_SUCCESS": "Product Deleted Successfully",
-	"CATEGORY_LIST_EMPTY": "Categories Not Found!!! Empty List"
+	"CATEGORY_LIST_EMPTY": "Categories Not Found!!! Empty List",
+	"ACCOUNT_ALREADY_EXIST_AND_STATUS_IS_active": "ACCOUNT_ALREADY_EXIST_AND_STATUS_IS_active"
 }
