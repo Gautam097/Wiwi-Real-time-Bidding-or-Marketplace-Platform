@@ -6,6 +6,10 @@ let server = app.listen(global.env.PORT, () => {
   logger.info({ apiModule: "server", apiHandler: "server.js" }, `Listening to port ${global.env.PORT}`);
 });
 
+// let server = app.listen(config.port, () => {
+//   logger.info({ apiModule: "server", apiHandler: "server.js" }, `Listening to port ${config.port}`);
+// });
+
 require('./sockets/socket')(server, app);
 //exitHandler
 const exitHandler = () => {
