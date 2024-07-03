@@ -6,6 +6,11 @@ const ChatMessageService = require('../modules/chat/services/chatMessage');
 
 module.exports = function (socket) {
 
+    socket.on("onListenMessage", () => {
+        console.log("Listening..");
+        socket.emit("message", "Okk")
+    })
+
     socket.on('sellerSocket', async (data, acknowledgement) => {
         console.log("========connection of SellerSocket=========", data);
         try {
