@@ -9,7 +9,7 @@ module.exports = function (socket) {
     socket.on('buyerSocket', async (data, acknowledgement) => {
         socket.type = "buyer";
         socket.userId = data.buyerId;
-
+        console.log("our buyer socket is ===========>>>",data)
         try {
             if (data.buyerId) {
                 socket.join(data.buyerId.toString());
