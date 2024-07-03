@@ -6,6 +6,7 @@ const categorySchema = mongoose.Schema(
         status: { type: String, enum: ['active', 'inactive', 'deleted'], default: 'active' },
         parentId: { type: String, default: null },
         parentDetails: { type: mongoose.Schema.Types.ObjectId, ref: 'category', default: null },
+        subCategories : [{type:mongoose.Schema.Types.ObjectId, ref: 'category', default: null}]
     },
     {
         versionKey: false,

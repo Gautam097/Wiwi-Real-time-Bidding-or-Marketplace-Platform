@@ -7,6 +7,7 @@ exports.add = async (req, res) => {
     try {
         let data = req.body;
 
+        // Check if category with the same name and parent details already exists
         let categoryExist = await service.findOne({
             name: data.name,
             status: { $in: ['active', 'inactive', 'deleted'] },
@@ -15,12 +16,21 @@ exports.add = async (req, res) => {
 
         if (categoryExist) {
             let catStatus = categoryExist.status;
-            return utils.sendErrorResponse({ message: __(`CATEGORY_ALREADY_EXIST_AND_STATUS_IS_${catStatus.toUppercase()}`), data: {} }, res);
+            return utils.sendErrorResponse({ message: __(`CATEGORY_ALREADY_EXIST_AND_STATUS_IS_${catStatus.toUpperCase()}`), data: {} }, res);
         }
 
         data.parentId = data.parentDetails;
 
+        // Create the new category
         let category = await service.createOne(data);
+
+        // If the new category has a parent, update the parent's subCategories array
+        if (data.parentDetails) {
+            await service.findAndUpdate(
+                { _id: data.parentDetails },
+                { $push: { subCategories: category._id } }
+            );
+        }
 
         return utils.sendSuccessResponse({ message: __("CATEGORY_ADD_SUCCESS"), data: category }, res);
     }
@@ -102,17 +112,17 @@ exports.list = async (req, res) => {
             query.status = data.status;
         }
 
-        // Check if parent category filter is applied
-        if (data.parentId) {
-            query.parentId = data.parentId; // Assuming data.parentId contains the _id of the parent category
-        }else{
-            query.parentId = null;
-            query.parentDetails = null;
-        }
+        // // Check if parent category filter is applied
+        // if (data.parentId) {
+        //     query.parentId = data.parentId; // Assuming data.parentId contains the _id of the parent category
+        // }else{
+        //     query.parentId = null;
+        //     query.parentDetails = null;
+        // }
 
-        if (data.parentDetails) {
-            query.parentDetails = data.parentDetails;
-        }
+        // if (data.parentDetails) {
+        //     query.parentDetails = data.parentDetails;
+        // }
 
         const categories = await service.fetchCategoriesWithPagination(query, sortByField, sortOrder, pageNo, pageSize);
 
