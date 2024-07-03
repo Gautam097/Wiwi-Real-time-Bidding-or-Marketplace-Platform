@@ -3,7 +3,11 @@ module.exports = function (http, app) {
     // var io = require('socket.io')(http);
     const io = require('socket.io')(http, {
         pingInterval: 25000,
-        pingTimeout: 60000
+        pingTimeout: 60000,
+        cors: {
+            origin: "*",
+            methods: ["GET", "POST"]
+        }
     });
 
     const redisAdapter = require('socket.io-redis');
