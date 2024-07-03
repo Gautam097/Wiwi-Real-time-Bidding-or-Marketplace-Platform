@@ -45,7 +45,7 @@ app.use(morgan('dev'));
 app.use(i18n);
 
 // app.js
-require('./sockets/socket')(http, app);
+
 
 // Load your routes
 require('./routes')(app);
