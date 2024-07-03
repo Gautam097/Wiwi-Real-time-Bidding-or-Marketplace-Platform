@@ -81,7 +81,7 @@ module.exports = function (socket) {
             chat.lastMessage = data.message;
             await ChatService.findAndUpdate({ _id: chat._id }, { $set: { lastMessage: data.message } });
 
-            io.to(data.receiver.toString()).emit("getMessage", newMessage);
+            io.to(data.receiver.toString()).to(data.sender.toString()).emit("getMessage", newMessage);
             acknowledgement(newMessage);
         } catch (error) {
             console.error(error);
