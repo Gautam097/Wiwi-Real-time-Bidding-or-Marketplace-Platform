@@ -4,7 +4,7 @@ let server = app.listen(global.env.PORT, () => {
   logger.info({ apiModule: "server", apiHandler: "server.js" }, `Listening to port ${global.env.PORT}`);
 });
 const http = require('http');
-require('./sockets/socket')(http, app);
+require('./sockets/socket')(http, server);
 //exitHandler
 const exitHandler = () => {
   if (server) {
