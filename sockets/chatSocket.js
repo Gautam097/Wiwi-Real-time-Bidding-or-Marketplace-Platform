@@ -1,4 +1,4 @@
-const io = require('socket.io-emitter')({ host: '127.0.0.1', port: 6379 });
+const io = require('socket.io-emitter')({ host: 'https://wiwi-api.suffescom.dev/', port: 6379 });
 const OrderService = require('../modules/order/services/order');
 const chatMessageServices = require('../modules/chat/services/chatMessage');
 const ChatService = require('../modules/chat/services/chat');

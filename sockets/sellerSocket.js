@@ -1,7 +1,7 @@
 const userService = require('../modules/users/services/user');
 const ObjectId = require('objectid');
 const ChatService = require('../modules/chat/services/chat');
-const io = require('socket.io-emitter')({ host: '127.0.0.1', port: 6379 });
+const io = require('socket.io-emitter')({ host: 'https://wiwi-api.suffescom.dev/', port: 6379 });
 const ChatMessageService = require('../modules/chat/services/chatMessage');
 
 module.exports = function (socket) {
