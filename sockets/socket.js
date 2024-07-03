@@ -8,8 +8,9 @@ module.exports = function initializeSocket(server) {
 
     io.on('connection', (socket) => {
         console.log('socket connected', socket.id);
-        // require('./ChatSocket')(socket);
-        // require('./call')(socket);
+        require('./buyerSocket')(socket);
+        require('./sellerSocket')(socket);
+        require('./chatSocket')(socket);
         
         socket.on('disconnect', async (reason) => {
             console.log("Reason Disconnect type", socket.type, socket.userId);
