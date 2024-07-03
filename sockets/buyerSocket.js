@@ -18,6 +18,8 @@ module.exports = function (socket) {
                 socket.join(data.buyerId.toString());
                 console.log("Buyer socket joined ::::", data.buyerId);
 
+                // Here I have to update user model three fields
+
             }
             acknowledgement(data);
         } catch (err) {
