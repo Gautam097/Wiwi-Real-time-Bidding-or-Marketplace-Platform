@@ -13,7 +13,7 @@ module.exports = function initializeSocket(server) {
         require('./chatSocket')(socket);
         
         socket.on('disconnect', async (reason) => {
-            console.log("Reason Disconnect type", socket.type, socket.userId);
+            console.log("Reason Disconnect type", socket.userId);
             console.log("Reason Disconnect", reason);
         });
     });
