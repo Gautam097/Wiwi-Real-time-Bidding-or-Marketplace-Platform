@@ -24,9 +24,9 @@ module.exports = function (socket) {
                 console.log("Seller socket Joined ::::", data.sellerId);
 
             }
-            socket.emit(data);
+            socket.emit('ack',data);
         } catch (error) {
-            socket.emit(data);
+            socket.emit('ack',data);
         }
     });
 
