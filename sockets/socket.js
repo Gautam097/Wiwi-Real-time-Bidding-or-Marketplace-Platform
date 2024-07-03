@@ -35,6 +35,12 @@ module.exports = function (http, app) {
     //all socket listent request
     io.on('connection', function (socket) {
 
+        console.log('socket connected', socket.id);
+
+        // Set default values for type and userId
+        socket.type = null;
+        socket.userId = null;
+
         require('./buyerSocket')(socket);
         require('./sellerSocket')(socket);
         require('./chatSocket')(socket);
