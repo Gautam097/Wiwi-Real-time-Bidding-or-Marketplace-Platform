@@ -1,6 +1,11 @@
 module.exports = function (http, app) {
     //{ pingInterval: 2000, pingTimeout: 10000 }
-    var io = require('socket.io')(http);
+    // var io = require('socket.io')(http);
+    const io = require('socket.io')(http, {
+        pingInterval: 25000,
+        pingTimeout: 60000
+    });
+    
     const redisAdapter = require('socket.io-redis');
     io.adapter(redisAdapter({ host: 'localhost', port: 6379 }));
     app.set('socketio', io);
