@@ -5,7 +5,7 @@ const http = require('http');
 
 //const httpServer = http.createServer(app);
 
-let server = httpServer.listen(global.env.PORT, () => {
+let server = app.listen(global.env.PORT, () => {
   logger.info({ apiModule: "server", apiHandler: "server.js" }, `Listening to port ${global.env.PORT}`);
 
   // Initialize socket after the server starts listening
