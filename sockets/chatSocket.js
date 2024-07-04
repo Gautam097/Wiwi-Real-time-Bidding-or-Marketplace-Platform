@@ -34,11 +34,13 @@ module.exports = function (socket) {
                 type: 'text'
             });
             chat.lastMessage = data.message;
-            await ChatService.findAndUpdate({ _id: chat._id }, { $set: { lastMessage: data.message } });
-            const populatedMessage = await newMessage
-                .populate('sender', 'name profileImage')
 
-            io.to(data.receiver.toString()).emit("getMessage", populatedMessage);
+           const msg = await ChatService.findAndUpdate({ _id: chat._id }, { $set: { lastMessage: data.message } });
+            
+           // const populatedMessage = await newMessage
+            //     .populate('sender', 'name profileImage')
+
+            io.to(data.receiver.toString()).emit("getMessage", msg);
 
             // Send push notification if receiver is not joined
             // const receiverData = await UserService.findOne({_id: data.receiver}).populate('store');
@@ -51,7 +53,7 @@ module.exports = function (socket) {
             //     Push.sendPushToAll(receiverData.firebaseToken, "New Message", data.message, fcmData, receiverData.store.firebase);
             // }
 
-            acknowledgement(populatedMessage);
+            acknowledgement(msg);
 
         } catch (error) {
             console.error(error);
@@ -63,7 +65,7 @@ module.exports = function (socket) {
         try {
             console.log("messagesList---------", data);
 
-            if (!data.sender || !data.receiver) {
+            if (!data.sender || !data.receiver || !data.product) {
                 data.message = "Please fill all required fields";
                 return acknowledgement(data);
             }
@@ -80,8 +82,8 @@ module.exports = function (socket) {
             }
 
             const messages = await chatMessageServices.find({ chatId: chat._id })
-                .populate('sender', 'name profileImage')
-                .lean();
+                // .populate('sender', 'name profileImage')
+                // .lean();
 
             await chatMessageServices.updateMany({
                 chatId: chat._id,
