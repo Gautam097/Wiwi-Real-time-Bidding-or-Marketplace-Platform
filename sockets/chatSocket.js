@@ -37,7 +37,8 @@ module.exports = function (socket) {
             chat.lastMessage = data.message;
 
            const msg = await ChatService.findAndUpdate({ _id: chat._id }, { $set: { lastMessage: data.message } });
-
+            console.log("msg--------",msg)
+            
             io.to(data.receiver.toString()).emit("getMessage", msg);
 
             // Send push notification if receiver is not joined
