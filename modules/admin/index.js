@@ -6,7 +6,13 @@ const adminValidators = require('./validators/admin');
 const adminController = require('./controllers/admin');
 
 const helpAndSupportValidators = require('./validators/helpSupport');
-const helpAndSupportControllers = require('./controllers/helpSupport')
+const helpAndSupportControllers = require('./controllers/helpSupport');
+
+const faqValidators = require('./validators/Faqs');
+const faqController = require('./controllers/Faqs');
+
+const contenPageValidators = require('./validators/contentPage');
+const contentPageController = require('./controllers/contentPage');
 
 //admin
 router.post('/list',authenticateAdmin, adminValidators.list, adminController.list);
@@ -23,5 +29,22 @@ router.post('/support/add', authenticateAdmin, helpAndSupportValidators.add, hel
 router.put('/support/update/:_id', authenticateAdmin, helpAndSupportValidators.update, helpAndSupportControllers.update);
 router.delete('/support/remove/:_id', authenticateAdmin, helpAndSupportValidators.remove, helpAndSupportControllers.remove);
 router.get('/support/detail/:_id', authenticateAdmin, helpAndSupportValidators.detail, helpAndSupportControllers.detail);
+
+// content Pages
+
+router.post('/pages/add', authenticateAdmin, contenPageValidators.add, contentPageController.add);
+router.post('/pages/list', authenticate, contenPageValidators.list, contentPageController.list);
+router.put('/pages/:_id', authenticateAdmin, contenPageValidators.update, contentPageController.update);
+router.get('/pages/:_id', authenticate, contenPageValidators.detail, contentPageController.detail);
+router.delete('/pages/:_id', authenticateAdmin, contenPageValidators.remove,  contentPageController.remove);
+router.get('/pages/byname/:name', contenPageValidators.getPageByName, contentPageController.getPageByName);
+
+// FAQS
+
+router.post('/faq/add', authenticateAdmin, faqValidators.add, faqController.add);
+router.post('/faq/list', authenticate, faqValidators.list, faqController.list);
+router.put('/faq/:_id', authenticateAdmin, faqValidators.update, faqController.update);
+router.get('/faq/:_id', authenticate, faqValidators.detail, faqController.detail);
+router.delete('/faq/:_id', authenticateAdmin, faqValidators.remove,  faqController.remove);
 
 module.exports = router;

@@ -2,8 +2,8 @@ module.exports = function (http, app) {
     //{ pingInterval: 2000, pingTimeout: 10000 }
     // var io = require('socket.io')(http);
     const io = require('socket.io')(http, {
-        // pingInterval: 25000,
-        // pingTimeout: 60000,
+        pingInterval: 60000,
+        pingTimeout: 60000,
         cors: {
             origin: "*",
             methods: ["GET", "POST", "OPTIONS"]
