@@ -20,7 +20,7 @@ module.exports = function (http, app) {
     //all socket listent request
     io.on('connection', function (socket) {
 
-        console.log('socket connected', socket.id);
+       // console.log('socket connected', socket.id);
 
         require('./buyerSocket')(socket);
         require('./sellerSocket')(socket);

@@ -2,7 +2,7 @@ const userService = require('../modules/users/services/user');
 
 module.exports = function (socket) {
 
-    console.log("Socket ", socket)
+   // console.log("Socket ", socket)
 
     // socket.on("onListenMessage", () => {
     //     console.log("Listening..");
@@ -14,7 +14,6 @@ module.exports = function (socket) {
         try {
             socket.type = "seller";
             socket.userId = data.sellerId;
-
             if (data.sellerId) {
                 socket.join(data.sellerId.toString());
                 console.log("Seller socket Joined ::::", data.sellerId);

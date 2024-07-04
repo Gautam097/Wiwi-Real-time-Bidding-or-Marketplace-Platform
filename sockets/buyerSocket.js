@@ -9,7 +9,6 @@ module.exports = function (socket) {
         try {
             socket.type = "buyer";
             socket.userId = data.buyerId;
-
             if (data.buyerId) {
                 socket.join(data.buyerId.toString());
                 console.log("Buyer socket joined ::::", data.buyerId);
