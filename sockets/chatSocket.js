@@ -1,6 +1,7 @@
 const io = require('socket.io-emitter')({ host: '127.0.0.1', port: 6379 });
 const OrderService = require('../modules/order/services/order');
 const chatMessageServices = require('../modules/chat/services/chatMessage');
+const UserService = require('../modules/users/services/user');
 const ChatService = require('../modules/chat/services/chat');
 const utils = require('../utils/globals');
 const Push = require('../utils/pushNotification')
@@ -44,7 +45,7 @@ module.exports = function (socket) {
             // Send push notification if receiver is not joined
 
             const receiverData = await UserService.findOne({_id: data.receiver});
-            
+
             if (receiverData && !receiverData.socketStatus =='yes') {
                 const fcmData = {
                     message: data.message,
