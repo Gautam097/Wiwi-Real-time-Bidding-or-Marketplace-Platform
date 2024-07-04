@@ -11,7 +11,7 @@ let server = app.listen(global.env.PORT, () => {
   // Initialize socket after the server starts listening
   //initializeSocket(httpServer, app);
 });
-require('./socket/socket')(server, app);
+require('./sockets/socket')(server, app);
 
 // Exit handler
 const exitHandler = () => {
