@@ -42,15 +42,17 @@ module.exports = function (socket) {
             io.to(data.receiver.toString()).emit("getMessage", msg);
 
             // Send push notification if receiver is not joined
-            // const receiverData = await UserService.findOne({_id: data.receiver}).populate('store');
-            // if (receiverData && !receiverData.socketStatus =='yes' && receiverData.store.firebase) {
-            //     const fcmData = {
-            //         message: data.message,
-            //         type: "newMessage"
-            //     };
 
-            //     Push.sendPushToAll(receiverData.firebaseToken, "New Message", data.message, fcmData, receiverData.store.firebase);
-            // }
+            const receiverData = await UserService.findOne({_id: data.receiver});
+            
+            if (receiverData && !receiverData.socketStatus =='yes') {
+                const fcmData = {
+                    message: data.message,
+                    type: "newMessage"
+                };
+
+                Push.sendPushToAll(receiverData.firebaseToken, "New Message", data.message, fcmData);
+            }
 
             acknowledgement(msg);
 
