@@ -31,7 +31,7 @@ module.exports = {
         return await chatMessageModel.countDocuments(obj);
     },
     updateMany: async (filter, update) => {
-        return await chatModel.updateMany(filter, update);
+        return await chatMessageModel.updateMany(filter, update);
     },
     aggregateList: async (obj, sortByField, sortOrder, pageNo, pageSize) => {
         return await chatMessageModel.aggregate([
