@@ -1,4 +1,5 @@
 module.exports = function (http, app) {
+    console.log('=============socket ===========');
     //{ pingInterval: 2000, pingTimeout: 10000 }
     var io = require('socket.io')(http);
     // const io = require('socket.io')(http, {
@@ -20,7 +21,7 @@ module.exports = function (http, app) {
     //all socket listent request
     io.on('connection', function (socket) {
 
-       // console.log('socket connected', socket.id);
+        console.log('socket connected', socket.id);
 
         require('./buyerSocket')(socket);
         require('./sellerSocket')(socket);
