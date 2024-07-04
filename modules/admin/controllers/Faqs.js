@@ -14,7 +14,9 @@ exports.add = async (req, res) => {
         if(alreadyExist){
             return utils.sendErrorResponse({ message: __("FAQ_ALREADY_EXIST"), data: {} }, res);
         }
+
         data.status = "active"
+
         let result = await service.createOne(data);
         return utils.sendSuccessResponse({ message:__("FAQ_ADD_SUCCESS"), data: result }, res);
     } 
@@ -71,23 +73,16 @@ exports.list = async (req, res) => {
 
 exports.update = async (req, res) => {
     try {
-        let { _id } = req.body;
+        let data = req.body;
         
-        if(req.body.question && req.body.languageId){
-            let alreadyExist = await service.findOne({ 
-                question: req.body.question, 
-                languageId: req.body.languageId,
-                status: "active", 
-                _id: { $ne: new mongoose.Types.ObjectId(_id)} 
-            });
-            if(alreadyExist){
-                return utils.sendErrorResponse({ message: __("FAQ_ALREADY_EXIST"), data: {} }, res);
+            let faqExist = await service.findOne({_id: req.params._id });
+
+            if(!faqExist){
+                return utils.sendErrorResponse({ message: __("FAQ_DOES_NOT_EXIST"), data: {} }, res);
             }
-        }
-        if(req.body.languageId){
-            req.body.languageDetails = req.body.languageId;
-        }
-        let updatedResult = await service.updateById(new mongoose.Types.ObjectId(_id), req.body);
+      
+        let updatedResult = await service.updateById({_id: faqExist._id}, {$set: data});
+
         return utils.sendSuccessResponse({ message:__("FAQ_UPDATE_SUCCESS"), data: updatedResult }, res);
     } 
     catch (error) {
@@ -100,6 +95,7 @@ exports.update = async (req, res) => {
 exports.detail = async (req, res) => {
     try {
         let faq = await service.findOne({ "_id": req.params._id });
+
         if (!faq) {
             return utils.sendErrorResponse({ message: __("FAQ_NOT_EXIST") });
         }
@@ -118,12 +114,13 @@ exports.remove = async (req, res) => {
         if (!faq) {
             return utils.sendErrorResponse({ message: __("FAQ_NOT_EXIST") });
         }
-        let updatedLevel = await service.findAndUpdate({
+        let updateFaqs = await service.findAndUpdate({
             "_id": req.params._id
         }, {
             status: "deleted"
         });
-        return utils.sendSuccessResponse({ message:__("FAQ_REMOVE_SUCCESS"), data: updatedLevel }, res);
+        
+        return utils.sendSuccessResponse({ message:__("FAQ_REMOVE_SUCCESS"), data: {} }, res);
     } 
     catch (error) {
         logger.error(req.logAction, "Faq remove error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);

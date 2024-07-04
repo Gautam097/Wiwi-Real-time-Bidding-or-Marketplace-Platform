@@ -12,7 +12,6 @@ const add = (req, res, next) => {
     try {
         logger.info(req.logAction, { REQUEST_BODY: req.body });
         const schema = Joi.object().keys({
-            languageId: Joi.string().required(),
             question: Joi.string().required(),
             answer: Joi.string().required(),
         });
@@ -66,8 +65,6 @@ const update = (req, res, next) => {
         logger.info(req.logAction, { REQUEST_BODY: req.body, PATH_PARAMS: req.params });
         const schema = Joi.object().keys({
             _id: Joi.string().required(),
-            languageId: Joi.string().optional(),
-            languageDetails: Joi.string().optional(),
             question: Joi.string().optional(),
             answer: Joi.string().optional(),
         });

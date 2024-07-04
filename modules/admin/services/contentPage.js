@@ -29,8 +29,6 @@ module.exports = {
     },
     aggregateList: async (obj, sortByField, sortOrder, pageNo, pageSize) => {
         return await contentModel.aggregate([
-            { $lookup: { from: 'languages', localField: 'languageDetails', foreignField: '_id', as: 'languageDetails'} },
-            { $unwind: { path: '$languageDetails', includeArrayIndex: '0', preserveNullAndEmptyArrays:true } },
             { $match: obj },
             { $sort: { [sortByField]: parseInt(sortOrder) } },
             { $skip: (pageNo - 1) * pageSize },
