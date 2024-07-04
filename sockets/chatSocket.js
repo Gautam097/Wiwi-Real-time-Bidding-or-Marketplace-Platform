@@ -9,7 +9,7 @@ module.exports = function (socket) {
     socket.on("sendMessage", async function (data, acknowledgement) {
         try {
             console.log("sendMessage-------", data);
-            if (!data.sender || !data.receiver || !data.message) {
+            if (!data.sender || !data.receiver || !data.message || !data.product) {
                 data.message = "Please fill all required fields";
                 return acknowledgement(data);
             }
@@ -19,6 +19,7 @@ module.exports = function (socket) {
                     { buyer: data.receiver, seller: data.sender, product: data.product }
                 ]
             });
+
             if (!chat) {
                 chat = await ChatService.createOne({
                     buyer: data.sender,
@@ -36,9 +37,6 @@ module.exports = function (socket) {
             chat.lastMessage = data.message;
 
            const msg = await ChatService.findAndUpdate({ _id: chat._id }, { $set: { lastMessage: data.message } });
-            
-           // const populatedMessage = await newMessage
-            //     .populate('sender', 'name profileImage')
 
             io.to(data.receiver.toString()).emit("getMessage", msg);
 
@@ -82,8 +80,6 @@ module.exports = function (socket) {
             }
 
             const messages = await chatMessageServices.find({ chatId: chat._id })
-                // .populate('sender', 'name profileImage')
-                // .lean();
 
             await chatMessageServices.updateMany({
                 chatId: chat._id,
