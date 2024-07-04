@@ -1,0 +1,44 @@
+'use strict';
+const bidModel = require('../../../models/bidModel');
+
+module.exports = {
+    findOne: async (data) => {
+        return await bidModel.findOne(data);
+    },
+    find: async (data) => {
+        return await bidModel.find(data);
+    },
+    createOne: async (data) => {
+        return await bidModel.create(data);
+    },
+    updateById: async (id, data) => {
+        return await bidModel.findByIdAndUpdate(id, data, { new: true });
+    },
+    findAndUpdate: async (find, data) => {
+        return await bidModel.findOneAndUpdate(find, data, { new: true });
+    },
+    getData: async (current_page, row_per_page, obj = {}) => {
+        const documentToSkip = row_per_page * (((current_page > 0 && current_page) || 1) - 1);
+        return await bidModel.find(obj)
+            .sort({ createdAt: -1 })
+            .skip(documentToSkip)
+            .limit(row_per_page);
+    },
+    list: async (obj = {}) => {
+        return await bidModel.find(obj);
+    },
+    countData: async (obj = {}) => {
+        return await bidModel.countDocuments(obj);
+    },
+    updateMany: async (filter, update) => {
+        return await bidModel.updateMany(filter, update);
+    },
+    aggregateList: async (obj, sortByField, sortOrder, pageNo, pageSize) => {
+        return await bidModel.aggregate([
+            { $match: obj },
+            { $sort: { [sortByField]: parseInt(sortOrder) } },
+            { $skip: (pageNo - 1) * pageSize },
+            { $limit: parseInt(pageSize) }
+        ]);
+    }
+};

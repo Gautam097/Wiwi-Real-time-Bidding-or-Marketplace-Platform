@@ -8,6 +8,13 @@ const moduleConfig = [
         "routeName": "admin"
     },
     {
+        "type": "bids",
+        "apiVersion": "v1",
+        "status": true,
+        "route": true,
+        "routeName": "bids"
+    },
+    {
         "type": "category",
         "apiVersion": "v1",
         "status": true,
