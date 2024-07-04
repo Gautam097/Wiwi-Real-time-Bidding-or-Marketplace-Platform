@@ -141,5 +141,24 @@ module.exports = function (socket) {
             acknowledgement({ error: "Failed to create order." });
         }
     });
+    socket.on('buyerSocket', async (data, acknowledgement) => {
+
+        console.log("========connection of BuyerSocket=========", data);
+
+        try {
+            socket.type = "buyer";
+            socket.userId = data.buyerId;
+            if (data.buyerId) {
+                socket.join(data.buyerId.toString());
+                console.log("Buyer socket joined ::::", data.buyerId);
+
+                // Here I have to update user model three fields
+
+            }
+            acknowledgement(data);
+        } catch (err) {
+            acknowledgement(data);
+        }
+    });
 };
 
