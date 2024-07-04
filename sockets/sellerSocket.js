@@ -9,8 +9,8 @@ module.exports = function (socket) {
     //     socket.emit("message", "Okk")
     // })
 
-    socket.on('sellerSocket', async (data) => {
-        console.log("========connection of SellerSocket=========", data);
+    socket.on('sellerSocket', async (data, acknowledgement) => {
+
         try {
             socket.type = "seller";
             socket.userId = data.sellerId;
@@ -19,9 +19,9 @@ module.exports = function (socket) {
                 console.log("Seller socket Joined ::::", data.sellerId);
 
             }
-            socket.emit('ack',data);
+            acknowledgement(data);
         } catch (error) {
-            socket.emit('ack',data);
+            acknowledgement(data);
         }
     });
 

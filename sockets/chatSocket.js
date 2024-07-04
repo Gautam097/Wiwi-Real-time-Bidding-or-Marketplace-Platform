@@ -9,19 +9,16 @@ module.exports = function (socket) {
     socket.on("sendMessage", async function (data, acknowledgement) {
         try {
             console.log("sendMessage-------", data);
-
             if (!data.sender || !data.receiver || !data.message) {
                 data.message = "Please fill all required fields";
                 return acknowledgement(data);
             }
-
             let chat = await ChatService.findOne({
                 $or: [
                     { buyer: data.sender, seller: data.receiver, product: data.product },
                     { buyer: data.receiver, seller: data.sender, product: data.product }
                 ]
             });
-
             if (!chat) {
                 chat = await ChatService.createOne({
                     buyer: data.sender,
@@ -30,17 +27,14 @@ module.exports = function (socket) {
                     lastMessage: data.message
                 });
             }
-
             const newMessage = await chatMessageServices.createOne({
                 chatId: chat._id,
                 sender: data.sender,
                 message: data.message,
                 type: 'text'
             });
-
             chat.lastMessage = data.message;
             await ChatService.findAndUpdate({ _id: chat._id }, { $set: { lastMessage: data.message } });
-
             const populatedMessage = await newMessage
                 .populate('sender', 'name profileImage')
 
@@ -141,24 +135,6 @@ module.exports = function (socket) {
             acknowledgement({ error: "Failed to create order." });
         }
     });
-    socket.on('buyerSocket', async (data, acknowledgement) => {
-
-        console.log("========connection of BuyerSocket=========", data);
-
-        try {
-            socket.type = "buyer";
-            socket.userId = data.buyerId;
-            if (data.buyerId) {
-                socket.join(data.buyerId.toString());
-                console.log("Buyer socket joined ::::", data.buyerId);
-
-                // Here I have to update user model three fields
-
-            }
-            acknowledgement(data);
-        } catch (err) {
-            acknowledgement(data);
-        }
-    });
+    
 };
 
