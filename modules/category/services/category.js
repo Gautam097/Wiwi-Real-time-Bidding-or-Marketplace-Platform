@@ -41,7 +41,7 @@ module.exports = {
             { $limit: parseInt(pageSize) },
             {
                 $lookup: {
-                    from: 'categories', 
+                    from: 'categories',
                     localField: 'subCategories',
                     foreignField: '_id',
                     as: 'subCategoryDetails'
@@ -57,7 +57,7 @@ module.exports = {
                 skip: (pageNo - 1) * pageSize,
                 sort: { [sortByField]: sortOrder } // Ensure sortOrder is already parsed as an integer
             };
-    
+
             // Populate parent category
             const categories = await categoryModel.find(query)
                 .populate({
@@ -68,12 +68,12 @@ module.exports = {
                 .skip(options.skip)
                 .limit(options.limit)
                 .lean(); // Convert Mongoose documents to plain JavaScript objects
-    
+
             return categories;
-            
+
         } catch (error) {
             throw error;
         }
     },
-    
+
 };

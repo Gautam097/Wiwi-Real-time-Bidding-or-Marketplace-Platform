@@ -7,7 +7,7 @@ module.exports = {
 
     sendPushNotification: (title, body, registrationToken, cdata) => {
         try {
-            
+
             //console.log("keys", keys);
 
             let fcm = admin.initializeApp({
@@ -92,11 +92,11 @@ module.exports = {
         }
     },
 
-    sendBatchNotification: (messages, role ) => {
+    sendBatchNotification: (messages, role) => {
         try {
             const admin = require('firebase-admin');
             let codelength = 4;
-            let ranNum = Math.floor(Math.random()  (Math.pow(10, (codelength - 1)) * 9)) + Math.pow(10, (codelength - 1));
+            let ranNum = Math.floor(Math.random()(Math.pow(10, (codelength - 1)) * 9)) + Math.pow(10, (codelength - 1));
 
             let FDB = admin.initializeApp({
                 credential: admin.credential.cert({

@@ -2,6 +2,7 @@
 const utils = require('../../../utils/globals');
 const service = require('../services/admin');
 const logger = require('../../../config/logger');
+const categoryService = require('../../category/services/category');
 
 exports.register = async (req, res) => {
     try {
@@ -11,8 +12,8 @@ exports.register = async (req, res) => {
 
         let userExist = await service.findOne({
             email: email,
-            status: { $in: ['inactive', 'deleted', 'blocked','active'] },
-            role : 'Admin'
+            status: { $in: ['inactive', 'deleted', 'blocked', 'active'] },
+            role: 'Admin'
         });
 
         if (userExist) {
@@ -69,11 +70,11 @@ exports.list = async (req, res) => {
         if (data.status) {
             obj.status = data.status
         }
-        
+
         if (data.role) {
             obj.role = obj.role
         }
-        else{
+        else {
             obj.role = 'Admin'
         }
 
@@ -119,7 +120,7 @@ exports.login = async (req, res) => {
         // Find admin with status other than 'inactive', 'blocked', or 'deleted'
         const admin = await service.findOne({
             email: body.email,
-            role : 'Admin'
+            role: 'Admin'
         });
 
         // Check if admin is null
@@ -141,7 +142,7 @@ exports.login = async (req, res) => {
 
         // Generate token and update user
         const token = await utils.generateToken(admin);
-        const updatedUser = await service.updateById(admin._id, { $set: { authToken: token , loginDateTime: Date.now()} });
+        const updatedUser = await service.updateById(admin._id, { $set: { authToken: token, loginDateTime: Date.now() } });
 
         return utils.sendSuccessResponse({ message: __("LOGIN_SUCCESS"), data: updatedUser }, res, { token: token });
     } catch (error) {
@@ -196,3 +197,34 @@ exports.changePassword = async (req, res) => {
         utils.sendErrorResponse(error, res);
     }
 }
+
+exports.dashboardCount = async (req, res) => {
+    try {
+        let allUser = await service.countData();
+        let sellerCount = await service.countData({ role: 'Seller' });
+        let buyerCount = await service.countData({ role: 'Buyer' });
+        let categoriesCount = await categoryService.countData();
+
+        if (allUser || sellerCount || buyerCount || categoriesCount) {
+            return utils.sendSuccessResponse({
+                message: __("DASHBOARD_DATA_SUCCESS"),
+                data: {
+                    "AllUser": allUser,
+                    "Seller": sellerCount,
+                    "Buyer": buyerCount,
+                    "Category": categoriesCount
+                }
+            }, res);
+        }
+
+        return utils.sendSuccessResponse({
+            message: __("NO_DASHBOARD_DATA_FOUND"),
+            data: {}
+        }, res);
+
+    } catch (error) {
+        logger.error(req.logAction, "Admin DashBoard  error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
+        error.error_description = "Admin Dashboard showing user controller";
+        utils.sendErrorResponse(error, res);
+    }
+};

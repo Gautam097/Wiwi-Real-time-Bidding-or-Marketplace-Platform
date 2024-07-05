@@ -16,11 +16,11 @@ module.exports = {
             throw new Error(`Error in finding distinct mobile numbers and emails: ${error.message}`);
         }
     },
-    getExistingEmails : async (emails) =>{
+    getExistingEmails: async (emails) => {
         const existingUsers = await userModel.find({ email: { $in: emails } }, 'email');
         return existingUsers.map(user => user.email);
     },
-    find : async (data) => {
+    find: async (data) => {
         return await userModel.find();
     },
     createOne: async (data) => {

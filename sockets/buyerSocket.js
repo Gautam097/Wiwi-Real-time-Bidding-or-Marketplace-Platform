@@ -4,7 +4,7 @@ const ObjectId = require('objectid')
 module.exports = function (socket) {
 
     socket.on('buyerSocket', async (data, acknowledgement) => {
-         console.log("========connection of BuyerSocket=========", data);
+        console.log("========connection of BuyerSocket=========", data);
         try {
             socket.type = "buyer";
             socket.userId = data.buyerId;

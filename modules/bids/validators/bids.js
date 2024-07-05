@@ -4,21 +4,75 @@ const logger = require('../../../config/logger');
 const utils = require('../../../utils/globals');
 const { objectId } = require('../../users/validators/custom.validation');
 
-const add = (req, res, next) => {
+const sellerPlaceValidate = (req, res, next) => {
     req.logAction = {
         uuid: req.uuid,
         apiModule: "bids",
-        apiHandler: "add"
+        apiHandler: "placeBids"
     };
     try {
         logger.info(req.logAction, { REQUEST_BODY: req.body });
         const schema = Joi.object().keys({
-           
+            productId: Joi.string().required(),
+            bidder: Joi.string().optional(),
+            receiver: Joi.string().optional(),
+            bidAmount: Joi.number().required(),
+            status: Joi.string().optional(),
         });
         let validFields = validateSchema(req.body, schema);
         if (validFields) {
             return next();
         };
+    }
+    catch (error) {
+        logger.error(req.logAction, "Bids add validation error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
+        return utils.sendErrorResponse({ message: __(error) }, res);
+    }
+};
+
+const buyerAcceptValidate = (req, res, next) => {
+    req.logAction = {
+        uuid: req.uuid,
+        apiModule: "bids",
+        apiHandler: "placeBids"
+    };
+    try {
+        logger.info(req.logAction, { REQUEST_BODY: req.body, PATH_PARAMS: req.params });
+        const schema = Joi.object().keys({
+            _id: Joi.string().required(),
+        });
+
+        let validFields = validateSchema(req.params, schema);
+
+        if (validFields) {
+            return next();
+        };
+
+    }
+    catch (error) {
+        logger.error(req.logAction, "Bids add validation error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
+        return utils.sendErrorResponse({ message: __(error) }, res);
+    }
+};
+
+const BuyersRejectValidate = (req, res, next) => {
+    req.logAction = {
+        uuid: req.uuid,
+        apiModule: "bids",
+        apiHandler: "placeBids"
+    };
+    try {
+        logger.info(req.logAction, { REQUEST_BODY: req.body, PATH_PARAMS: req.params });
+        const schema = Joi.object().keys({
+            _id: Joi.string().required(),
+        });
+
+        let validFields = validateSchema(req.params, schema);
+
+        if (validFields) {
+            return next();
+        };
+
     }
     catch (error) {
         logger.error(req.logAction, "Bids add validation error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
@@ -65,7 +119,7 @@ const update = (req, res, next) => {
         logger.info(req.logAction, { REQUEST_BODY: req.body, PATH_PARAMS: req.params });
         const schema = Joi.object().keys({
             _id: Joi.string().required(),
-           
+
         });
         req.body._id = req.params._id;
         let validFields = validateSchema(req.body, schema);
@@ -129,9 +183,12 @@ const remove = (req, res, next) => {
 };
 
 module.exports = {
-    add,
     list,
     update,
     detail,
-    remove
+    remove,
+    sellerPlaceValidate,
+    buyerAcceptValidate,
+    BuyersRejectValidate,
+
 };

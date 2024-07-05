@@ -110,10 +110,10 @@ exports.list = async (req, res) => {
             obj.status = data.status
         }
 
-        if (data.role){
+        if (data.role) {
             obj.role = data.role;
         }
-        
+
         let count = await service.countData(obj);
 
         let aggregateList = await service.aggregateList(obj, sortByField, sortOrder, pageNo, pageSize);
@@ -134,7 +134,7 @@ exports.edit = async (req, res) => {
         let data = req.body;
 
         let userExist = await service.findOne({ _id: req.params._id });
-        
+
         if (!userExist) {
             return utils.sendErrorResponse({ message: __("ACCOUNT_DOES_NOT_EXIST"), data: {} }, res);
         }

@@ -2,11 +2,11 @@
 const bidModel = require('../../../models/bidModel');
 
 module.exports = {
+    findOneWithPopulateThree: async (data) => {
+        return await bidModel.findOne(data).populate('product bidder receiver');
+    },
     findOne: async (data) => {
         return await bidModel.findOne(data);
-    },
-    find: async (data) => {
-        return await bidModel.find(data);
     },
     createOne: async (data) => {
         return await bidModel.create(data);

@@ -12,13 +12,13 @@ const updateSettings = (req, res, next) => {
     try {
         logger.info(req.logAction, { REQUEST_BODY: req.body });
         const schema = Joi.object().keys({
-           
+
         });
         let validFields = validateSchema(req.body, schema);
         if (validFields) {
             return next();
         };
-    } 
+    }
     catch (error) {
         logger.error(req.logAction, "Setting update validation error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
         return utils.sendErrorResponse({ message: __(error) }, res);

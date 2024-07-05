@@ -72,12 +72,14 @@ module.exports = function (socket) {
         // console.log("leaveChatRoomSeller--------", data);
         try {
             if (data.sellerId) {
-                await userService.findAndUpdate({ _id: data.sellerId }, {  $set:
+                await userService.findAndUpdate({ _id: data.sellerId }, {
+                    $set:
                     {
                         socketId: "",
                         socketConnectedAt: "",
                         socketStatus: "no"
-                    } });
+                    }
+                });
             }
             acknowledgement({ success: true, data: data });
         } catch (error) {

@@ -33,7 +33,8 @@ module.exports = {
             { $sort: { [sortByField]: parseInt(sortOrder) } },
             { $skip: (pageNo - 1) * pageSize },
             { $limit: parseInt(pageSize) },
-            { $project: 
+            {
+                $project:
                 {
                     name: 1,
                     email: 1,

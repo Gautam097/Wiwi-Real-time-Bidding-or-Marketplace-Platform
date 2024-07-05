@@ -37,16 +37,16 @@ module.exports = function (socket) {
             });
             chat.lastMessage = data.message;
 
-           const msg = await ChatService.findAndUpdate({ _id: chat._id }, { $set: { lastMessage: data.message } });
-            console.log("msg--------",msg)
-            
+            const msg = await ChatService.findAndUpdate({ _id: chat._id }, { $set: { lastMessage: data.message } });
+            console.log("msg--------", msg)
+
             io.to(data.receiver.toString()).emit("getMessage", msg);
 
             // Send push notification if receiver is not joined
 
-            const receiverData = await UserService.findOne({_id: data.receiver});
+            const receiverData = await UserService.findOne({ _id: data.receiver });
 
-            if (receiverData && !receiverData.socketStatus =='yes') {
+            if (receiverData && !receiverData.socketStatus == 'yes') {
                 const fcmData = {
                     message: data.message,
                     type: "newMessage"
@@ -137,6 +137,6 @@ module.exports = function (socket) {
             acknowledgement({ error: "Failed to create order." });
         }
     });
-    
+
 };
 

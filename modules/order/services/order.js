@@ -31,7 +31,10 @@ module.exports = {
         return await orderModel.countDocuments(obj);
     },
     updateMany: async (filter, update) => {
-        return await chatModel.updateMany(filter, update);
+        return await orderModel.updateMany(filter, update);
+    },
+    removeData: async (data) => {
+        return await orderModel.findOneAndDelete(data);
     },
     aggregateList: async (obj, sortByField, sortOrder, pageNo, pageSize) => {
         return await orderModel.aggregate([

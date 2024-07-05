@@ -74,7 +74,7 @@ const update = (req, res, next) => {
     };
     try {
         logger.info(req.logAction, { REQUEST_BODY: req.body, PATH_PARAMS: req.params });
-        
+
         const schema = Joi.object().keys({
             _id: Joi.string().required(),
             officePlace: Joi.string().optional().trim(true),

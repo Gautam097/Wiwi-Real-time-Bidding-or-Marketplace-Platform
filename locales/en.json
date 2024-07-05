@@ -51,5 +51,15 @@
 	"PRODUCT_DETAILS_SUCCESS": "Product Details ",
 	"PRODUCT_REMOVE_SUCCESS": "Product Deleted Successfully",
 	"CATEGORY_LIST_EMPTY": "Categories Not Found!!! Empty List",
-	"ACCOUNT_ALREADY_EXIST_AND_STATUS_IS_active": "ACCOUNT_ALREADY_EXIST_AND_STATUS_IS_active"
+	"ACCOUNT_ALREADY_EXIST_AND_STATUS_IS_active": "Account Already Exist and Status is Active",
+	"PRODUCT_DOES_NOT_EXIST": "Products Does not exist",
+	"YOUR_BIDS_PLACED_SUCCESFULLY": "Bids placed Successfully",
+	"BID_ACCEPTED_AND_ORDER_CREATED": "Bid Accepted and Order Created",
+	"BID_ALREADY_PLACED": "Your Bid Already Placed",
+	"BID_NOT_FOUND": "Bid Not Found !!!",
+	"YOUR_BIDS_ALREADY_PROCESSED_AND_STATUS_IS_accepted": "your bid is processed with status Accepted",
+	"BIDS_REJECTED": "Bid Rejected Successfully",
+	"BIDS_LIST_SUCCESS": "All bids list",
+	"BIDS_DETAILS_SUCCESS": "Bids Details",
+	"DASHBOARD_DATA_SUCCESS": "DASHBOARD_DATA_SUCCESS"
 }

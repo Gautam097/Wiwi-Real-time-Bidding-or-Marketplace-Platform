@@ -6,19 +6,19 @@ const logger = require('../../../config/logger');
 exports.add = async (req, res) => {
     try {
         let data = req.body;
-        let alreadyExist = await service.findOne({ 
-            name: data.name, 
-            status: 'active' 
+        let alreadyExist = await service.findOne({
+            name: data.name,
+            status: 'active'
         });
 
-        if(alreadyExist){
+        if (alreadyExist) {
             return utils.sendErrorResponse({ message: __("PAGE_ALREADY_EXIST"), data: {} }, res);
         }
         data.status = "active"
 
         let result = await service.createOne(data);
-        return utils.sendSuccessResponse({ message:__("PAGE_ADD_SUCCESS"), data: result }, res);
-    } 
+        return utils.sendSuccessResponse({ message: __("PAGE_ADD_SUCCESS"), data: result }, res);
+    }
     catch (error) {
         logger.error(req.logAction, "Page add error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
         error.error_description = "Page controller";
@@ -50,12 +50,12 @@ exports.list = async (req, res) => {
             }, {
                 content: { $regex: data.search || '', $options: 'i' }
             }];
-            
+
         }
-        if(data.status){
+        if (data.status) {
             obj.status = data.status
         }
-        else{
+        else {
             obj.status = 'active'
         }
         let count = await service.countData(obj);
@@ -84,7 +84,7 @@ exports.list = async (req, res) => {
 //         var pageNo = data.pageNo || 1;
 
 //         // Get language code from request header
-        
+
 //         const lang = req.get('accept-language') || 'en'; 
 //         let obj = {
 //             languageCode: lang 
@@ -133,11 +133,11 @@ exports.update = async (req, res) => {
         if (!page) {
             return utils.sendErrorResponse({ message: __("PAGE_DOES_NOT_EXIST"), data: {} }, res);
         }
-       
-        let updatedResult = await service.findAndUpdate({_id: page._id},{$set: data});
-        
-        return utils.sendSuccessResponse({ message:__("PAGE_UPDATE_SUCCESS"), data: updatedResult }, res);
-    } 
+
+        let updatedResult = await service.findAndUpdate({ _id: page._id }, { $set: data });
+
+        return utils.sendSuccessResponse({ message: __("PAGE_UPDATE_SUCCESS"), data: updatedResult }, res);
+    }
     catch (error) {
         logger.error(req.logAction, "Faq update error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
         error.error_description = "Faq controller";
@@ -151,8 +151,8 @@ exports.detail = async (req, res) => {
         if (!page) {
             return utils.sendErrorResponse({ message: __("PAGE_NOT_EXIST") });
         }
-        return utils.sendSuccessResponse({ message:__("PAGE_DETAILS_SUCCESS"), data: page }, res);
-    } 
+        return utils.sendSuccessResponse({ message: __("PAGE_DETAILS_SUCCESS"), data: page }, res);
+    }
     catch (error) {
         logger.error(req.logAction, "Page detail error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
         error.error_description = "Page controller";
@@ -171,8 +171,8 @@ exports.remove = async (req, res) => {
         }, {
             status: "deleted"
         });
-        return utils.sendSuccessResponse({ message:__("PAGE_REMOVE_SUCCESS"), data: updatedPage }, res);
-    } 
+        return utils.sendSuccessResponse({ message: __("PAGE_REMOVE_SUCCESS"), data: updatedPage }, res);
+    }
     catch (error) {
         logger.error(req.logAction, "Page remove error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
         error.error_description = "Page controller";
@@ -208,7 +208,7 @@ exports.getPageByName = async (req, res) => {
 
         return res.render('page', { title: name.replace(/_/g, ' '), content: page.content, languageCode: languageCode });
         // return utils.sendSuccessResponse({ message:__("PAGE_DETAILS_SUCCESS"), data: page.content }, res);
-    } 
+    }
     catch (error) {
         logger.error(req.logAction, "Page detail error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
         error.error_description = "Page controller";

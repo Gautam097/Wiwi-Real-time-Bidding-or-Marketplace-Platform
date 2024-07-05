@@ -24,6 +24,6 @@ module.exports = function (req, res, next) {
     i18n.init(req, res);
 
     setLocale('en');
-    
+
     return next();
 };

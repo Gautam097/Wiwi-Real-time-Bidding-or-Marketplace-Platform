@@ -21,7 +21,7 @@ const add = (req, res, next) => {
         if (validFields) {
             return next();
         };
-    } 
+    }
     catch (error) {
         logger.error(req.logAction, "content page add validation error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
         return utils.sendErrorResponse({ message: __(error) }, res);
@@ -67,13 +67,13 @@ const update = (req, res, next) => {
         logger.info(req.logAction, { REQUEST_BODY: req.body, PATH_PARAMS: req.params });
         const schema = Joi.object().keys({
             _id: Joi.string().required(),
-            languageCode : Joi.string().optional(),
+            languageCode: Joi.string().optional(),
             name: Joi.string().optional(),
             content: Joi.string().optional(),
-            status:  Joi.string().optional(),
+            status: Joi.string().optional(),
         });
         req.body._id = req.params._id;
-        
+
         let validFields = validateSchema(req.body, schema);
 
         if (validFields) {

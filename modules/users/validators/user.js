@@ -20,7 +20,7 @@ const login = (req, res, next) => {
         if (validFields) {
             return next();
         };
-    } 
+    }
     catch (error) {
         logger.error(req.logAction, "User login validation Error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
         return utils.sendErrorResponse({ message: __(error) }, res);
@@ -40,15 +40,15 @@ const register = (req, res, next) => {
             email: Joi.string().required().email(),
             password: Joi.string().required().custom(password),
             confirmPassword: Joi.string().required().custom(password),
-            mobileNumber : Joi.string().required(),
-            role : Joi.string().optional(),
-            countryCode : Joi.string().optional()
+            mobileNumber: Joi.string().required(),
+            role: Joi.string().optional(),
+            countryCode: Joi.string().optional()
         });
         let validFields = validateSchema(req.body, schema);
         if (validFields) {
             return next();
         };
-    } 
+    }
     catch (error) {
         logger.error(req.logAction, "User register validation error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
         return utils.sendErrorResponse({ message: __(error) }, res);
@@ -72,14 +72,14 @@ const list = (req, res, next) => {
             fieldName: Joi.string().allow(null, '').optional(),
             fieldValue: Joi.string().allow(null, '').optional(),
             status: Joi.string().allow(null, '').optional(),
-            role : Joi.string().allow(null, '').optional(),
+            role: Joi.string().allow(null, '').optional(),
         });
 
         let validFields = validateSchema(req.body, schema);
         if (validFields) {
             return next();
         };
-    } 
+    }
     catch (error) {
         logger.error(req.logAction, "User list get validation error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
         return utils.sendErrorResponse({ message: __(error) }, res);
@@ -95,24 +95,24 @@ const editData = (req, res, next) => {
     try {
         logger.info(req.logAction, { REQUEST_BODY: req.body, REQUEST_PARAMS: req.params });
         const schema = Joi.object().keys({
-            status:  Joi.string().optional(),
-            name:  Joi.string().optional(),
+            status: Joi.string().optional(),
+            name: Joi.string().optional(),
             mobileNumber: Joi.string().optional(),
             countryCode: Joi.string().optional(),
-            role : Joi.string().optional(),
+            role: Joi.string().optional(),
             socketId: Joi.string().optional(),
             socketConnectedAt: Joi.date().optional(),
             socketStatus: Joi.string().optional(),
             firebaseToken: Joi.string().optional(),
             apnsToken: Joi.string().optional(),
-            _id:  Joi.string().required(),
+            _id: Joi.string().required(),
         });
         req.body._id = req.params._id;
         let validFields = validateSchema(req.body, schema);
         if (validFields) {
             return next();
         };
-    } 
+    }
     catch (error) {
         logger.error(req.logAction, "User edit validation Error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
         return utils.sendErrorResponse({ message: __(error) }, res);
@@ -134,7 +134,7 @@ const profile = (req, res, next) => {
         if (validFields) {
             return next();
         };
-    } 
+    }
     catch (error) {
         logger.error(req.logAction, "User profile validation error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
         return utils.sendErrorResponse({ message: __(error) }, res);
@@ -156,7 +156,7 @@ const sendVerificationCode = (req, res, next) => {
         if (validFields) {
             return next();
         };
-    } 
+    }
     catch (error) {
         logger.error(req.logAction, "User forgot password validation error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
         return utils.sendErrorResponse({ message: __(error) }, res);
@@ -179,7 +179,7 @@ const changePassword = (req, res, next) => {
         if (validFields) {
             return next();
         };
-    } 
+    }
     catch (error) {
         logger.error(req.logAction, "User change password validation error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
         return utils.sendErrorResponse({ message: __(error) }, res);
@@ -201,7 +201,7 @@ const resendCode = (req, res, next) => {
         if (validFields) {
             return next();
         };
-    } 
+    }
     catch (error) {
         logger.error(req.logAction, "User reset otp validation error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
         return utils.sendErrorResponse({ message: __(error) }, res);
@@ -225,7 +225,7 @@ const verifyCode = (req, res, next) => {
         if (validFields) {
             return next();
         };
-    } 
+    }
     catch (error) {
         logger.error(req.logAction, "User verify otp validation error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
         return utils.sendErrorResponse({ message: __(error) }, res);
@@ -242,15 +242,15 @@ const resetPassword = (req, res, next) => {
         logger.info(req.logAction, { REQUEST_BODY: req.body });
         const schema = Joi.object().keys({
             password: Joi.string().required().custom(password),
-            confirmPassword : Joi.string().required(),
+            confirmPassword: Joi.string().required(),
             email: Joi.string().email().required(),
-            
+
         });
         let validFields = validateSchema(req.body, schema);
         if (validFields) {
             return next();
         };
-    } 
+    }
     catch (error) {
         logger.error(req.logAction, "User reset password validation error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
         return utils.sendErrorResponse({ message: __(error) }, res);
@@ -272,7 +272,7 @@ const deleteAccount = (req, res, next) => {
         if (validFields) {
             return next();
         };
-    } 
+    }
     catch (error) {
         logger.error(req.logAction, "User delete validation error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
         return utils.sendErrorResponse({ message: __(error) }, res);

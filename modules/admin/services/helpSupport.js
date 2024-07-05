@@ -30,7 +30,7 @@ module.exports = {
     countData: async (obj = {}) => {
         return await contactModel.countDocuments(obj);
     },
-    removeData : async(data) => {
+    removeData: async (data) => {
         return await contactModel.findByIdAndDelete(data);
     },
     aggregateList: async (obj, sortByField, sortOrder, pageNo, pageSize) => {

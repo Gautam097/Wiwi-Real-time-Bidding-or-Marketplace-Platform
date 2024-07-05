@@ -103,7 +103,7 @@ exports.update = async (req, res) => {
     try {
         let data = req.body;
         let product = await service.findOne({ _id: req.params._id });
-        
+
         if (!product) {
             return utils.sendErrorResponse({ message: __("PRODUCT_DOES_NOT_EXIST"), data: {} }, res);
         }

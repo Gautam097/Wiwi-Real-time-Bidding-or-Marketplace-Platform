@@ -5,6 +5,9 @@ module.exports = {
     findOne: async (data) => {
         return await userModel.findOne(data);
     },
+    find: async (data) => {
+        return await userModel.find(data);
+    },
     createOne: async (data) => {
         return await userModel.create(data);
     },

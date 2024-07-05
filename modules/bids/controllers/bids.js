@@ -1,38 +1,50 @@
 'use strict'
 const utils = require('../../../utils/globals');
-const service = require('../services/bids');
+const bidService = require('../services/bids');
+const productService = require('../../products/services/product');
+const orderService = require('../../order/services/order');
 const logger = require('../../../config/logger');
 
-exports.add = async (req, res) => {
+// Function for API for Sellers to Place Bids
+exports.sellerPlaceBids = async (req, res) => {
     try {
         let data = req.body;
 
-        // Check if category with the same name and parent details already exists
-        let categoryExist = await service.findOne({
-            name: data.name,
-            status: { $in: ['active', 'inactive', 'deleted'] },
-            parentDetails: data.parentDetails
+        const alreadyPlacedBids = await bidService.findOne(
+            {
+                bidder: req.seller._id,
+                product: data.productId,
+                status: 'sent',
+                bidAmount: data.bidAmount
+            }
+        )
+
+        if (alreadyPlacedBids) {
+            return utils.sendErrorResponse({ message: __("BID_ALREADY_PLACED"), data: {} }, res);
+        }
+
+        const product = await productService.findOne({ _id: data.productId });
+
+        if (!product) {
+            return utils.sendErrorResponse({ message: __("PRODUCT_DOES_NOT_EXIST"), data: {} }, res);
+        }
+
+        const bid = await bidService.createOne({
+            product: data.productId,
+            bidder: req.seller._id,
+            receiver: product.buyer,
+            bidAmount: data.bidAmount,
         });
+        // console.log("our bids is created successfully ===========>",bid);
 
-        if (categoryExist) {
-            let catStatus = categoryExist.status;
-            return utils.sendErrorResponse({ message: __(`CATEGORY_ALREADY_EXIST_AND_STATUS_IS_${catStatus.toUpperCase()}`), data: {} }, res);
-        }
+        // Push the new bid ID to the product's bids array
+        product.bids.push(bid._id);
 
-        data.parentId = data.parentDetails;
+        // Update only the bids field of the product
+        const updatedProductBidders = await productService.findAndUpdate({ _id: product._id }, { $push: { bids: bid._id } });
+        console.log("updated product bidder ==========================>", updatedProductBidders);
 
-        // Create the new category
-        let category = await service.createOne(data);
-
-        // If the new category has a parent, update the parent's subCategories array
-        if (data.parentDetails) {
-            await service.findAndUpdate(
-                { _id: data.parentDetails },
-                { $push: { subCategories: category._id } }
-            );
-        }
-
-        return utils.sendSuccessResponse({ message: __("CATEGORY_ADD_SUCCESS"), data: category }, res);
+        return utils.sendSuccessResponse({ message: __("YOUR_BIDS_PLACED_SUCCESFULLY"), data: bid }, res);
     }
     catch (error) {
         logger.error(req.logAction, "Category add error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
@@ -41,49 +53,87 @@ exports.add = async (req, res) => {
     }
 }
 
-exports.listWithPopulated = async (req, res) => {
+// API for Buyers to Accept Bids
+exports.buyerAcceptBids = async (req, res) => {
     try {
-        let data = req.body;
+        const bid = await bidService.findOneWithPopulateThree({ _id: req.params._id }); //populate('product bidder receiver');
 
-        var pageSize = data.limit || 10;
-        var sortByField = data.orderBy || "createdAt";
-        var sortOrder = data.order || -1;
-        var pageNo = data.pageNo || 1;
-
-        let obj = {};
-
-        if (data.fieldName && data.fieldValue) {
-            obj[data.fieldName] = { $regex: data.fieldValue || '', $options: 'i' };
+        console.log("our populated bid is ===========>>>>", bid);
+        if (!bid) {
+            return utils.sendErrorResponse({ message: __("BID_NOT_FOUND"), data: {} }, res);
+        }
+        if (bid.status !== 'sent') {
+            return utils.sendSuccessResponse({ message: __(`YOUR_BIDS_ALREADY_PROCESSED_AND_STATUS_IS_${bid.status}`), data: bid }, res);
         }
 
-        if (data.search) {
-            data.search = data.search.trim();
-            obj['$or'] = [{
-                name: { $regex: data.search || '', $options: 'i' }
-            },
-            {
-                status: { $regex: data.search || '', $options: 'i' }
-            }];
-        }
+        const product = bid.product;
+        const buyer = bid.receiver;  // HERE BID.RECEIVER IS BUYER
+        const seller = bid.bidder;
 
-        if (data.status) {
-            obj.status = data.status;
-        }
+        const order = await orderService.createOne({
+            orderID: utils.generateRandomOrderID(18),
+            product: product._id,
+            buyer: buyer._id,
+            seller: seller._id,
+            amount: bid.bidAmount,
+            quantity: product.quantity,
+            currency: product.currency,
+            currencySymbol: product.currencySymbol,
+            buyerAddress: buyer.userAddress,
+            confirmedAt: Date.now()
+        });
 
-        let count = await service.countData(obj);
-        let aggregateList = await service.aggregateList(obj, sortByField, sortOrder, pageNo, pageSize);
+        // Update bid status to 'accepted' && orderId in bid
+        await bidService.findAndUpdate({ _id: bid._id }, { $set: { status: 'accepted', orderID: order.orderID } });
 
+        // Update product's buyer
+        await productService.findAndUpdate({ _id: product._id }, { $set: { buyer: buyer._id } })
 
-        if (aggregateList.length == 0) {
-            return utils.sendSuccessResponse({ message: __("CATEGORY_LIST_EMPTY"), data: [], count: 0 }, res);
-        }
-        return utils.sendSuccessResponse({ message: __("CATEGORY_LIST_SUCCESS"), data: aggregateList, count: count }, res);
-    } catch (error) {
-        logger.error(req.logAction, "category list error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
-        error.error_description = "category controller";
+        return utils.sendSuccessResponse({ message: __("BID_ACCEPTED_AND_ORDER_CREATED"), data: order }, res);
+    }
+    catch (error) {
+        logger.error(req.logAction, "Bid Accepting and order Created error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
+        error.error_description = "Bids Controllers";
         return utils.sendErrorResponse(error, res);
     }
-};
+}
+
+//Function of API for Buyers to Reject Bids
+exports.buyerRejectBids = async (req, res) => {
+    try {
+        const bid = await bidService.findOne(
+            {
+                _id: req.params._id,
+                receiver: req.buyer._id
+            }
+        );
+        // console.log("our bid is here ===========>>>", bid);
+
+        if (!bid) {
+            return utils.sendErrorResponse({ message: __("BID_NOT_FOUND"), data: {} }, res);
+        }
+
+        // if (bid.status !== 'sent') {
+        //     return utils.sendSuccessResponse({ message: __(`YOUR_BIDS_ALREADY_PROCESSED_AND_STATUS_IS_${bid.status}`), data: bid }, res);
+        // }
+
+        const orderRelatedToBid = await orderService.findOne({ orderID: bid.orderID });
+
+        if (orderRelatedToBid) {
+            const delOrder = await orderService.removeData({ orderID: bid.orderID });
+            console.log("order deleted Successfully when rejected by buyer=======>>>>", delOrder);
+        }
+
+        await bidService.findAndUpdate({ _id: bid._id }, { $set: { status: 'rejected' } });
+
+        return utils.sendSuccessResponse({ message: __("BIDS_REJECTED"), data: {} }, res);
+    }
+    catch (error) {
+        logger.error(req.logAction, "Category add error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
+        error.error_description = "Category controller";
+        return utils.sendErrorResponse(error, res);
+    }
+}
 
 exports.list = async (req, res) => {
     try {
@@ -103,9 +153,6 @@ exports.list = async (req, res) => {
         if (data.search) {
             data.search = data.search.trim();
             obj['$or'] = [{
-                name: { $regex: data.search || '', $options: 'i' }
-            },
-            {
                 status: { $regex: data.search || '', $options: 'i' }
             }];
         }
@@ -114,77 +161,33 @@ exports.list = async (req, res) => {
             obj.status = data.status;
         }
 
-        let count = await service.countData(obj);
-        let aggregateList = await service.aggregateList(obj, sortByField, sortOrder, pageNo, pageSize);
+        let count = await bidService.countData(obj);
+        let aggregateList = await bidService.aggregateList(obj, sortByField, sortOrder, pageNo, pageSize);
 
 
         if (aggregateList.length == 0) {
-            return utils.sendSuccessResponse({ message: __("CATEGORY_LIST_EMPTY"), data: [], count: 0 }, res);
+            return utils.sendSuccessResponse({ message: __("BIDS_LIST_EMPTY"), data: [], count: 0 }, res);
         }
-        return utils.sendSuccessResponse({ message: __("CATEGORY_LIST_SUCCESS"), data: aggregateList, count: count }, res);
+        return utils.sendSuccessResponse({ message: __("BIDS_LIST_SUCCESS"), data: aggregateList, count: count }, res);
     } catch (error) {
-        logger.error(req.logAction, "category list error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
-        error.error_description = "category controller";
+        logger.error(req.logAction, "Bids list error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
+        error.error_description = "Bids Controller";
         return utils.sendErrorResponse(error, res);
     }
 };
 
-exports.update = async (req, res) => {
-    try {
-        let data = req.body;
-        let category = await service.findOne({ _id: req.params._id });
-        if (!category) {
-            return utils.sendErrorResponse({ message: __("CATEGORY_DOES_NOT_EXIST"), data: {} }, res);
-        }
-
-        const categories = await service.findAndUpdate({ _id: category._id }, { $set: data });
-        return utils.sendSuccessResponse({ message: __("CATEGORY_UPDATE_SUCCESS"), data: categories }, res);
-    }
-    catch (error) {
-        logger.error(req.logAction, "Category edit error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
-        error.error_description = "Category edit controller";
-        utils.sendErrorResponse(error, res);
-    }
-}
-
 exports.detail = async (req, res) => {
     try {
-        let category = await service.findOneAndPopulate({ _id: req.params._id, status: 'active' });
+        let bids = await bidService.findOne({ _id: req.params._id });
 
-        if (!category) {
-            return utils.sendErrorResponse({ message: __("CATEGORY_NOT_EXIST"), data: {} }, res);
+        if (!bids) {
+            return utils.sendErrorResponse({ message: __("BIDS_DOES_NOT_EXIST"), data: {} }, res);
         }
-        return utils.sendSuccessResponse({ message: __("CATEGORY_DETAILS_SUCCESS"), data: category }, res);
+        return utils.sendSuccessResponse({ message: __("BIDS_DETAILS_SUCCESS"), data: bids }, res);
     }
     catch (error) {
-        logger.error(req.logAction, "Category detail error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
-        error.error_description = "Category controller";
-        return utils.sendErrorResponse(error, res);
-    }
-}
-
-exports.remove = async (req, res) => {
-    try {
-        let category = await service.findOne({
-            _id: req.params._id,
-            status: { $ne: 'deleted' }
-        });
-
-        if (!category) {
-            return utils.sendErrorResponse({ message: __("CATEGORY_NOT_EXIST"), data: {} }, res);
-        }
-
-        let updatedCategory = await service.findAndUpdate({
-            "_id": req.params._id
-        }, {
-            status: "deleted"
-        });
-
-        return utils.sendSuccessResponse({ message: __("CATEGORY_REMOVE_SUCCESS"), data: {} }, res);
-    }
-    catch (error) {
-        logger.error(req.logAction, "Category remove error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
-        error.error_description = "Category controller";
+        logger.error(req.logAction, "Bids Detail error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
+        error.error_description = "Bids Controller";
         return utils.sendErrorResponse(error, res);
     }
 }
