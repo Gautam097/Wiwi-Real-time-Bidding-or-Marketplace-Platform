@@ -3,8 +3,15 @@ const orderModel = require('../../../models/orderModel');
 
 module.exports = {
     findOne: async (data) => {
-        return await orderModel.findOne(data);
-    },
+        return await orderModel.findOne(data)
+            .populate({
+                path: 'product',
+                populate: {
+                    path: 'categoryId',  // Path to the nested field
+                    model: 'category'   // Model to use for population
+                }
+            });
+    }, 
     find: async (data) => {
         return await orderModel.find(data);
     },
@@ -41,7 +48,25 @@ module.exports = {
             { $match: obj },
             { $sort: { [sortByField]: parseInt(sortOrder) } },
             { $skip: (pageNo - 1) * pageSize },
-            { $limit: parseInt(pageSize) }
+            { $limit: parseInt(pageSize) },
+            {
+                $lookup: {
+                    from: 'products',
+                    localField: 'product',
+                    foreignField: '_id',
+                    as: 'ProductDetails'
+                }
+            },
+            { $unwind: { path: "$ProductDetails", preserveNullAndEmptyArrays: true } },
+            {
+                $lookup: {
+                    from: 'categories', // Make sure this matches your collection name name
+                    localField: 'ProductDetails.categoryId',
+                    foreignField: '_id',
+                    as: 'ProductDetails.CategoryDetails'
+                }
+            },
+            { $unwind: { path: "$ProductDetails.CategoryDetails", preserveNullAndEmptyArrays: true } }
         ]);
     }
 };
