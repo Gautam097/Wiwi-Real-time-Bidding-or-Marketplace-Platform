@@ -22,6 +22,13 @@ const moduleConfig = [
         "routeName": "category"
     },
     {
+        "type": "contactUs",
+        "apiVersion": "v1",
+        "status": true,
+        "route": true,
+        "routeName": "contact"
+    },
+    {
         "type": "notification",
         "apiVersion": "v1",
         "status": true,

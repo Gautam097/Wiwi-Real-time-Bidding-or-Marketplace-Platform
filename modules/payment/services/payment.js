@@ -1,0 +1,45 @@
+'use strict';
+const wallet = require('../../../models/walletTransactionModel');
+
+module.exports = {
+    findOne: async (data) => {
+        return await wallet.findOne(data);
+    },
+    findOneAndPopulate: async (data) => {
+        return await wallet.findOne(data);
+    },
+    find: async (data) => {
+        return await wallet.find(data);
+    },
+    createOne: async (data) => {
+        return await wallet.create(data);
+    },
+    updateById: async (id, data) => {
+        return await wallet.findByIdAndUpdate(id, data, { new: true });
+    },
+    findAndUpdate: async (find, data) => {
+        return await wallet.findOneAndUpdate(find, data, { new: true });
+    },
+    getData: async (current_page, row_per_page, obj = {}) => {
+        const documentToSkip = row_per_page * (((current_page > 0 && current_page) || 1) - 1);
+        return await wallet.find(obj)
+            .sort({ createdAt: -1 })
+            .skip(documentToSkip)
+            .limit(row_per_page);
+    },
+    list: async (obj = {}) => {
+        return await wallet.find(obj);
+    },
+    countData: async (obj = {}) => {
+        return await wallet.countDocuments(obj);
+    },
+    aggregateList: async (obj, sortByField, sortOrder, pageNo, pageSize) => {
+        return await wallet.aggregate([
+            { $match: obj },
+            { $sort: { [sortByField]: parseInt(sortOrder) } },
+            { $skip: (pageNo - 1) * pageSize },
+            { $limit: parseInt(pageSize) }
+        ]);
+    }
+
+};
