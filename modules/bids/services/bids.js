@@ -8,8 +8,21 @@ module.exports = {
     findOne: async (data) => {
         return await bidModel.findOne(data);
     },
+    // find: async (data) => {
+    //     return await bidModel.find(data).populate('product bidder receiver orderID');
+    // },
     find: async (data) => {
-        return await bidModel.find(data).populate('product bidder receiver orderID');
+        return await bidModel.find(data)
+            .populate({
+                path: 'product',
+                populate: {
+                    path: 'categoryId',  // Path to the nested field within 'product'
+                    model: 'category'   // Model to use for population
+                }
+            })
+            .populate('bidder')
+            .populate('receiver')
+            .populate('orderID');
     },
     createOne: async (data) => {
         return await bidModel.create(data);

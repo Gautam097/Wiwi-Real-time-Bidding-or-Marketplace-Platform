@@ -4,6 +4,7 @@ const jwt = require('jsonwebtoken');
 const crypto = require('crypto');
 const fs = require('fs');
 const csvParser = require('csv-parser');
+const { v4: uuidv4 } = require('uuid');
 
 let sendErrorResponse = function (err, res) {
     return res.status(err.status_code || 200)
@@ -183,6 +184,9 @@ const csvToJson = async (filePath) => {
     });
 };
 
+const generateUUID = () => {
+    return uuidv4();
+};
 
 module.exports = {
     sendErrorResponse,
@@ -206,5 +210,6 @@ module.exports = {
     generateHashKey,
     csvToJson,
     generateOTP2,
-    generateRandomOrderID
+    generateRandomOrderID,
+    generateUUID
 }

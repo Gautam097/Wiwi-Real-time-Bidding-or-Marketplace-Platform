@@ -61,6 +61,7 @@
     "socket.io-redis": "^6.1.1",
     "stripe": "^14.20.0",
     "twilio": "^5.2.0",
+    "uuid": "^10.0.0",
     "winston": "^3.13.0",
     "winston-daily-rotate-file": "^4.7.1",
     "xlsx": "^0.18.5"

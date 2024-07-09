@@ -1,12 +1,14 @@
 const mongoose = require('mongoose');
 
-const cardSchema = new mongoose.Schema({
-    user: { type: mongoose.Schema.Types.ObjectId, ref: 'user' },
-    cardType: { type: String, enum: ['visa', 'mastercard'] },
-    cardNumber: { type: String },
-    expiryDate: { type: String },
-    cvv: { type: String },
-    cardHolderName: { type: String },
+const cardSchema = mongoose.Schema({
+    customerId: { type: mongoose.Schema.Types.ObjectId, ref: 'user', required: true },
+    cardHolderName: { type: String, required: true },
+    cardNumber: { type: String, required: true },
+    expiryMonth: { type: Number, required: true },
+    expiryYear: { type: Number, required: true },
+    cvv: { type: String, required: true },
+    cardType: { type: String, required: true },
+    tokenOrId: { type: String, required: true }
 }, {
     versionKey: false,
     timestamps: true,

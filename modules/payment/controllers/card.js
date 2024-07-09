@@ -5,22 +5,28 @@ const logger = require('../../../config/logger');
 
 exports.addCard = async (req, res) => {
     try {
+
         const data = req.body;
 
-        const newCard = service.createOne({
-            user : req.buyer._id,
-            cardType : data.cardType,
+        // Simulate tokenization of card
+        const tokenOrIds = utils.generateUUID();
+        console.log("our uuid for add ========>>>>",tokenOrIds)
+
+        const card = service.createOne({
+            customerId: req.buyer._id,
+            cardHolderName: data.cardHolderName,
             cardNumber: data.cardNumber,
-            expiryDate: data.expiryDate,
-            cvv : data.cvv,
-            cardHolderName : data.cardHolderName
+            expiryMonth: data.expiryMonth,
+            expiryYear: data.expiryYear,
+            cvv: data.cvv,
+            cardType: data.cardType,
+            tokenOrId: tokenOrIds
         });
 
-        return utils.sendSuccessResponse({ message: "CARD_ADDED_SUCCESSFULLY", data: newCard }, res);
+        return utils.sendSuccessResponse({ message: "CARD_ADDED_SUCCESSFULLY", data: card }, res);
 
     } catch (error) {
-        logger.error(req.logAction, "Failed to Add Cad", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
-        error.error_description = "Card controller";
-        return utils.sendErrorResponse(error, res);
+        logger.error("Error adding card", error);
+        return utils.sendErrorResponse({ message: error.message, error: error.message }, res);
     }
 };

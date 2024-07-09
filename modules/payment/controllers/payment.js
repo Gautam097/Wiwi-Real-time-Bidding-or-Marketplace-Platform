@@ -1,9 +1,8 @@
 const paypalService = require('../services/paypalService');
-const orderService = require('../services/orderService');
-const walletTransactionService = require('../services/walletTransactionService');
-const Card = require('../models/cardModel');
-const utils = require('../utils');
-const logger = require('../logger');
+const orderService = require('../../order/services/order');
+const walletTransactionService = require('../services/walletTransaction');
+const utils = require('../../../utils/globals');
+const logger = require('../../../config/logger');
 
 exports.createPayment = async (req, res) => {
     try {
@@ -11,71 +10,73 @@ exports.createPayment = async (req, res) => {
         const order = await paypalService.createOrder(amount, currency);
         return utils.sendSuccessResponse({ orderID: order.id }, res);
     } catch (error) {
-        logger.error("Error creating PayPal order", error);
-        return utils.sendErrorResponse({ message: "Failed to create payment", error: error.message }, res);
+        logger.error(req.logAction, "Error creating PayPal order", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
+        error.error_description = "Failed to create payment";
+        return utils.sendErrorResponse(error, res);
     }
 };
 
 exports.capturePayment = async (req, res) => {
     try {
-        const { orderID, orderId, fromUser, toUser, amount, currency, type, paymentMethod } = req.body;
+        const { orderID, orderId, fromUser, toUser, amount, currency, type, paymentMethod, cardId } = req.body;
+
+        let transactionId;
+        let transactionStatus = 'completed';
 
         if (paymentMethod === 'paypal') {
             const capture = await paypalService.capturePayment(orderID);
-            const transactionId = capture.purchase_units[0].payments.captures[0].id;
-
-            // Create wallet transaction
-            const walletTransaction = await walletTransactionService.createOne({
-                fromUser,
-                toUser,
-                order: orderId,
-                transactionId,
-                amount,
-                currency,
-                type,
-                status: 'completed'
-            });
-
-            return utils.sendSuccessResponse({ capture, walletTransaction }, res);
+            if (capture.status !== 'COMPLETED') {
+                transactionStatus = 'failed';
+                throw new Error('PayPal payment failed');
+            }
+            transactionId = capture.purchase_units[0].payments.captures[0].id;
         } else if (paymentMethod === 'card') {
-            // Handle card payment
-            // Note: Implement card payment handling with your chosen payment gateway
-
-            const transactionId = "generated_transaction_id"; // Replace with actual transaction ID
-
-            const walletTransaction = await walletTransactionService.createOne({
-                fromUser,
-                toUser,
-                order: orderId,
-                transactionId,
+            const cardPaymentResult = await paypalService.chargeCard({
                 amount,
                 currency,
-                type,
-                status: 'completed'
+                cardId,
+                description: `Payment for order ${orderId}`
             });
 
-            return utils.sendSuccessResponse({ message: "Payment successful", walletTransaction }, res);
+            if (cardPaymentResult.status !== 'COMPLETED') {
+                transactionStatus = 'failed';
+
+                await walletTransactionService.findAndUpdate({ order: orderId }, { $set: { status: 'failed' } });
+                throw new Error('Card payment failed');
+            }
+
+            transactionId = cardPaymentResult.id;
         } else if (paymentMethod === 'wallet') {
-            // Handle wallet payment
-            const transactionId = "generated_wallet_transaction_id"; // Replace with actual transaction ID
-
-            const walletTransaction = await walletTransactionService.createOne({
-                fromUser,
-                toUser,
-                order: orderId,
-                transactionId,
-                amount,
-                currency,
-                type,
-                status: 'completed'
-            });
-
-            return utils.sendSuccessResponse({ message: "Payment successful", walletTransaction }, res);
+            transactionId = utils.generateUUID();
         } else {
-            return utils.sendErrorResponse({ message: "Invalid payment method" }, res);
+            throw new Error('Invalid payment method');
         }
+
+        const walletTransaction = await walletTransactionService.createOne({
+            fromUser,
+            toUser,
+            order: orderId,
+            transactionId,
+            amount,
+            currency,
+            type,
+            status: transactionStatus
+        });
+
+        if (transactionStatus === 'failed') {
+            // Handle the failed transaction scenario
+            await walletTransactionService.findAndUpdate({ order: orderId }, { $set: { status: 'failed' } });
+            return utils.sendErrorResponse({ message: "Payment failed", walletTransaction }, res);
+        }
+
+        return utils.sendSuccessResponse({ message: "Payment successful", walletTransaction }, res);
     } catch (error) {
-        logger.error("Error capturing payment", error);
-        return utils.sendErrorResponse({ message: "Failed to capture payment", error: error.message }, res);
+
+        // Update the order status to 'failed'
+        await walletTransactionService.findAndUpdate({ _id: req.body.orderId }, { $set: { status: 'failed' } });
+
+        logger.error(req.logAction, "Error capturing payment", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
+        error.error_description = "Failed to Capture payment";
+        return utils.sendErrorResponse(error, res);
     }
 };

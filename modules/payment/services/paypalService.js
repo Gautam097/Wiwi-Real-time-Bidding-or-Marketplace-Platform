@@ -1,8 +1,11 @@
-const paypal = require('@paypal/checkout-server-sdk');
-const { client } = require('../../../config/paypalConfig');
+const checkoutNodeJssdk = require('@paypal/checkout-server-sdk');
+const { setupPaypalClient } = require('../config/paypalConfig');
 
-const createOrder = async (amount, currency) => {
-    const request = new paypal.orders.OrdersCreateRequest();
+exports.createOrder = async (amount, currency) => {
+    const client = await setupPaypalClient();
+
+    const request = new checkoutNodeJssdk.orders.OrdersCreateRequest();
+    request.prefer('return=representation');
     request.requestBody({
         intent: 'CAPTURE',
         purchase_units: [{
@@ -13,15 +16,43 @@ const createOrder = async (amount, currency) => {
         }]
     });
 
-    const order = await client.execute(request);
-    return order.result;
+    const response = await client.execute(request);
+    return response.result;
 };
 
-const capturePayment = async (orderId) => {
-    const request = new paypal.orders.OrdersCaptureRequest(orderId);
+exports.capturePayment = async (orderID) => {
+    const client = await setupPaypalClient();
+
+    const request = new checkoutNodeJssdk.orders.OrdersCaptureRequest(orderID);
     request.requestBody({});
-    const capture = await client.execute(request);
-    return capture.result;
+
+    const response = await client.execute(request);
+    return response.result;
 };
 
-module.exports = { createOrder, capturePayment };
+exports.chargeCard = async ({ amount, currency, cardId, description }) => {
+    const client = await setupPaypalClient();
+
+    const request = new checkoutNodeJssdk.payments.PaymentCreateRequest();
+    request.requestBody({
+        intent: 'CAPTURE',
+        payer: {
+            payment_method: 'credit_card',
+            funding_instruments: [{
+                credit_card: {
+                    id: cardId
+                }
+            }]
+        },
+        transactions: [{
+            amount: {
+                total: amount,
+                currency
+            },
+            description
+        }]
+    });
+
+    const response = await client.execute(request);
+    return response.result;
+};
