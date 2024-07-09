@@ -7,6 +7,8 @@ exports.add = async (req, res) => {
     try {
         let data = req.body;
 
+        data.buyer = req.buyer._id;
+
         let product = await service.createOne(data);
 
         return utils.sendSuccessResponse({ message: __("PRODUCT_ADD_SUCCESS"), data: product }, res);
@@ -60,45 +62,6 @@ exports.list = async (req, res) => {
     }
 };
 
-// exports.list = async (req, res) => {
-//     try {
-//         let data = req.body;
-
-//         var pageSize = data.limit || 10;
-//         var sortByField = data.orderBy || "createdAt";
-//         var sortOrder = data.order || -1;
-//         var pageNo = data.pageNo || 1;
-
-//         let obj = {};
-
-//         if (data.fieldName && data.fieldValue) {
-//             obj[data.fieldName] = { $regex: data.fieldValue || '', $options: 'i' };
-//         }
-
-//         if (data.search) {
-//             data.search = data.search.trim();
-//             obj['$or'] = [{
-//                 description: { $regex: data.search || '', $options: 'i' }
-//             },
-//             {
-//                 details: { $regex: data.search || '', $options: 'i' }
-//             }];
-//         }
-
-//         let count = await service.countData(obj);
-//         let aggregateList = await service.aggregateList(obj, sortByField, sortOrder, pageNo, pageSize);
-
-//         if (aggregateList.length == 0) {
-//             return utils.sendSuccessResponse({ message: __("PRODUCT_LIST_EMPTY"), data: [], count: 0 }, res);
-//         }
-//         return utils.sendSuccessResponse({ message: __("PRODUCT_LIST_SUCCESS"), data: aggregateList, count: count }, res);
-//     } catch (error) {
-//         logger.error(req.logAction, "Product list error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
-//         error.error_description = "Products controller";
-//         return utils.sendErrorResponse(error, res);
-//     }
-// };
-
 exports.update = async (req, res) => {
     try {
         let data = req.body;
@@ -148,6 +111,49 @@ exports.remove = async (req, res) => {
     }
     catch (error) {
         logger.error(req.logAction, "Products remove error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
+        error.error_description = "Products controller";
+        return utils.sendErrorResponse(error, res);
+    }
+}
+
+// Buyer product Details which he added 
+exports.buyerProductDetail = async (req, res) => {
+    try {
+        // let data = req.body;
+
+        // const pageSize = data.limit || 10;
+        // const sortByField = data.orderBy || "createdAt";
+        // const sortOrder = parseInt(data.order) || -1;
+        // const pageNo = parseInt(data.pageNo) || 1;
+
+        // let query = {};
+
+        // if (data.fieldName && data.fieldValue) {
+        //     query[data.fieldName] = { $regex: data.fieldValue || '', $options: 'i' };
+        // }
+
+        // if (data.search) {
+        //     data.search = data.search.trim();
+        //     query['$or'] = [
+        //         { description: { $regex: data.search || '', $options: 'i' } },
+        //         { details: { $regex: data.search || '', $options: 'i' } }
+        //     ];
+        // }
+
+        // if (data.status) {
+        //     query.status = data.status;
+        // }
+
+        let product = await service.find({ buyer : req.params._id});
+
+        if (!product) {
+            return utils.sendErrorResponse({ message: __("PRODUCT_DOES_NOT_EXIST"), data: {} }, res);
+        }
+
+        return utils.sendSuccessResponse({ message: __("PRODUCT_LIST_WHICH_YOU_ADDED"), data: product }, res);
+    }
+    catch (error) {
+        logger.error(req.logAction, "Buyer Product Details error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
         error.error_description = "Products controller";
         return utils.sendErrorResponse(error, res);
     }

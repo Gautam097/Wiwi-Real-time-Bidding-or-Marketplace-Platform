@@ -1,40 +1,39 @@
 'use strict'
-const adminModel = require('../../../models/categoryModel');
+const settingsModel = require('../../../models/settingModel');
 
 module.exports = {
     findOne: async (data) => {
-        return await adminModel.findOne(data);
+        return await settingsModel.findOne(data);
     },
     createOne: async (data) => {
-        return await adminModel.create(data);
+        return await settingsModel.create(data);
     },
     updateById: async (id, data) => {
-        return await adminModel.findByIdAndUpdate(id, data, { "fields": { password: 0, salt: 0, authToken: 0 }, new: true });
+        return await settingsModel.findByIdAndUpdate(id, data, { "fields": { password: 0, salt: 0, authToken: 0 }, new: true });
     },
     findAndUpdate: async (find, data) => {
-        return await adminModel.findOneAndUpdate(find, data, { "fields": { password: 0, salt: 0, authToken: 0 }, new: true });
+        return await settingsModel.findOneAndUpdate(find, data, { "fields": { password: 0, salt: 0, authToken: 0 }, new: true });
     },
     getData: async (current_page, row_per_page, obj = {}) => {
         const documentToSkip = row_per_page * (((current_page > 0 && current_page) || 1) - 1);
-        return await adminModel.find(obj)
+        return await settingsModel.find(obj)
             .sort({ dateCreated: -1 })
             .skip(documentToSkip)
             .limit(row_per_page);
     },
     list: async (obj = {}) => {
-        return await adminModel.find(obj).select('-password -salt -authToken');
+        return await settingsModel.find(obj).select('-password -salt -authToken');
     },
     countData: async (obj = {}) => {
-        return await adminModel.countDocuments(obj);
+        return await settingsModel.countDocuments(obj);
     },
     aggregateList: async (obj, sortByField, sortOrder, pageNo, pageSize) => {
-        return await adminModel.aggregate([
+        return await settingsModel.aggregate([
             { $match: obj },
             { $sort: { [sortByField]: parseInt(sortOrder) } },
             { $skip: (pageNo - 1) * pageSize },
             { $limit: parseInt(pageSize) },
-            {
-                $project:
+            { $project: 
                 {
                     name: 1,
                     email: 1,

@@ -134,6 +134,30 @@ const update = (req, res, next) => {
     }
 };
 
+const productDetails = (req, res, next) => {
+    req.logAction = {
+        uuid: req.uuid,
+        apiModule: "bids",
+        apiHandler: "details"
+    };
+    try {
+        logger.info(req.logAction, { REQUEST_BODY: req.body, PATH_PARAMS: req.params });
+        const schema = Joi.object().keys({
+            _id: Joi.string().required(),
+        });
+
+        let validFields = validateSchema(req.params, schema);
+
+        if (validFields) {
+            return next();
+        };
+
+    } catch (error) {
+        logger.error(req.logAction, "category validation Error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
+        return utils.sendErrorResponse({ message: __(error) }, res);
+    }
+};
+
 const detail = (req, res, next) => {
     req.logAction = {
         uuid: req.uuid,
@@ -185,8 +209,9 @@ const remove = (req, res, next) => {
 module.exports = {
     list,
     update,
-    detail,
+    productDetails,
     remove,
+    detail,
     sellerPlaceValidate,
     buyerAcceptValidate,
     BuyersRejectValidate,

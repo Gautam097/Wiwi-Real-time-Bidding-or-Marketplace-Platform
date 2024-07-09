@@ -6,7 +6,7 @@ module.exports = {
         return await productModel.findOne(data);
     },
     find: async (data) => {
-        return await productModel.find(data);
+        return await productModel.find(data).populate('categoryId buyer');
     },
     createOne: async (data) => {
         return await productModel.create(data);

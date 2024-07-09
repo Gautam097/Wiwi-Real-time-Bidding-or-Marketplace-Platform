@@ -1,6 +1,6 @@
 const express = require('express');
 const router = express.Router();
-const { authenticate, authenticateSeller, authenticateBuyer } = require('../../middleware/authentication')
+const { authenticate, authenticateSeller, authenticateBuyer, authenticateAdmin } = require('../../middleware/authentication')
 
 const bidsValidators = require('./validators/bids');
 const bidsControllers = require('./controllers/bids');
@@ -11,5 +11,7 @@ router.get('/detail/:_id', authenticate, bidsValidators.detail, bidsControllers.
 router.post('/place-bid', authenticateSeller, bidsValidators.sellerPlaceValidate, bidsControllers.sellerPlaceBids);
 router.post('/accept-bid/:_id', authenticateBuyer, bidsValidators.buyerAcceptValidate, bidsControllers.buyerAcceptBids);
 router.post('/reject-bid/:_id', authenticateBuyer, bidsValidators.BuyersRejectValidate, bidsControllers.buyerRejectBids);
+
+router.post('/seller-product-detail/:_id', authenticateAdmin, bidsValidators.productDetails, bidsControllers.sellerBidsDetails);
 
 module.exports = router;

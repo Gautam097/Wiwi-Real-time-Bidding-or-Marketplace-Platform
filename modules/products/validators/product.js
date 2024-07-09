@@ -154,10 +154,37 @@ const remove = (req, res, next) => {
     }
 };
 
+
+const productDetails = (req, res, next) => {
+    req.logAction = {
+        uuid: req.uuid,
+        apiModule: "product",
+        apiHandler: "Product-Details which is Buyer Added to Buy"
+    };
+    try {
+        logger.info(req.logAction, { REQUEST_BODY: req.body, PATH_PARAMS: req.params });
+        const schema = Joi.object().keys({
+            _id: Joi.string().required(),
+        });
+
+        let validFields = validateSchema(req.params, schema);
+
+        if (validFields) {
+            return next();
+        };
+
+    } catch (error) {
+        logger.error(req.logAction, "product validation Error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
+        return utils.sendErrorResponse({ message: __(error) }, res);
+    }
+};
+
+
 module.exports = {
     add,
     list,
     update,
     detail,
-    remove
+    remove,
+    productDetails
 };

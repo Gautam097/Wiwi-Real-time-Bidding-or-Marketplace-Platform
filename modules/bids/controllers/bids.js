@@ -84,7 +84,7 @@ exports.buyerAcceptBids = async (req, res) => {
         });
 
         // Update bid status to 'accepted' && orderId in bid
-        await bidService.findAndUpdate({ _id: bid._id }, { $set: { status: 'accepted', orderID: order.orderID } });
+        await bidService.findAndUpdate({ _id: bid._id }, { $set: { status: 'accepted', orderID: order._id } });
 
         // Update product's buyer
         await productService.findAndUpdate({ _id: product._id }, { $set: { buyer: buyer._id } })
@@ -117,11 +117,11 @@ exports.buyerRejectBids = async (req, res) => {
         //     return utils.sendSuccessResponse({ message: __(`YOUR_BIDS_ALREADY_PROCESSED_AND_STATUS_IS_${bid.status}`), data: bid }, res);
         // }
 
-        const orderRelatedToBid = await orderService.findOne({ orderID: bid.orderID });
+        const orderRelatedToBid = await orderService.findOne({ _id: bid.orderID });
 
         if (orderRelatedToBid) {
-            const delOrder = await orderService.removeData({ orderID: bid.orderID });
-            console.log("order deleted Successfully when rejected by buyer=======>>>>", delOrder);
+            await orderService.removeData({ _id: bid.orderID });
+            // console.log("order deleted Successfully when rejected by buyer=======>>>>", delOrder);
         }
 
         await bidService.findAndUpdate({ _id: bid._id }, { $set: { status: 'rejected' } });
@@ -129,8 +129,8 @@ exports.buyerRejectBids = async (req, res) => {
         return utils.sendSuccessResponse({ message: __("BIDS_REJECTED"), data: {} }, res);
     }
     catch (error) {
-        logger.error(req.logAction, "Category add error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
-        error.error_description = "Category controller";
+        logger.error(req.logAction, "Bids Reject error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
+        error.error_description = "Bids controller";
         return utils.sendErrorResponse(error, res);
     }
 }
@@ -188,6 +188,22 @@ exports.detail = async (req, res) => {
     catch (error) {
         logger.error(req.logAction, "Bids Detail error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
         error.error_description = "Bids Controller";
+        return utils.sendErrorResponse(error, res);
+    }
+}
+
+exports.sellerBidsDetails = async (req, res) => {
+    try {
+        let sellerbidsDetails = await bidService.find({ bidder: req.params._id });
+
+        if (!sellerbidsDetails) {
+            return utils.sendErrorResponse({ message: __("SELLER_BIDS_DOES_NOT_EXIST"), data: {} }, res);
+        }
+        return utils.sendSuccessResponse({ message: __("SELLER_BIDS_DETAILS_SUCCESS"), data: sellerbidsDetails }, res);
+    }
+    catch (error) {
+        logger.error(req.logAction, "Seller Bids Detail error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
+        error.error_description = "Seller Bids Controller";
         return utils.sendErrorResponse(error, res);
     }
 }
