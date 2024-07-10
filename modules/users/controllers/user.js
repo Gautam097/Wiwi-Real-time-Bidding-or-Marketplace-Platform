@@ -17,7 +17,7 @@ exports.register = async (req, res) => {
         data.email = data.email.trim().toLowerCase();
         let userExist = await service.findOne({
             email: data.email,
-            status: { $in: ['inactive', 'deleted', 'blocked'] }
+            status: { $in: ['inactive', 'deleted', 'blocked', 'active'] }
         });
 
         if (userExist) {

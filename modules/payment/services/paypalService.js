@@ -1,58 +1,50 @@
-const checkoutNodeJssdk = require('@paypal/checkout-server-sdk');
-const { setupPaypalClient } = require('../config/paypalConfig');
+const paypal = require('@paypal/checkout-server-sdk');
+const { client } = require('../../../config/paypalConfig');
 
-exports.createOrder = async (amount, currency) => {
-    const client = await setupPaypalClient();
+// const createOrder = async (amount, currency) => {
+//     const request = new paypal.orders.OrdersCreateRequest();
+//     request.requestBody({
+//         intent: 'CAPTURE',
+//         purchase_units: [{
+//             amount: {
+//                 currency_code: currency,
+//                 value: amount
+//             }
+//         }]
+//     });
 
-    const request = new checkoutNodeJssdk.orders.OrdersCreateRequest();
-    request.prefer('return=representation');
+//     const order = await client.execute(request);
+//     return order.result;
+// };
+
+const createOrder = async (amount, currency, description) => {
+    const request = new paypal.orders.OrdersCreateRequest();
     request.requestBody({
         intent: 'CAPTURE',
         purchase_units: [{
             amount: {
                 currency_code: currency,
-                value: amount
-            }
-        }]
-    });
-
-    const response = await client.execute(request);
-    return response.result;
-};
-
-exports.capturePayment = async (orderID) => {
-    const client = await setupPaypalClient();
-
-    const request = new checkoutNodeJssdk.orders.OrdersCaptureRequest(orderID);
-    request.requestBody({});
-
-    const response = await client.execute(request);
-    return response.result;
-};
-
-exports.chargeCard = async ({ amount, currency, cardId, description }) => {
-    const client = await setupPaypalClient();
-
-    const request = new checkoutNodeJssdk.payments.PaymentCreateRequest();
-    request.requestBody({
-        intent: 'CAPTURE',
-        payer: {
-            payment_method: 'credit_card',
-            funding_instruments: [{
-                credit_card: {
-                    id: cardId
+                value: amount,
+                breakdown: {
+                    item_total: {
+                        currency_code: currency,
+                        value: amount
+                    }
                 }
-            }]
-        },
-        transactions: [{
-            amount: {
-                total: amount,
-                currency
             },
-            description
+            description: description // Add description here
         }]
     });
 
-    const response = await client.execute(request);
-    return response.result;
+    const order = await client.execute(request);
+    return order.result;
 };
+
+const capturePayment = async (orderId) => {
+    const request = new paypal.orders.OrdersCaptureRequest(orderId);
+    request.requestBody({});
+    const capture = await client.execute(request);
+    return capture.result;
+};
+
+module.exports = { createOrder, capturePayment };

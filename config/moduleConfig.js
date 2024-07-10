@@ -43,6 +43,13 @@ const moduleConfig = [
         "routeName": "order"
     },
     {
+        "type": "payment",
+        "apiVersion": "v1",
+        "status": true,
+        "route": true,
+        "routeName": "payment"
+    },
+    {
         "type": "products",
         "apiVersion": "v1",
         "status": true,
