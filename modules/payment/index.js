@@ -6,13 +6,13 @@ const { authenticateBuyer, authenticate } = require('../../middleware/authentica
 const cardValidators = require('./validators/card');
 const cardController = require('./controllers/card');
 
-const paypalValidators = require('./validators/payment');
+const paypalValidators = require('./validators/paypal');
 const paypalController = require('./controllers/paypal');
 
 
-router.post('/addCard', authenticateBuyer, cardValidators.addCards, cardController.addCard);
+router.post('/addCard', authenticate, cardValidators.addCards, cardController.addCard);
 
-router.post('/create-payment', paypalController.createPayment);
-router.post('/capture-payment', paypalController.capturePayment);
+router.post('/create-payment', authenticate, paypalValidators.createPaymentValidate, paypalController.createPayment);
+router.post('/capture-payment', authenticate, paypalValidators.capturePaymentValidate, paypalController.capturePayment);
 
 module.exports = router;

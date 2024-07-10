@@ -1,5 +1,6 @@
 const paypalService = require('../services/paypalService');
 const orderService = require('../../order/services/order');
+const userService = require('../../users/services/user');
 const walletTransactionService = require('../services/walletTransaction');
 
 exports.createPayment = async (req, res) => {
@@ -40,12 +41,15 @@ exports.capturePayment = async (req, res) => {
             fromUser,
             toUser,
             order: orderId,
+            orderIdGeneratedByPaypal : orderID,
             transactionId,
             amount,
             currency,
             type,
             status: 'completed'
         });
+
+        await userService.findAndUpdate({_id: userId },{$set:{walletBalance: walletTransaction.amount}});
 
         return res.status(200).json({ capture, walletTransaction });
 

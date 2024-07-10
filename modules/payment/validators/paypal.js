@@ -141,11 +141,70 @@ const remove = (req, res, next) => {
         return utils.sendErrorResponse({ message: __(error) }, res);
     }
 };
+//createPaymentValidate
+
+const createPaymentValidate = (req, res, next) => {
+    req.logAction = {
+        uuid: req.uuid,
+        apiModule: "payment",
+        apiHandler: "create Payment"
+    };
+    try {
+        logger.info(req.logAction, { REQUEST_BODY: req.body });
+
+        const schema = Joi.object().keys({
+            amount: Joi.number().required(),
+            currency: Joi.string().required(),
+            description : Joi.string().required()
+        });
+
+        let validFields = validateSchema(req.body, schema);
+        if (validFields) {
+            return next();
+        };
+    }
+    catch (error) {
+        logger.error(req.logAction, "Create Payment validation error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
+        return utils.sendErrorResponse({ message: __(error) }, res);
+    }
+};
+
+//capturePaymentValidate
+
+const capturePaymentValidate = (req, res, next) => {
+    req.logAction = {
+        uuid: req.uuid,
+        apiModule: "payment",
+        apiHandler: "create Payment"
+    };
+    try {
+        logger.info(req.logAction, { REQUEST_BODY: req.body });
+
+        const schema = Joi.object().keys({
+            amount: Joi.number().required(),
+            currency: Joi.string().required(),
+            description : Joi.string().required()
+        });
+
+        let validFields = validateSchema(req.body, schema);
+        if (validFields) {
+            return next();
+        };
+    }
+    catch (error) {
+        logger.error(req.logAction, "Create Payment validation error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
+        return utils.sendErrorResponse({ message: __(error) }, res);
+    }
+};
+
+
 
 module.exports = {
     addCards,
     list,
     update,
     detail,
-    remove
+    remove,
+    createPaymentValidate,
+    capturePaymentValidate
 };
