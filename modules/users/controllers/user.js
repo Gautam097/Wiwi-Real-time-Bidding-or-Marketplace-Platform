@@ -11,38 +11,91 @@ const { uploadToS3 } = require('../../../lib/s3');
 const { sendTwilioMessage } = require('../../../lib/twilio');
 const publicDirectoryPath = path.join(__dirname, '../../../public/');
 
+// exports.register = async (req, res) => {
+//     try {
+//         let data = req.body;
+//         data.email = data.email.trim().toLowerCase();
+//         let userExist = await service.findOne({
+//             email: data.email,
+//             mobileNumber : data.mobileNumber,
+//             status: { $in: ['inactive', 'deleted', 'blocked', 'active'] }
+//         });
+//         if (userExist) {
+//             let userStatus = userExist.status;
+//             return utils.sendErrorResponse({ message: __(`ACCOUNT_ALREADY_EXIST_AND_STATUS_IS_${userStatus}`), data: {} }, res);
+//         }
+
+//         let userMob = await service.findOne({
+//             mobileNumber : data.mobileNumber,
+//             status : { $in: ['inactive', 'deleted', 'blocked', 'active'] }
+//         })
+
+//         if (userMob) {
+//             let userStatus = userMob.status;
+//             return utils.sendErrorResponse({ message: __(`ACCOUNT_ALREADY_EXIST_AND_STATUS_IS_${userStatus}`), data: {} }, res);
+//         }
+
+//         if (data.password != data.confirmPassword) {
+//             return utils.sendErrorResponse({ message: __("PASSWORD_AND_CONFIRM_PASSWORD_NOT_MATCHED"), data: {} }, res);
+//         }
+
+//         let getHash = await utils.hashPassword(data.password);
+//         data.password = getHash.hashedPassword;
+//         data.salt = getHash.salt;
+
+//         let user = await service.createOne(data);
+
+//         return utils.sendSuccessResponse({ message: __("USER_REGISTERED_SUCCESSFULLY"), data: user }, res);
+//     }
+//     catch (error) {
+//         logger.error(req.logAction, "User add error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
+//         error.error_description = "User Controller";
+//         utils.sendErrorResponse(error, res);
+//     }
+// }
+
 exports.register = async (req, res) => {
     try {
         let data = req.body;
         data.email = data.email.trim().toLowerCase();
+
+        // Combine duplicate checks for email and mobile number
         let userExist = await service.findOne({
-            email: data.email,
+            $or: [
+                { email: data.email },
+                { mobileNumber: data.mobileNumber }
+            ],
             status: { $in: ['inactive', 'deleted', 'blocked', 'active'] }
         });
 
         if (userExist) {
+            let duplicateField = userExist.email === data.email ? 'EMAIL' : 'MOBILE_NUMBER';
             let userStatus = userExist.status;
-            return utils.sendErrorResponse({ message: __(`ACCOUNT_ALREADY_EXIST_AND_STATUS_IS_${userStatus}`), data: {} }, res);
+            return utils.sendErrorResponse({ message: __(`ACCOUNT_ALREADY_EXIST_AND_STATUS_IS_${userStatus}_${duplicateField}`), data: {} }, res);
         }
 
-        if (data.password != data.confirmPassword) {
+        // Check if passwords match
+        if (data.password !== data.confirmPassword) {
             return utils.sendErrorResponse({ message: __("PASSWORD_AND_CONFIRM_PASSWORD_NOT_MATCHED"), data: {} }, res);
         }
 
+        // Hash the password
         let getHash = await utils.hashPassword(data.password);
         data.password = getHash.hashedPassword;
         data.salt = getHash.salt;
 
+        // Create the new user
         let user = await service.createOne(data);
 
+        // Send success response
         return utils.sendSuccessResponse({ message: __("USER_REGISTERED_SUCCESSFULLY"), data: user }, res);
-    }
-    catch (error) {
+    } catch (error) {
         logger.error(req.logAction, "User add error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
         error.error_description = "User Controller";
         utils.sendErrorResponse(error, res);
     }
-}
+};
+
 
 exports.login = async (req, res) => {
     try {
