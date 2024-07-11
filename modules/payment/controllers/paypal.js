@@ -2,8 +2,6 @@ const paypalService = require('../services/paypalService');
 const orderService = require('../../order/services/order');
 const userService = require('../../users/services/user');
 const walletTransactionService = require('../services/walletTransaction');
-const { database } = require('firebase-admin');
-const { findAndUpdate } = require('../services/card');
 
 exports.createPayment = async (req, res) => {
     try {

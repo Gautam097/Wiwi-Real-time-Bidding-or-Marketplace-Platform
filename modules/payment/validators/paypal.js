@@ -182,11 +182,11 @@ const capturePaymentValidate = (req, res, next) => {
 
         const schema = Joi.object().keys({
             orderID: Joi.string().required(),
-            orderId: Joi.string().required(),
+            orderId: Joi.string().optional(),
             fromUser: Joi.string().required(),
             toUser: Joi.string().required(),
-            amount: Joi.number().required(),
-            currency: Joi.string().required(),
+            amount: Joi.number().optional(),
+            currency: Joi.string().optional(),
             type: Joi.string().required()
         });
 
