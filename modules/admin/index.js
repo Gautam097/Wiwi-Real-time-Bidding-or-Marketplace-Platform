@@ -20,6 +20,7 @@ router.post('/add', adminValidators.addAdmin, adminController.register);
 router.put('/edit/:_id', authenticateAdmin, adminValidators.editAdmin, adminController.edit);
 router.post('/login', adminValidators.login, adminController.login);
 router.post('/logout', authenticateAdmin, adminController.logout);
+router.delete('/delete/:_id', authenticateAdmin, adminController.deleteUserAccount);
 router.put('/changePassword/:_id', authenticateAdmin, adminValidators.changePassword, adminController.changePassword);
 
 // Help And Support

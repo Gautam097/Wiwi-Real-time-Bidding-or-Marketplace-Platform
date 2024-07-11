@@ -228,3 +228,28 @@ exports.dashboardCount = async (req, res) => {
         utils.sendErrorResponse(error, res);
     }
 };
+
+// deleteUserAccount
+exports.deleteUserAccount = async (req, res) => {
+    try {
+        let user = await service.findOne({ "_id": req.params._id });
+
+        if (!user) {
+            return utils.sendErrorResponse({ message: __("USER_NOT_EXIST") });
+        }
+
+        let updatedUser = await service.findAndUpdate({
+            "_id": user._id
+        }, {
+            $set: {
+                status: "deleted"
+            }
+        });
+        return utils.sendSuccessResponse({ message: __("USER_REMOVE_SUCCESS"), data: {} }, res);
+    }
+    catch (error) {
+        logger.error(req.logAction, "User remove error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
+        error.error_description = "User controller";
+        return utils.sendErrorResponse(error, res);
+    }
+}
