@@ -1,13 +1,12 @@
 const mongoose = require('mongoose');
 
 const adminEarningSchema = mongoose.Schema({
-    currency: { type: String, default: 'USD' },
-    type: { type: String, enum: ['CREDIT', 'DEBIT'], default: null },
-    buyerId: { type: mongoose.Schema.Types.ObjectId, ref: 'user', default: null },
-    sellerId: { type: mongoose.Schema.Types.ObjectId, ref: 'user', default: null },
+    buyer: { type: mongoose.Schema.Types.ObjectId, ref: 'user', default: null },
+    seller: { type: mongoose.Schema.Types.ObjectId, ref: 'user', default: null },
+    order: { type: mongoose.Schema.Types.ObjectId, ref: 'order', required: true },
     amount: { type: Number, default: 0 },
-    commissionType: { type: String, enum: ['FromBuyer', 'FromSeller'], default: null },
-    transactionHistoryId: { type: mongoose.Schema.Types.ObjectId, ref: 'transactionHistory', default: null },
+    currency: { type: String, default: 'USD' },
+    currencySymbol: { type: String, default: '$' }
 },
 {
     versionKey: false,

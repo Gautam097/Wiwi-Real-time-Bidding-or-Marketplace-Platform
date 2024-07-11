@@ -10,4 +10,4 @@ const paymentOptionSchema = mongoose.Schema({
     details: { type: String, default: null },
 });
 
-module.exports = mongoose.model('PaymentOption', paymentOptionSchema);
+module.exports = mongoose.model('paymentOption', paymentOptionSchema);
