@@ -6,13 +6,14 @@ const Decimal = require('decimal.js');
 const utils = require('../../../utils/globals');
 const logger = require('../../../config/logger');
 
+// Here I am creating OrderId for payment in paypal 
 exports.createPayment = async (req, res) => {
     try {
         const { amount, currency, description } = req.body;
 
         // Create order with PayPal
         const order = await paypalService.createOrder(amount, currency, description);
-        console.log("our order from createPayment controller method ===============>>>>>",order);
+        console.log("our order from createPayment controller method ===============>>>>>", order);
 
         let approvalUrl = '';
         // Find the approval URL in order links
@@ -25,137 +26,83 @@ exports.createPayment = async (req, res) => {
         console.log("our approval Url are from createPayment Controller ==========>>>>>", approvalUrl);
 
         // Return order ID and approval URL
-        return res.status(200).json({ orderID: order.id, approval_url: approvalUrl });
+        return utils.sendSuccessResponse({ message: __("ORDERID_AND_APPROVAL_URL"), data: { orderID: order.id, Approval_url: approvalUrl } }, res);
     } catch (error) {
-        console.error(error);
-        return res.status(500).json({ error: error.message });
+        logger.error(req.logAction, "Create Payment Error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
+        error.error_description = "payment controller";
+        return utils.sendErrorResponse(error, res);
     }
 };
 
+// using those orderID I have to made payment in my wallet then for any we do payment from Wallet 
+
 exports.capturePayment = async (req, res) => {
     try {
-        const { orderID, orderId, toUser, type } = req.body;
+        const { orderID, orderId, type } = req.body;
 
         // Verify order details before capture
         const orderDetails = await paypalService.getOrderDetails(orderID);
-
         if (!orderDetails) {
-            return res.status(400).json({ error: "Invalid order ID" });
+            return utils.sendErrorResponse({ message: __("INVALID_ORDER_ID") });
         }
 
         const amount = new Decimal(orderDetails.purchase_units[0].amount.value);
         const currency_code = orderDetails.purchase_units[0].amount.currency_code;
 
         // Proceed to capture payment
-        const capture = await paypalService.capturePayment(orderID);
-        console.log("Capture data from PayPal:", capture);
+        let capture;
+        try {
+            capture = await paypalService.capturePayment(orderID);
+        } catch (captureError) {
+            // Handle capture error
+            console.error("Capture Payment Error:", captureError);
+
+            // Check for insufficient funds error
+            if (captureError.response && captureError.response.details && captureError.response.details[0].issue === 'INSUFFICIENT_FUNDS') {
+                return utils.sendErrorResponse({ message: __("INSUFFICIENT_FUNDS") }, res);
+            }
+
+            return utils.sendErrorResponse({ message: __("PAYPAL_CAPTURE_ERROR"), details: captureError.message }, res);
+        }
 
         const transactionId = capture.purchase_units[0].payments.captures[0].id;
+        const transaction_status = capture.purchase_units[0].payments.captures[0].status;
 
         // Fetch the user's wallet data
         const userWalletData = await userService.findOne({ _id: req.user._id });
         const prevBalance = new Decimal(userWalletData.walletBalance);
         let newBalance;
 
-        if (type === 'credit') {
-            newBalance = prevBalance.plus(amount);
-        } else if (type === 'debit') {
-            newBalance = prevBalance.minus(amount);
+        if (transaction_status === 'COMPLETED') {
+            if (type === 'deposit') {
+                newBalance = prevBalance.plus(amount);
+            }
+            // Update the user's wallet balance
+            await userService.findAndUpdate({ _id: req.user._id }, { $set: { walletBalance: newBalance.toString() } });
+            console.log("Updated Wallet Balance:", newBalance);
+        } else {
+            newBalance = prevBalance; // Balance remains the same if transaction is not completed
         }
-
-        // Update the user's wallet balance
-        await userService.findAndUpdate({ _id: req.user._id }, { $set: { walletBalance: newBalance.toString() } });
-        console.log("Updated Wallet Balance:", newBalance);
 
         // Create wallet transaction
         const walletTransaction = await walletTransactionService.createOne({
-            fromUser: req.user._id,
-            toUser,
+            user: req.user._id,
             order: orderId,
-            orderIdGeneratedByPaypal: orderID,
-            transactionId,
+            paypalOrderId: orderID,
+            paypalTransactionId: transactionId,
             amount: amount.toString(),
             currency: currency_code,
             type,
-            status: 'completed',
+            status: transaction_status, // status will be 'completed', 'pending', or 'failed'
             prevBalance: prevBalance.toString(),
             newBalance: newBalance.toString()
         });
 
-        // Update the receiver's balance if it's a payment
-        if (type === 'debit') {
-            const receiverWalletData = await userService.findOne({ _id: toUser });
-            const receiverPrevBalance = new Decimal(receiverWalletData.walletBalance);
-            const receiverNewBalance = receiverPrevBalance.plus(amount);
-            await userService.findAndUpdate({ _id: toUser }, { $set: { walletBalance: receiverNewBalance.toString() } });
+        return utils.sendSuccessResponse({ message: __("ORDERID_AND_APPROVAL_URL"), data: { capture: capture, walletTransaction: walletTransaction } }, res);
 
-            // Optionally, create a wallet transaction for the receiver
-            await walletTransactionService.createOne({
-                fromUser: req.user._id,
-                toUser,
-                order: orderId,
-                orderIdGeneratedByPaypal: orderID,
-                transactionId,
-                amount: amount.toString(),
-                currency: currency_code,
-                type: 'credit',
-                status: 'completed',
-                prevBalance: receiverPrevBalance.toString(),
-                newBalance: receiverNewBalance.toString()
-            });
-        }
-
-        return res.status(200).json({ capture, walletTransaction });
     } catch (error) {
-        console.error(error);
-        return res.status(500).json({ error: error.message });
-    }
-};
-
-// listing of all transaction 
-
-exports.list = async (req, res) => {
-    try {
-        let data = req.body;
-
-        var pageSize = data.limit || 10;
-        var sortByField = data.orderBy || "createdAt";
-        var sortOrder = data.order || -1;
-        var pageNo = data.pageNo || 1;
-
-        let obj = {};
-
-        if (data.fieldName && data.fieldValue) {
-            obj[data.fieldName] = { $regex: data.fieldValue || '', $options: 'i' };
-        }
-
-        if (data.search) {
-            data.search = data.search.trim();
-            obj['$or'] = [{
-                message: { $regex: data.search || '', $options: 'i' }
-            },
-            {
-                title: { $regex: data.search || '', $options: 'i' }
-            },
-            {
-                type: { $regex: data.search || '', $options: 'i' }
-            }];
-        }
-
-        if (data.status) {
-            obj.status = data.status;
-        }
-
-        let count = await walletTransactionService.countData(obj);
-        let aggregateList = await walletTransactionService.aggregateList(obj, sortByField, sortOrder, pageNo, pageSize);
-
-        if (aggregateList.length == 0) {
-            return utils.sendSuccessResponse({ message: __("TRANSACTION_LIST_EMPTY"), data: [], count: 0 }, res);
-        }
-        return utils.sendSuccessResponse({ message: __("TRANSACTION_LIST_SUCCESS"), data: aggregateList, count: count }, res);
-    } catch (error) {
-        logger.error(req.logAction, "Transaction list error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
-        error.error_description = "Paypal controller";
+        logger.error(req.logAction, "Capturing Payment Error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
+        error.error_description = "payment controller";
         return utils.sendErrorResponse(error, res);
     }
 };

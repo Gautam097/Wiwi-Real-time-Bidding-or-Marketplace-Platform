@@ -76,5 +76,6 @@
 	"email is not allowed": "You cannot edit email",
 	"USER_ALREADY_EXIST_WITH_THIS_PHONE_NUMBER": "User are Already Exist with this Mobile",
 	"USER_ALREADY_EXIST_WITH_THIS_EMAIL": "User are Already Exist with this Email",
-	"TRANSACTION_LIST_SUCCESS": "TRANSACTION_LIST_SUCCESS"
+	"TRANSACTION_LIST_SUCCESS": "TRANSACTION_LIST_SUCCESS",
+	"toUser is required": "toUser is required"
 }

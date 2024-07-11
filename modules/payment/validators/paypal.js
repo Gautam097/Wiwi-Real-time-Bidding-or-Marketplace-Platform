@@ -18,7 +18,7 @@ const addCards = (req, res, next) => {
             cardNumber: Joi.string().required(),
             expiryDate: Joi.string().required(),
             cvv: Joi.number().required(),
-            cardHolderName : Joi.string().required()
+            cardHolderName: Joi.string().required()
         });
 
         let validFields = validateSchema(req.body, schema);
@@ -59,37 +59,6 @@ const list = (req, res, next) => {
 
     } catch (error) {
         logger.error(req.logAction, "Cards List validation Error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
-        return utils.sendErrorResponse({ message: __(error) }, res);
-    }
-};
-
-const update = (req, res, next) => {
-    req.logAction = {
-        uuid: req.uuid,
-        apiModule: "payment",
-        apiHandler: "update"
-    };
-    try {
-        logger.info(req.logAction, { REQUEST_BODY: req.body, PATH_PARAMS: req.params });
-
-        const schema = Joi.object().keys({
-            _id: Joi.string().required(),
-            cardType: Joi.string().optional(),
-            cardNumber: Joi.string().optional(),
-            expiryDate: Joi.string().optional(),
-            cvv: Joi.number().optional(),
-            cardHolderName : Joi.string().optional()
-        });
-        req.body._id = req.params._id;
-
-        let validFields = validateSchema(req.body, schema);
-
-        if (validFields) {
-            return next();
-        };
-
-    } catch (error) {
-        logger.error(req.logAction, "Cards validation Error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
         return utils.sendErrorResponse({ message: __(error) }, res);
     }
 };
@@ -155,7 +124,7 @@ const createPaymentValidate = (req, res, next) => {
         const schema = Joi.object().keys({
             amount: Joi.number().required(),
             currency: Joi.string().required(),
-            description : Joi.string().required()
+            description: Joi.string().required()
         });
 
         let validFields = validateSchema(req.body, schema);
@@ -182,9 +151,8 @@ const capturePaymentValidate = (req, res, next) => {
 
         const schema = Joi.object().keys({
             orderID: Joi.string().required(),
-            orderId: Joi.string().optional(),
-            fromUser: Joi.string().optional(),
-            toUser: Joi.string().required(),
+            order: Joi.string().optional(),
+            user: Joi.string().optional(),
             amount: Joi.number().optional(),
             currency: Joi.string().optional(),
             type: Joi.string().required()
@@ -206,7 +174,6 @@ const capturePaymentValidate = (req, res, next) => {
 module.exports = {
     addCards,
     list,
-    update,
     detail,
     remove,
     createPaymentValidate,

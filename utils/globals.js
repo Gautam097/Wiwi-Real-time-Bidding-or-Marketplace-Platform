@@ -185,8 +185,22 @@ const csvToJson = async (filePath) => {
 };
 
 const generateUUID = () => {
-    return uuidv4();
+    // return uuidv4();
+    const uuid = uuidv4();
+    console.log("uuid generated is =========>>>", uuid);
+    return uuid;
 };
+
+const getCurrencySymbol = (currency) => {
+    const symbols = { USD: '$', EUR: '€', GBP: '£' };
+    return symbols[currency] || '$';
+};
+
+// Helper function to generate a unique transaction ID
+const generateTransactionId = () => {
+    return 'TXN' + Date.now();
+};
+
 
 module.exports = {
     sendErrorResponse,
@@ -211,5 +225,7 @@ module.exports = {
     csvToJson,
     generateOTP2,
     generateRandomOrderID,
-    generateUUID
+    generateUUID,
+    getCurrencySymbol,
+    generateTransactionId
 }
