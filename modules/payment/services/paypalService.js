@@ -47,4 +47,10 @@ const capturePayment = async (orderId) => {
     return capture.result;
 };
 
-module.exports = { createOrder, capturePayment };
+const getOrderDetails = async (orderID) => {
+    const request = new paypal.orders.OrdersGetRequest(orderID);
+    const order = await client.execute(request);
+    return order.result;
+};
+
+module.exports = { createOrder, capturePayment, getOrderDetails };

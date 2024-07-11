@@ -9,4 +9,6 @@ const paypalController = require('./controllers/paypal');
 router.post('/create-payment', authenticate, paypalValidators.createPaymentValidate, paypalController.createPayment);
 router.post('/capture-payment', authenticate, paypalValidators.capturePaymentValidate, paypalController.capturePayment);
 
+router.post('/list', authenticate ,paypalValidators.list, paypalController.list);
+
 module.exports = router;

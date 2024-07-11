@@ -4,6 +4,6 @@ const router = express.Router();
 const notificationValidators = require('./validators/notification');
 const notificationControllers = require('./controllers/notification');
 
-router.get('/list', notificationValidators.list, notificationControllers.list);
+router.post('/list', notificationValidators.list, notificationControllers.list);
 
 module.exports = router;

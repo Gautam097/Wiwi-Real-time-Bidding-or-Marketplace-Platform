@@ -9,7 +9,7 @@ router.post('/list', authenticate, productValidators.list, productControllers.li
 router.post('/add', authenticateBuyer, productValidators.add, productControllers.add);
 router.post('/buyer-product-details/:_id', authenticateAdmin, productValidators.productDetails, productControllers.buyerProductDetail);
 router.put('/update/:_id', authenticateBuyer, productValidators.update, productControllers.update);
-router.delete('/remove/:_id', authenticateBuyer, productValidators.remove, productControllers.remove);
+router.delete('/remove/:_id', authenticate, productValidators.remove, productControllers.remove);
 router.get('/detail/:_id', authenticate, productValidators.detail, productControllers.detail);
 
 module.exports = router;

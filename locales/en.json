@@ -75,5 +75,6 @@
 	"CONTACTUS_FORM_SUBMITTED": "Your Query Submitted Successfully",
 	"email is not allowed": "You cannot edit email",
 	"USER_ALREADY_EXIST_WITH_THIS_PHONE_NUMBER": "User are Already Exist with this Mobile",
-	"USER_ALREADY_EXIST_WITH_THIS_EMAIL": "User are Already Exist with this Email"
+	"USER_ALREADY_EXIST_WITH_THIS_EMAIL": "User are Already Exist with this Email",
+	"TRANSACTION_LIST_SUCCESS": "TRANSACTION_LIST_SUCCESS"
 }

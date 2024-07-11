@@ -18,6 +18,9 @@ const sellerPlaceValidate = (req, res, next) => {
             receiver: Joi.string().optional(),
             bidAmount: Joi.number().required(),
             status: Joi.string().optional(),
+            currency : Joi.string().optional(),
+            currencySymbol : Joi.string().optional(),
+            order : Joi.string().optional()
         });
         let validFields = validateSchema(req.body, schema);
         if (validFields) {
