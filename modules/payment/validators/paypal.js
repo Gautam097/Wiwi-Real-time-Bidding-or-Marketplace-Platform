@@ -181,9 +181,13 @@ const capturePaymentValidate = (req, res, next) => {
         logger.info(req.logAction, { REQUEST_BODY: req.body });
 
         const schema = Joi.object().keys({
+            orderID: Joi.string().required(),
+            orderId: Joi.string().required(),
+            fromUser: Joi.string().required(),
+            toUser: Joi.string().required(),
             amount: Joi.number().required(),
             currency: Joi.string().required(),
-            description : Joi.string().required()
+            type: Joi.string().required()
         });
 
         let validFields = validateSchema(req.body, schema);
