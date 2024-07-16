@@ -23,13 +23,12 @@ exports.add = async (req, res) => {
 exports.list = async (req, res) => {
     try {
         let data = req.body;
-
         const pageSize = data.limit || 10;
         const sortByField = data.orderBy || "createdAt";
         const sortOrder = parseInt(data.order) || -1;
         const pageNo = parseInt(data.pageNo) || 1;
-
         let query = {};
+        
 
         if (data.fieldName && data.fieldValue) {
             query[data.fieldName] = { $regex: data.fieldValue || '', $options: 'i' };

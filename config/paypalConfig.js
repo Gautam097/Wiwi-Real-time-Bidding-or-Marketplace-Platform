@@ -6,9 +6,7 @@ let clientSecret = "EAq10O3KAk3pK7yBZezM9JrXdvwlQDHDZPqsEs5l0rHKDMy_l0zCpqHEFKVS
 let environment = new checkoutNodeJssdk.core.SandboxEnvironment(clientId, clientSecret);
 let client = new checkoutNodeJssdk.core.PayPalHttpClient(environment);
 
-module.exports = { client };
-
-
+module.exports = { client };         
 // const paypal = require('paypal-rest-sdk');
 
 // // const { PAYPAL_MODE, PAYPAL_CLIENT_KEY, PAYPAL_SECRET_KEY } = process.env;

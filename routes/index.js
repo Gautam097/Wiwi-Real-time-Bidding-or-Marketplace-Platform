@@ -1,5 +1,4 @@
-const moduleConfig = require('../config/moduleConfig');
-
+const moduleConfig = require('../config/moduleConfig')
 module.exports = function (app) {
     moduleConfig.forEach(element => {
         if (element.status && element.route) {

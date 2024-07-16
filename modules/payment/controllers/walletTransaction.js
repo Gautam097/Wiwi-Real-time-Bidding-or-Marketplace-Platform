@@ -12,14 +12,13 @@ exports.createWithdrawalRequest = async (req, res) => {
         if(!user){
             return utils.sendErrorResponse({ message: __("USER_DOES_NOT_EXIST"), data: {} }, res);
         }
-        const prevBalance = user.walletBalance;
 
+        const prevBalance = user.walletBalance;
         if(data.amount> prevBalance){
             return utils.sendErrorResponse({ message: __("INFSUFFICIENT_BALANCE"), data: {} }, res);
         }
-
+        
         const newBalance = prevBalance - data.amount;
-
         const transaction = await walletTransactionService.createOne({
             user: req.user._id,
             transactionId: utils.generateUUID(),
@@ -32,7 +31,7 @@ exports.createWithdrawalRequest = async (req, res) => {
             newBalance,
             status: 'PENDING',
         });
-    
+
         return utils.sendSuccessResponse({ message: __("WITHDRAWAL_REQUEST_CREATED"), data: transaction }, res);
 
     }
@@ -90,7 +89,6 @@ exports.updateWithDrawalRequest = async (req, res) => {
 exports.list = async (req, res) => {
     try {
         let data = req.body;
-
         var pageSize = data.limit || 10;
         var sortByField = data.orderBy || "createdAt";
         var sortOrder = data.order || -1;

@@ -77,5 +77,8 @@
 	"USER_ALREADY_EXIST_WITH_THIS_PHONE_NUMBER": "User are Already Exist with this Mobile",
 	"USER_ALREADY_EXIST_WITH_THIS_EMAIL": "User are Already Exist with this Email",
 	"TRANSACTION_LIST_SUCCESS": "TRANSACTION_LIST_SUCCESS",
-	"toUser is required": "toUser is required"
+	"toUser is required": "toUser is required",
+	"amount is required": "amount is required",
+	"INFSUFFICIENT_BALANCE": "INFSUFFICIENT_BALANCE",
+	"PRODUCT_LIST_EMPTY": "PRODUCT_LIST_EMPTY"
 }

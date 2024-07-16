@@ -44,13 +44,11 @@ const buyerAcceptValidate = (req, res, next) => {
         const schema = Joi.object().keys({
             _id: Joi.string().required(),
         });
-
         let validFields = validateSchema(req.params, schema);
 
         if (validFields) {
             return next();
         };
-
     }
     catch (error) {
         logger.error(req.logAction, "Bids add validation error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);

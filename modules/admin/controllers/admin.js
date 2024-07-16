@@ -3,7 +3,6 @@ const utils = require('../../../utils/globals');
 const service = require('../services/admin');
 const logger = require('../../../config/logger');
 const categoryService = require('../../category/services/category');
-
 exports.register = async (req, res) => {
     try {
         let data = req.body;
@@ -40,7 +39,6 @@ exports.register = async (req, res) => {
 exports.list = async (req, res) => {
     try {
         let data = req.body;
-
         var pageSize = data.limit || 10;
         var sortByField = data.orderBy || "dateCreatedUtc";
         var sortOrder = data.order || -1;
@@ -85,6 +83,7 @@ exports.list = async (req, res) => {
         };
         return utils.sendSuccessResponse({ message: __("ADMIN_LIST_SUCCESS"), data: aggregateList, count: count }, res);
     }
+    
     catch (error) {
         logger.error(req.logAction, "Admin list error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
         error.error_description = "Admin list controller";

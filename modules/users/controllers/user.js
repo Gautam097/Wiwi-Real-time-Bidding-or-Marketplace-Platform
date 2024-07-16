@@ -22,7 +22,7 @@ exports.register = async (req, res) => {
                 { email: data.email },
                 { mobileNumber: data.mobileNumber }
             ],
-            status: { $in: ['inactive', 'deleted', 'blocked', 'active'] }
+            status: { $in: ['inactive', 'deleted', 'blocked', 'active','buyer','seller','admin'] }
         });
 
         if (userExist) {
@@ -95,9 +95,7 @@ exports.list = async (req, res) => {
         var sortByField = data.orderBy || "dateCreatedUtc";
         var sortOrder = data.order || -1;
         var pageNo = data.page || 1;
-
         let obj = {};
-
         if (data.fieldName && data.fieldValue) {
             obj[data.fieldName] = { $regex: data.fieldValue || '', $options: 'i' };
         }
@@ -124,7 +122,7 @@ exports.list = async (req, res) => {
         if (data.role) {
             obj.role = data.role;
         }
-
+         
         let count = await service.countData(obj);
 
         let aggregateList = await service.aggregateList(obj, sortByField, sortOrder, pageNo, pageSize);

@@ -14,6 +14,7 @@ module.exports = {
     createOne: async (data) => {
         return await wallet.create(data);
     },
+    
     updateById: async (id, data) => {
         return await wallet.findByIdAndUpdate(id, data, { new: true });
     },
