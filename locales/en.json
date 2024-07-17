@@ -80,5 +80,6 @@
 	"toUser is required": "toUser is required",
 	"amount is required": "amount is required",
 	"INFSUFFICIENT_BALANCE": "INFSUFFICIENT_BALANCE",
-	"PRODUCT_LIST_EMPTY": "PRODUCT_LIST_EMPTY"
+	"PRODUCT_LIST_EMPTY": "PRODUCT_LIST_EMPTY",
+	"EARNING_LIST_SUCCESS": "EARNING_LIST_SUCCESS"
 }

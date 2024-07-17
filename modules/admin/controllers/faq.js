@@ -1,6 +1,6 @@
 'use strict'
 const utils = require('../../../utils/globals');
-const service = require('../services/Faqs');
+const service = require('../services/faq');
 const logger = require('../../../config/logger');
 
 exports.add = async (req, res) => {

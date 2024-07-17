@@ -8,11 +8,14 @@ const adminController = require('./controllers/admin');
 const helpAndSupportValidators = require('./validators/helpSupport');
 const helpAndSupportControllers = require('./controllers/helpSupport');
 
-const faqValidators = require('./validators/Faqs');
-const faqController = require('./controllers/Faqs');
+const faqValidators = require('./validators/faq');
+const faqController = require('./controllers/faq');
 
 const contenPageValidators = require('./validators/contentPage');
 const contentPageController = require('./controllers/contentPage');
+
+const earningValidators = require('./validators/earning');
+const earningController = require('./controllers/earning');
 
 //admin
 router.post('/list', authenticateAdmin, adminValidators.list, adminController.list);
@@ -50,5 +53,7 @@ router.delete('/faq/:_id', authenticateAdmin, faqValidators.remove, faqControlle
 
 //Dashboard
 router.get('/dashboard/user', authenticateAdmin, adminController.dashboardCount);
+
+router.post('/earning/list', authenticateAdmin, earningValidators.list, earningController.list);
 
 module.exports = router;

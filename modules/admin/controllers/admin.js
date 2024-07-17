@@ -3,6 +3,8 @@ const utils = require('../../../utils/globals');
 const service = require('../services/admin');
 const logger = require('../../../config/logger');
 const categoryService = require('../../category/services/category');
+const earningService = require('../services/earning');
+
 exports.register = async (req, res) => {
     try {
         let data = req.body;
@@ -203,19 +205,27 @@ exports.dashboardCount = async (req, res) => {
         let sellerCount = await service.countData({ role: 'Seller' });
         let buyerCount = await service.countData({ role: 'Buyer' });
         let categoriesCount = await categoryService.countData();
+        let earnings = await earningService.sumOfEarning();
+        let totalEarning = earnings?.[0]?.totalEarning || 0;
+        console.log("totalEarning", totalEarning);
+        let monthlyEarning = await earningService.monthlyEarning();
+        console.log("monthlyEarning", monthlyEarning);
 
-        if (allUser || sellerCount || buyerCount || categoriesCount) {
+        if (allUser || sellerCount || buyerCount || categoriesCount 
+            || totalEarning || monthlyEarning) {
             return utils.sendSuccessResponse({
                 message: __("DASHBOARD_DATA_SUCCESS"),
                 data: {
                     "AllUser": allUser,
                     "Seller": sellerCount,
                     "Buyer": buyerCount,
-                    "Category": categoriesCount
+                    "Category": categoriesCount,
+                    "totalEarning": totalEarning,
+                    "monthlyEarning": monthlyEarning
                 }
             }, res);
         }
-
+        
         return utils.sendSuccessResponse({
             message: __("NO_DASHBOARD_DATA_FOUND"),
             data: {}
