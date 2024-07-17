@@ -17,9 +17,11 @@ module.exports = {
     updateById: async (id, data) => {
         return await productModel.findByIdAndUpdate(id, data, { new: true });
     },
+
     findAndUpdate: async (find, data) => {
         return await productModel.findOneAndUpdate(find, data, { new: true });
     },
+
     getData: async (current_page, row_per_page, obj = {}) => {
         const documentToSkip = row_per_page * (((current_page > 0 && current_page) || 1) - 1);
         return await productModel.find(obj)
@@ -70,5 +72,4 @@ module.exports = {
             { $limit: pageSize }
         ]);
     },
-
 };

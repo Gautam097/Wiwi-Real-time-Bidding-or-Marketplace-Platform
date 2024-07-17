@@ -9,7 +9,6 @@ module.exports = {
         try {
 
             //console.log("keys", keys);
-
             let fcm = admin.initializeApp({
                 credential: admin.credential.cert({
                     projectId: keys.project_id, // I get no error here
