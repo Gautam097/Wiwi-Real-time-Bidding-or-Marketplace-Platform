@@ -12,6 +12,20 @@ module.exports = {
                 }
             });
     }, 
+    findOneWithDetails: async (data) => {
+        return await orderModel.findOne(data)
+            .populate({
+                path: 'product',
+                populate: {
+                    path: 'categoryId', 
+                    model: 'category'   
+                }
+            }, {
+                path: 'buyer',
+            }, {
+                path: 'seller',
+            });
+    }, 
     find: async (data) => {
         return await orderModel.find(data);
     },
@@ -51,22 +65,40 @@ module.exports = {
             { $limit: parseInt(pageSize) },
             {
                 $lookup: {
+                    from: 'users',
+                    localField: 'buyer',
+                    foreignField: '_id',
+                    as: 'buyer'
+                }
+            },
+            { $unwind: { path: "$buyer", preserveNullAndEmptyArrays: true } },
+            {
+                $lookup: {
+                    from: 'users',
+                    localField: 'seller',
+                    foreignField: '_id',
+                    as: 'seller'
+                }
+            },
+            { $unwind: { path: "$seller", preserveNullAndEmptyArrays: true } },
+            {
+                $lookup: {
                     from: 'products',
                     localField: 'product',
                     foreignField: '_id',
-                    as: 'ProductDetails'
+                    as: 'product'
                 }
             },
-            { $unwind: { path: "$ProductDetails", preserveNullAndEmptyArrays: true } },
+            { $unwind: { path: "$product", preserveNullAndEmptyArrays: true } },
             {
                 $lookup: {
-                    from: 'categories', // Make sure this matches your collection name name
-                    localField: 'ProductDetails.categoryId',
+                    from: 'categories', 
+                    localField: 'product.categoryId',
                     foreignField: '_id',
-                    as: 'ProductDetails.CategoryDetails'
+                    as: 'product.category'
                 }
             },
-            { $unwind: { path: "$ProductDetails.CategoryDetails", preserveNullAndEmptyArrays: true } }
+            { $unwind: { path: "$product.category", preserveNullAndEmptyArrays: true } }
         ]);
     }
 };

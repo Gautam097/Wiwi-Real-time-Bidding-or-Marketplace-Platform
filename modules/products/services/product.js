@@ -5,8 +5,11 @@ module.exports = {
     findOne: async (data) => {
         return await productModel.findOne(data);
     },
+    findOneWithDetails: async (data) => {
+        return await productModel.findOne(data).populate('categoryId buyer bids');
+    },
     find: async (data) => {
-        return await productModel.find(data).populate('categoryId buyer');
+        return await productModel.find(data).populate('categoryId buyer bids');
     },
     createOne: async (data) => {
         return await productModel.create(data);
@@ -35,34 +38,33 @@ module.exports = {
     },
     aggregateList: async (obj, sortByField, sortOrder, pageNo, pageSize) => {
         return await productModel.aggregate([
-            { $match: obj },
             {
                 $lookup: {
                     from: 'categories',
                     localField: 'categoryId',
                     foreignField: '_id',
-                    as: 'CategoryDetails'
+                    as: 'category'
                 }
             },
-            { $unwind: { path: "$CategoryDetails", preserveNullAndEmptyArrays: true } },
+            { $unwind: { path: "$category", preserveNullAndEmptyArrays: true } },
+            { $match: obj },
             {
                 $lookup: {
                     from: 'users',
                     localField: 'buyer',
                     foreignField: '_id',
-                    as: 'UserDetails'
+                    as: 'buyer'
                 }
             },
-            { $unwind: { path: "$UserDetails", preserveNullAndEmptyArrays: true } },
+            { $unwind: { path: "$buyer", preserveNullAndEmptyArrays: true } },
             {
                 $lookup: {
                     from: 'bids',
                     localField: 'bids',
                     foreignField: '_id',
-                    as: 'BidsDetails'
+                    as: 'bids'
                 }
             },
-            { $unwind: { path: "$BidsDetails", preserveNullAndEmptyArrays: true } },
             { $sort: { [sortByField]: sortOrder } },
             { $skip: (pageNo - 1) * pageSize },
             { $limit: pageSize }

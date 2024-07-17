@@ -86,7 +86,6 @@ exports.updateWithDrawalRequest = async (req, res) => {
     }
 };
 
-// listing of all transaction 
 exports.list = async (req, res) => {
     try {
         let data = req.body;
@@ -109,16 +108,18 @@ exports.list = async (req, res) => {
             },
             {
                 title: { $regex: data.search || '', $options: 'i' }
-            },
-            {
-                type: { $regex: data.search || '', $options: 'i' }
             }];
         }
 
         if (data.status) {
             obj.status = data.status;
         }
-
+        if (data.type) {
+            obj.type = data.type;
+        }
+        else if(!data.type){
+            obj.type = { $in: ['deposit', 'expenditure', 'earning'] }
+        }
         let count = await walletTransactionService.countData(obj);
         let aggregateList = await walletTransactionService.aggregateList(obj, sortByField, sortOrder, pageNo, pageSize);
 

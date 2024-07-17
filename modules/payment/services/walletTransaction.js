@@ -36,6 +36,24 @@ module.exports = {
     aggregateList: async (obj, sortByField, sortOrder, pageNo, pageSize) => {
         return await wallet.aggregate([
             { $match: obj },
+            {
+                $lookup: {
+                    from: 'users',
+                    localField: 'user',
+                    foreignField: '_id',
+                    as: 'user'
+                }
+            },
+            { $unwind: { path: "$user", preserveNullAndEmptyArrays: true } },
+            {
+                $lookup: {
+                    from: 'orders',
+                    localField: 'order',
+                    foreignField: '_id',
+                    as: 'order'
+                }
+            },
+            { $unwind: { path: "$order", preserveNullAndEmptyArrays: true } },
             { $sort: { [sortByField]: parseInt(sortOrder) } },
             { $skip: (pageNo - 1) * pageSize },
             { $limit: parseInt(pageSize) }

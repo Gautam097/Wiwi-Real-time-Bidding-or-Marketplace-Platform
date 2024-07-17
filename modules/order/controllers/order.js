@@ -48,7 +48,7 @@ exports.list = async (req, res) => {
 
 exports.detail = async (req, res) => {
     try {
-        let order = await service.findOne({ _id: req.params._id });
+        let order = await service.findOneWithDetails({ _id: req.params._id });
 
         if (!order) {
             return utils.sendErrorResponse({ message: __("ORDER_DOES_NOT_EXIST"), data: {} }, res);

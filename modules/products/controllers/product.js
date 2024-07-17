@@ -40,7 +40,7 @@ exports.list = async (req, res) => {
             query['$or'] = [
                 { description: { $regex: data.search || '', $options: 'i' } },
                 { details: { $regex: data.search || '', $options: 'i' } },
-                { 'CategoryDetails.name': { $regex: data.search || '', $options: 'i' } } // Add this line to search by category name
+                { 'category.name': { $regex: data.search || '', $options: 'i' } }
             ];
         }
 
@@ -83,7 +83,7 @@ exports.update = async (req, res) => {
 
 exports.detail = async (req, res) => {
     try {
-        let product = await service.findOne({ _id: req.params._id });
+        let product = await service.findOneWithDetails({ _id: req.params._id });
 
         if (!product) {
             return utils.sendErrorResponse({ message: __("PRODUCT_DOES_NOT_EXIST"), data: {} }, res);
@@ -111,49 +111,6 @@ exports.remove = async (req, res) => {
     }
     catch (error) {
         logger.error(req.logAction, "Products remove error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
-        error.error_description = "Products controller";
-        return utils.sendErrorResponse(error, res);
-    }
-}
-
-// Buyer product Details which he added 
-exports.buyerProductDetail = async (req, res) => {
-    try {
-        // let data = req.body;
-
-        // const pageSize = data.limit || 10;
-        // const sortByField = data.orderBy || "createdAt";
-        // const sortOrder = parseInt(data.order) || -1;
-        // const pageNo = parseInt(data.pageNo) || 1;
-
-        // let query = {};
-
-        // if (data.fieldName && data.fieldValue) {
-        //     query[data.fieldName] = { $regex: data.fieldValue || '', $options: 'i' };
-        // }
-
-        // if (data.search) {
-        //     data.search = data.search.trim();
-        //     query['$or'] = [
-        //         { description: { $regex: data.search || '', $options: 'i' } },
-        //         { details: { $regex: data.search || '', $options: 'i' } }
-        //     ];
-        // }
-
-        // if (data.status) {
-        //     query.status = data.status;
-        // }
-
-        let product = await service.find({ buyer : req.params._id});
-
-        if (!product) {
-            return utils.sendErrorResponse({ message: __("PRODUCT_DOES_NOT_EXIST"), data: {} }, res);
-        }
-
-        return utils.sendSuccessResponse({ message: __("PRODUCT_LIST_WHICH_YOU_ADDED"), data: product }, res);
-    }
-    catch (error) {
-        logger.error(req.logAction, "Buyer Product Details error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
         error.error_description = "Products controller";
         return utils.sendErrorResponse(error, res);
     }
