@@ -17,14 +17,11 @@ module.exports = {
             .populate({
                 path: 'product',
                 populate: {
-                    path: 'categoryId', 
-                    model: 'category'   
+                    path: 'categoryId' 
                 }
-            }, {
-                path: 'buyer',
-            }, {
-                path: 'seller',
-            });
+            })
+            .populate('buyer')
+            .populate("seller");
     }, 
     find: async (data) => {
         return await orderModel.find(data);
