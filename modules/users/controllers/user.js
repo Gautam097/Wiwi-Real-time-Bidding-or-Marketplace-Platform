@@ -618,7 +618,7 @@ exports.detailsForAdmin = async (req, res) => {
     }
     catch (error) {
         console.log("error", error);
-        logger.error(req.logAction, "User detail for admin error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
+        logger.error(req.logAction, "User detail for admin error", "ERROR" + ":" + error?.message, "STACK" + ":" + error?.stack);
         error.error_description = "User controller";
         utils.sendErrorResponse(error, res);
     }

@@ -12,9 +12,9 @@ const levels = {
 
 // A variadic function to log the stuff
 const log = (loggingLevel, loggingParameters) => {
-  let handlingInfo = loggingParameters[0];
-  let apiModule = handlingInfo.apiModule;
-  let apiHandler = handlingInfo.apiHandler;
+  let handlingInfo = loggingParameters?.[0];
+  let apiModule = handlingInfo?.apiModule;
+  let apiHandler = handlingInfo?.apiHandler;
 
   // winston logging
   winstonLogger.log(loggingLevel, loggingParameters);
