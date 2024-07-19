@@ -14,31 +14,17 @@ const updateSettings = (req, res, next) => {
         logger.info(req.logAction, { REQUEST_BODY: req.body });
 
         const settingSchema = Joi.object({
-            App_Settings: Joi.object({
-                Admin_Country: Joi.string().allow(null).default(null),
-                Admin_Currency_Code: Joi.string().allow(null).default(null),
-                copy_right_mail: Joi.string().allow(null).default(null),
-                Admin_Currency: Joi.string().allow(null).default(null),
-                Admin_TimeZone: Joi.string().allow(null).default(null),
-                Display_Date_Timezone: Joi.string().allow(null).default(null),
-                Admin_Phone_Number: Joi.string().allow(null).default(null),
-                Admin_Secondary_Phone_Number: Joi.string().allow(null).default(null),
-                Admin_Email_Address: Joi.string().allow(null).default(null),
-                Contact_Email: Joi.string().allow(null).default(null),
-            }).optional(),
-            Notification_Settings: Joi.object({
-                SMS_Notification: Joi.boolean().optional(),
-                Email_Notification: Joi.boolean().optional(),
-            }).optional(),
-            Social_Settings: Joi.object({
-                Facebook_Follow: Joi.string().allow(null),
-                Instagram_Follow: Joi.string().allow(null),
-                Twitter_Follow: Joi.string().allow(null),
-                Linkdin_Follow: Joi.string().allow(null),
-            }).optional(),
-            Payment_Mode: Joi.string().valid('Sandbox', 'Live').default('Sandbox'),
-            Secret_Key: Joi.string().allow(null).optional(),
-            Publishable_Key: Joi.string().allow(null).optional(),
+            Contact_Email: Joi.string().optional(),
+            Contact_Phone_Number: Joi.string().optional(),
+            Display_Currency: Joi.string().optional(),
+            Display_Currency_Code: Joi.string().optional(),
+            Display_Date_Timezone: Joi.string().optional(),
+            Display_Country: Joi.string().optional(),
+            Admin_Commission: Joi.number().optional(),
+
+            Payment_Mode: Joi.string().valid('Sandbox', 'Live').default('Sandbox').optional(),
+            Sandbox: Joi.object().optional(),
+            Live: Joi.object().optional(),
         });
 
         let validFields = validateSchema(req.body, settingSchema);

@@ -9,10 +9,10 @@ module.exports = {
         return await settingsModel.create(data);
     },
     updateById: async (id, data) => {
-        return await settingsModel.findByIdAndUpdate(id, data, { "fields": { password: 0, salt: 0, authToken: 0 }, new: true });
+        return await settingsModel.findByIdAndUpdate(id, data, { new: true });
     },
     findAndUpdate: async (find, data) => {
-        return await settingsModel.findOneAndUpdate(find, data, { "fields": { password: 0, salt: 0, authToken: 0 }, new: true });
+        return await settingsModel.findOneAndUpdate(find, data, { new: true });
     },
     getData: async (current_page, row_per_page, obj = {}) => {
         const documentToSkip = row_per_page * (((current_page > 0 && current_page) || 1) - 1);
