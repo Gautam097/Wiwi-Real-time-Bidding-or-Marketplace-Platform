@@ -5,6 +5,9 @@ module.exports = {
     findOne: async (data) => {
         return await userModel.findOne(data);
     },
+    findOneWithDetails: async (data) => {
+        return await userModel.findOne(data).populate("sellerSelectedCategories");
+    },
     insertMany: async (data) => {
         return await userModel.insertMany(data);
     },

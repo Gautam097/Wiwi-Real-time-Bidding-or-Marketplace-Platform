@@ -24,7 +24,7 @@ module.exports = {
             .populate("seller");
     }, 
     find: async (data) => {
-        return await orderModel.find(data);
+        return await orderModel.find(data).populate("buyer").populate("seller").populate("product");
     },
     createOne: async (data) => {
         return await orderModel.create(data);

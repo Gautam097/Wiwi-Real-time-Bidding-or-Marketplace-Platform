@@ -37,4 +37,6 @@ router.get('/export-user', authenticateUser, userController.exportsUserData);
 
 router.post('/import-user', importFileOnLocal, userController.importUserData);
 
+router.get('/details/:_id', authenticate, userController.detailsForAdmin);
+
 module.exports = router;

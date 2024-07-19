@@ -3,6 +3,9 @@ const utils = require('../../../utils/globals');
 const service = require('../services/user');
 const logger = require('../../../config/logger');
 const emailService = require('../../../lib/ses');
+const productService = require('../../products/services/product');
+const orderService = require('../../order/services/order');
+const transactionService = require('../../payment/services/walletTransaction');
 const fs = require('fs');
 const moment = require('moment');
 const path = require('path');
@@ -582,3 +585,40 @@ exports.importUserData = async (req, res) => {
     }
 };
 
+exports.detailsForAdmin = async (req, res) => {
+    try {
+        const userDetail = await service.findOneWithDetails({
+            _id: req.params._id
+        });
+        if (!userDetail) {
+            return utils.sendErrorResponse({ message: __("USER_NOT_FOUND"), data: {} }, res);
+        }
+        let response = {
+            details: userDetail,
+        }
+        if(userDetail.role === "Buyer"){
+            let [products, orders, transactions] = await Promise.all([
+                productService.find({ buyer: userDetail._id }),
+                orderService.find({ buyer: userDetail._id }),
+                transactionService.find({ user: userDetail._id }),
+            ]);
+            response.products = products;
+            response.orders = orders;
+            response.transactions = transactions;
+        }
+        else if(userDetail.role === "Seller"){
+            let [orders, transactions] = await Promise.all([
+                orderService.find({ seller: userDetail._id }),
+                transactionService.find({ user: userDetail._id }),
+            ]);
+            response.orders = orders;
+            response.transactions = transactions;
+        }
+        return utils.sendSuccessResponse({ message: __("USER_DETAILS_SUCCESS"), data: response }, res);
+    }
+    catch (error) {
+        logger.error(req.logAction, "User detail for admin error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
+        error.error_description = "User controller";
+        utils.sendErrorResponse(error, res);
+    }
+}
