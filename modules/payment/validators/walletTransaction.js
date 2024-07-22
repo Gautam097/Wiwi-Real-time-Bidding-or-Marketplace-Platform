@@ -22,6 +22,7 @@ const list = (req, res, next) => {
             orderBy: Joi.string().required(),
             order: Joi.number().required(),
             status: Joi.string().allow(null, '').optional(),
+            type: Joi.string().allow(null, '').optional(),
         });
 
         let validFields = validateSchema(req.body, schema);
