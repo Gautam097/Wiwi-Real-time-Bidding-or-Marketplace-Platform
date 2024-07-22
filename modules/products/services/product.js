@@ -6,7 +6,10 @@ module.exports = {
         return await productModel.findOne(data);
     },
     findOneWithDetails: async (data) => {
-        return await productModel.findOne(data).populate('categoryId').populate('buyer').populate('bids');
+        return await productModel.findOne(data)
+        .populate('categoryId')
+        .populate('buyer')
+        .populate({ path: 'bids', populate: { path: "bidder" } });
     },
     find: async (data) => {
         return await productModel.find(data).populate('categoryId').populate('buyer').populate('bids');
