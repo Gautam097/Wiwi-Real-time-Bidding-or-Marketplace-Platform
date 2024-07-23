@@ -7,24 +7,24 @@ const logger = require('../../../config/logger');
 exports.createWithdrawalRequest = async (req, res) => {
     try {
         const data = req.body;
-        const user = await userService.findOne({_id: req.user._id});
+        const user = await userService.findOne({ _id: req.user._id });
 
-        if(!user){
+        if (!user) {
             return utils.sendErrorResponse({ message: __("USER_DOES_NOT_EXIST"), data: {} }, res);
         }
 
         const prevBalance = user.walletBalance;
-        if(data.amount> prevBalance){
+        if (data.amount > prevBalance) {
             return utils.sendErrorResponse({ message: __("INFSUFFICIENT_BALANCE"), data: {} }, res);
         }
-        
+
         const newBalance = prevBalance - data.amount;
         const transaction = await walletTransactionService.createOne({
             user: req.user._id,
             transactionId: utils.generateUUID(),
-            amount : data.amount,
+            amount: data.amount,
             currency: data.currency,
-            currencySymbol: utils.getCurrencySymbol(currency),
+            currencySymbol: utils.getCurrencySymbol(data.currency),
             details: data.details,
             type: 'withdrawal',
             prevBalance,
@@ -44,6 +44,13 @@ exports.createWithdrawalRequest = async (req, res) => {
 
 exports.updateWithDrawalRequest = async (req, res) => {
     try {
+        const { status } = req.body;
+
+        // Check if the status is valid
+        if (!['APPROVED', 'REJECTED'].includes(status)) {
+            return utils.sendErrorResponse({ message: __("INVALID_STATUS"), data: {} }, res);
+        }
+
         // Fetch the transaction data
         const transactionData = await walletTransactionService.findOne({ _id: req.params._id });
 
@@ -51,22 +58,26 @@ exports.updateWithDrawalRequest = async (req, res) => {
             return utils.sendErrorResponse({ message: __("WITHDRAWAL_REQUEST_NOT_FOUND"), data: {} }, res);
         }
 
-        // Update the transaction status to 'APPROVED'
+        // Prepare the update object
+        const updateObj = { status };
+        if (status === 'APPROVED') {
+            updateObj.type = 'deposit';
+        } else if (status === 'REJECTED') {
+            updateObj.type = 'withdrawal';
+        }
+
+        // Update the transaction status
         const updatedTransaction = await walletTransactionService.findAndUpdate(
             { _id: transactionData._id },
-            { $set: { status: 'APPROVED' } }
+            { $set: updateObj }
         );
 
-        if (updatedTransaction) {
+        if (updatedTransaction && status === 'APPROVED') {
             const withdrawAmount = updatedTransaction.amount;
 
             // Fetch the user data
             const userData = await userService.findOne({ _id: updatedTransaction.user });
             const userCurrentBalance = userData.walletBalance;
-
-            if (withdrawAmount > userCurrentBalance) {
-                return utils.sendErrorResponse({ message: __("INSUFFICIENT_BALANCE"), data: {} }, res);
-            }
 
             const updatedBalance = userCurrentBalance - withdrawAmount;
 
@@ -77,7 +88,11 @@ exports.updateWithDrawalRequest = async (req, res) => {
             );
         }
 
-        return utils.sendSuccessResponse({ message: __("WITHDRAWAL_REQUEST_APPROVED_SUCCESFULLY"), data: updatedTransaction }, res);
+        const successMessage = status === 'APPROVED'
+            ? __("WITHDRAWAL_REQUEST_APPROVED_SUCCESSFULLY")
+            : __("WITHDRAWAL_REQUEST_REJECTED_SUCCESSFULLY");
+
+        return utils.sendSuccessResponse({ message: successMessage, data: updatedTransaction }, res);
     } catch (error) {
         logger.error(req.logAction, "Withdrawal Request Update error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
         error.error_description = "WalletTransaction controller";
@@ -88,43 +103,53 @@ exports.updateWithDrawalRequest = async (req, res) => {
 exports.list = async (req, res) => {
     try {
         let data = req.body;
-        var pageSize = data.limit || 10;
-        var sortByField = data.orderBy || "createdAt";
-        var sortOrder = data.order || -1;
-        var pageNo = data.pageNo || 1;
+        const pageSize = data.limit || 10;
+        const sortByField = data.orderBy || "createdAt";
+        const sortOrder = data.order || -1;
+        const pageNo = data.pageNo || 1;
 
         let obj = {};
 
+        // Search by specific field and value
         if (data.fieldName && data.fieldValue) {
             obj[data.fieldName] = { $regex: data.fieldValue || '', $options: 'i' };
         }
 
+        // General search across multiple fields
         if (data.search) {
             data.search = data.search.trim();
-            obj['$or'] = [{
-                message: { $regex: data.search || '', $options: 'i' }
-            },
-            {
-                title: { $regex: data.search || '', $options: 'i' }
-            }];
+            obj['$or'] = [
+                { status: { $regex: data.search, $options: 'i' } },
+                { type: { $regex: data.search, $options: 'i' } }
+            ];
         }
 
+        // Filter by status
         if (data.status) {
             obj.status = data.status;
         }
+
+        // Filter by type
         if (data.type) {
             obj.type = data.type;
+        } else if (!data.type && !data.search) {
+            obj.type = { $in: ['deposit', 'expenditure', 'earning'] };
         }
-        else if(!data.type){
-            obj.type = { $in: ['deposit', 'expenditure', 'earning'] }
-        }
-        let count = await walletTransactionService.countData(obj);
-        let aggregateList = await walletTransactionService.aggregateList(obj, sortByField, sortOrder, pageNo, pageSize);
 
-        if (aggregateList.length == 0) {
-            return utils.sendSuccessResponse({ message: __("TRANSACTION_LIST_EMPTY"), data: [], count: 0 }, res);
+        // Log the query object to debug
+        console.log('Query Object:', JSON.stringify(obj, null, 2));
+
+        // Count the total number of documents matching the query
+        const count = await walletTransactionService.countData(obj);
+
+        // Retrieve the list of transactions with pagination and sorting
+        const aggregateList = await walletTransactionService.aggregateList(obj, sortByField, sortOrder, pageNo, pageSize);
+
+        if (aggregateList.length === 0) {
+            return utils.sendSuccessResponse({ message: __("TRANSACTION_LIST_EMPTY"), data: [], totalcount: 0 }, res);
         }
-        return utils.sendSuccessResponse({ message: __("TRANSACTION_LIST_SUCCESS"), data: aggregateList, count: count }, res);
+
+        return utils.sendSuccessResponse({ message: __("TRANSACTION_LIST_SUCCESS"), data: aggregateList, totalcount: count }, res);
     } catch (error) {
         logger.error(req.logAction, "Transaction list error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
         error.error_description = "wallet Transaction controller";
@@ -140,7 +165,7 @@ exports.detail = async (req, res) => {
             return utils.sendErrorResponse({ message: __("TRANSACTION_DOES_NOT_EXIST"), data: {} }, res);
         }
 
-        return utils.sendSuccessResponse({ message: __("TRANSACTION_DETAILS_SUCCESS"), data: order }, res);
+        return utils.sendSuccessResponse({ message: __("TRANSACTION_DETAILS_SUCCESS"), data: walletTransaction }, res);
     }
     catch (error) {
         logger.error(req.logAction, "Transactions detail error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);

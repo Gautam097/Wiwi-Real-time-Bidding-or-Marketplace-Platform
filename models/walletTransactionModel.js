@@ -6,7 +6,7 @@ const walletTransactionSchema = new mongoose.Schema(
         order: { type: mongoose.Schema.Types.ObjectId, ref: 'order', default: null },
         paypalOrderId: { type: String, default: null },
         paypalTransactionId: { type: String, default: null },
-        transactionId : {type: String, required: true},
+        transactionId: { type: String, required: true },
         amount: { type: Number, required: true },
         currency: { type: String, default: 'USD' },
         currencySymbol: { type: String, default: '$' },
@@ -14,7 +14,7 @@ const walletTransactionSchema = new mongoose.Schema(
         type: { type: String, enum: ['deposit', 'withdrawal', 'expenditure', 'earning'], required: true },
         prevBalance: { type: Number, default: 0 },
         newBalance: { type: Number, default: 0 },
-        status: { type: String, enum: ['PENDING', 'COMPLETED', 'FAILED', 'APPROVED'], required: true },
+        status: { type: String, enum: ['PENDING', 'COMPLETED', 'FAILED', 'APPROVED', 'REJECTED'], required: true },
     },
     {
         versionKey: false,

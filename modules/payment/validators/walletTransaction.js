@@ -56,7 +56,7 @@ const detail = (req, res, next) => {
         };
 
     } catch (error) {
-        logger.error(req.logAction, "cards validation Error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
+        logger.error(req.logAction, "Detail of Transaction validation Error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
         return utils.sendErrorResponse({ message: __(error) }, res);
     }
 };
@@ -99,6 +99,7 @@ const withDrawRequest = (req, res, next) => {
             amount : Joi.number().required(),
             currency : Joi.string().optional(),
             currencySymbol : Joi.string().optional(),
+            details: Joi.string().optional()
 
         });
 

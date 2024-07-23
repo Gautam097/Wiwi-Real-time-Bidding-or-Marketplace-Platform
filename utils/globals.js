@@ -187,7 +187,7 @@ const csvToJson = async (filePath) => {
 const generateUUID = () => {
     // return uuidv4();
     const uuid = uuidv4();
-    console.log("uuid generated is =========>>>", uuid);
+    // console.log("uuid generated is =========>>>", uuid);
     return uuid;
 };
 
