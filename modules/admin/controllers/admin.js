@@ -209,15 +209,15 @@ exports.dashboardCount = async (req, res) => {
         let earnings = await earningService.sumOfEarning();
         let totalEarning = earnings?.[0]?.totalEarning || 0;
 
-        // Fetch monthly and yearly earnings
-        let monthlyEarning = await earningService.monthlyEarning();
+        // Fetch monthly and yearly earnings for the specified year
+        let monthlyEarning = await earningService.monthlyEarning(year);
         let yearlyEarning = await earningService.yearlyEarning(year);
 
         console.log("totalEarning", totalEarning);
         console.log("monthlyEarning", monthlyEarning);
         console.log("yearlyEarning", yearlyEarning);
 
-        if (allUser || sellerCount || buyerCount || categoriesCount
+        if (allUser || sellerCount || buyerCount || categoriesCount 
             || totalEarning || monthlyEarning || yearlyEarning) {
             return utils.sendSuccessResponse({
                 message: __("DASHBOARD_DATA_SUCCESS"),
@@ -232,7 +232,7 @@ exports.dashboardCount = async (req, res) => {
                 }
             }, res);
         }
-
+        
         return utils.sendSuccessResponse({
             message: __("NO_DASHBOARD_DATA_FOUND"),
             data: {}

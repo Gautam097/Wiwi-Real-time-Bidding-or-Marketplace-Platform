@@ -91,5 +91,6 @@
 	"WITHDRAWAL_REQUEST_APPROVED_SUCCESSFULLY": "WITHDRAWAL_REQUEST_APPROVED_SUCCESSFULLY",
 	"TRANSACTION_DETAILS_SUCCESS": "TRANSACTION_DETAILS_SUCCESS",
 	"categoryName is not allowed": "categoryName is not allowed",
-	"EARNING_LIST_EMPTY": "EARNING_LIST_EMPTY"
+	"EARNING_LIST_EMPTY": "EARNING_LIST_EMPTY",
+	"categoryName is not allowed to be empty": "categoryName is not allowed to be empty"
 }

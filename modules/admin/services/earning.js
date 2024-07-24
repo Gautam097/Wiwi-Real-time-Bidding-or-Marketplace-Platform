@@ -132,13 +132,45 @@ module.exports = {
             { $group: { _id: null, totalEarning: { $sum: '$amount' } } }
         ]);
     },
-    monthlyEarning: async () => {
+    // monthlyEarning: async () => {
+    //     return await adminEarningModel.aggregate([
+    //         {
+    //             $match: {
+    //                 createdAt: {
+    //                     $gte: new Date(new Date().getFullYear(), 0, 1),
+    //                     $lt: new Date(new Date().getFullYear() + 1, 0, 1)
+    //                 }
+    //             }
+    //         },
+    //         {
+    //             $group: {
+    //                 _id: { year: { $year: "$createdAt" }, month: { $month: "$createdAt" } },
+    //                 totalAmount: { $sum: "$amount" }
+    //             }
+    //         },
+    //         {
+    //             $sort: { "_id.year": 1, "_id.month": 1 }
+    //         },
+    //         {
+    //             $project: {
+    //                 _id: 0,
+    //                 year: "$_id.year",
+    //                 month: "$_id.month",
+    //                 totalAmount: 1
+    //             }
+    //         }
+    //     ])
+    // },
+    monthlyEarning: async (year) => {
+        const startOfYear = new Date(year, 0, 1);
+        const endOfYear = new Date(year + 1, 0, 1);
+
         return await adminEarningModel.aggregate([
             {
                 $match: {
                     createdAt: {
-                        $gte: new Date(new Date().getFullYear(), 0, 1),
-                        $lt: new Date(new Date().getFullYear() + 1, 0, 1)
+                        $gte: startOfYear,
+                        $lt: endOfYear
                     }
                 }
             },
@@ -159,7 +191,7 @@ module.exports = {
                     totalAmount: 1
                 }
             }
-        ])
+        ]);
     },
     // yearlyEarning: async () => {
     //     return await adminEarningModel.aggregate([
@@ -184,7 +216,7 @@ module.exports = {
     yearlyEarning: async (year) => {
         const startOfYear = new Date(year, 0, 1);
         const endOfYear = new Date(year + 1, 0, 1);
-    
+
         return await adminEarningModel.aggregate([
             {
                 $match: {
@@ -211,6 +243,6 @@ module.exports = {
                 }
             }
         ]);
-    }    
-    
+    }
+
 }
