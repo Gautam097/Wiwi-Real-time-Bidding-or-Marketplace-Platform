@@ -20,15 +20,18 @@ exports.list = async (req, res) => {
 
         if (data.search) {
             data.search = data.search.trim();
-            obj['$or'] = [{
-                "buyer.name": { $regex: data.search || '', $options: 'i' }
-            }, {
-                "seller.name": { $regex: data.search || '', $options: 'i' }
-            }, {
-                "order.orderID":  { $regex: data.search || '', $options: 'i' }
-            }];
-            
+            obj['$or'] = [
+                { "buyer.name": { $regex: data.search || '', $options: 'i' } },
+                { "seller.name": { $regex: data.search || '', $options: 'i' } },
+                { "order.orderID": { $regex: data.search || '', $options: 'i' } },
+                { "order.product.category.name": { $regex: data.search || '', $options: 'i' } }
+            ];      
         }
+
+         if (data.categoryName) {
+            obj["order.product.category.name"] = { $regex: data.categoryName || '', $options: 'i' };
+        }
+
         let count = await service.countData(obj);
         let aggregateList = await service.aggregateList(obj, sortByField, sortOrder, pageNo, pageSize);
         if (aggregateList.length == 0) {

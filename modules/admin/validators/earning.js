@@ -17,7 +17,8 @@ const list = (req, res, next) => {
             pageNo: Joi.number().required(),
             limit: Joi.number().required(),
             orderBy: Joi.string().required(),
-            order: Joi.number().required()
+            order: Joi.number().required(),
+            categoryName: Joi.string().optional(),
         });
 
         let validFields = validateSchema(req.body, schema);

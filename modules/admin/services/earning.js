@@ -56,10 +56,75 @@ module.exports = {
                 }
             },
             { $unwind: { path: "$order", preserveNullAndEmptyArrays: true } },
+            {
+                $lookup: {
+                    from: 'products',
+                    localField: 'order.product',
+                    foreignField: '_id',
+                    as: 'order.product'
+                }
+            },
+            { $unwind: { path: "$order.product", preserveNullAndEmptyArrays: true } },
+            {
+                $lookup: {
+                    from: 'categories',
+                    localField: 'order.product.categoryId',
+                    foreignField: '_id',
+                    as: 'order.product.category'
+                }
+            },
+            { $unwind: { path: "$order.product.category", preserveNullAndEmptyArrays: true } },
             { $match: obj },
             { $sort: { [sortByField]: parseInt(sortOrder) } },
             { $skip: (pageNo - 1) * pageSize },
-            { $limit: parseInt(pageSize) }
+            { $limit: parseInt(pageSize) },
+            {
+                $project: {
+                    _id: 1,
+                    order: {
+                        _id: 1,
+                        orderID: 1,
+                        product: {
+                            _id: 1,
+                            categoryId: 1,
+                            buyer: 1,
+                            price: 1,
+                            quantity: 1,
+                            category: {
+                                _id: 1,
+                                name: 1 // Include only the necessary fields from the category
+                            }
+                        },
+                        // buyer: 1,
+                        // seller: 1,
+                        amount: 1,
+                        currency: 1,
+                        currencySymbol: 1,
+                        buyerAddress: 1,
+                        status: 1,
+                        confirmedAt: 1,
+                        packedAt: 1,
+                        shippedAt: 1,
+                        deliveredAt: 1,
+                        expectedDeliveryDate: 1,
+                        placedAt: 1,
+                        createdAt: 1,
+                        updatedAt: 1
+                    },
+                    buyer: {
+                        _id: 1,
+                        name: 1 // Only include the name field for the buyer
+                    },
+                    seller: {
+                        _id: 1,
+                        name: 1 // Only include the name field for the seller
+                    },
+                    amount: 1,
+                    currency: 1,
+                    currencySymbol: 1,
+                    createdAt: 1
+                }
+            }
         ]);
     },
     sumOfEarning: async () => {
@@ -95,5 +160,57 @@ module.exports = {
                 }
             }
         ])
-    }
+    },
+    // yearlyEarning: async () => {
+    //     return await adminEarningModel.aggregate([
+    //         {
+    //             $group: {
+    //                 _id: { year: { $year: "$createdAt" } },
+    //                 totalAmount: { $sum: "$amount" }
+    //             }
+    //         },
+    //         {
+    //             $sort: { "_id.year": 1 }
+    //         },
+    //         {
+    //             $project: {
+    //                 _id: 0,
+    //                 year: "$_id.year",
+    //                 totalAmount: 1
+    //             }
+    //         }
+    //     ]);
+    // },
+    yearlyEarning: async (year) => {
+        const startOfYear = new Date(year, 0, 1);
+        const endOfYear = new Date(year + 1, 0, 1);
+    
+        return await adminEarningModel.aggregate([
+            {
+                $match: {
+                    createdAt: {
+                        $gte: startOfYear,
+                        $lt: endOfYear
+                    }
+                }
+            },
+            {
+                $group: {
+                    _id: { year: { $year: "$createdAt" } },
+                    totalAmount: { $sum: "$amount" }
+                }
+            },
+            {
+                $sort: { "_id.year": 1 }
+            },
+            {
+                $project: {
+                    _id: 0,
+                    year: "$_id.year",
+                    totalAmount: 1
+                }
+            }
+        ]);
+    }    
+    
 }

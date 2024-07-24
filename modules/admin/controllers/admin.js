@@ -85,7 +85,7 @@ exports.list = async (req, res) => {
         };
         return utils.sendSuccessResponse({ message: __("ADMIN_LIST_SUCCESS"), data: aggregateList, count: count }, res);
     }
-    
+
     catch (error) {
         logger.error(req.logAction, "Admin list error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
         error.error_description = "Admin list controller";
@@ -201,18 +201,24 @@ exports.changePassword = async (req, res) => {
 
 exports.dashboardCount = async (req, res) => {
     try {
+        const year = req.body.year || new Date().getFullYear(); // Default to the current year if not provided
         let allUser = await service.countData();
         let sellerCount = await service.countData({ role: 'Seller' });
         let buyerCount = await service.countData({ role: 'Buyer' });
         let categoriesCount = await categoryService.countData();
         let earnings = await earningService.sumOfEarning();
         let totalEarning = earnings?.[0]?.totalEarning || 0;
-        console.log("totalEarning", totalEarning);
-        let monthlyEarning = await earningService.monthlyEarning();
-        console.log("monthlyEarning", monthlyEarning);
 
-        if (allUser || sellerCount || buyerCount || categoriesCount 
-            || totalEarning || monthlyEarning) {
+        // Fetch monthly and yearly earnings
+        let monthlyEarning = await earningService.monthlyEarning();
+        let yearlyEarning = await earningService.yearlyEarning(year);
+
+        console.log("totalEarning", totalEarning);
+        console.log("monthlyEarning", monthlyEarning);
+        console.log("yearlyEarning", yearlyEarning);
+
+        if (allUser || sellerCount || buyerCount || categoriesCount
+            || totalEarning || monthlyEarning || yearlyEarning) {
             return utils.sendSuccessResponse({
                 message: __("DASHBOARD_DATA_SUCCESS"),
                 data: {
@@ -221,18 +227,19 @@ exports.dashboardCount = async (req, res) => {
                     "Buyer": buyerCount,
                     "Category": categoriesCount,
                     "totalEarning": totalEarning,
-                    "monthlyEarning": monthlyEarning
+                    "monthlyEarning": monthlyEarning,
+                    "yearlyEarning": yearlyEarning
                 }
             }, res);
         }
-        
+
         return utils.sendSuccessResponse({
             message: __("NO_DASHBOARD_DATA_FOUND"),
             data: {}
         }, res);
 
     } catch (error) {
-        logger.error(req.logAction, "Admin DashBoard  error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
+        logger.error(req.logAction, "Admin DashBoard error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
         error.error_description = "Admin Dashboard showing user controller";
         utils.sendErrorResponse(error, res);
     }
