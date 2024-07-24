@@ -45,7 +45,8 @@ exports.edit = async (req, res) => {
                 console.log("our seller Earning are =================>>>>", sellerEarnings);
 
                 const sellerBalance = await userService.findOne({_id: orderExist.seller});
-                console.log("our seller are =========>>>", sellerEarn);
+                
+                console.log("our seller are =========>>>", sellerBalance);
 
                 let totalEarnOfSeller = sellerBalance.walletBalance + sellerEarnings;
 

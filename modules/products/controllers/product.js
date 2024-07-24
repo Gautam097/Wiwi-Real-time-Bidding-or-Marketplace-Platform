@@ -8,17 +8,22 @@ exports.add = async (req, res) => {
         let data = req.body;
 
         data.buyer = req.buyer._id;
+        
+        // Calculate the price of one quantity and round it to two decimal places
+        const priceofOneQuantity = (data.price / data.quantity).toFixed(2);
+
+        data.priceEachQuantity = parseFloat(priceofOneQuantity); // Ensure it's saved as a number, not a string
 
         let product = await service.createOne(data);
 
         return utils.sendSuccessResponse({ message: __("PRODUCT_ADD_SUCCESS"), data: product }, res);
-    }
-    catch (error) {
+    } catch (error) {
         logger.error(req.logAction, "Product add error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
         error.error_description = "Product controller";
         return utils.sendErrorResponse(error, res);
     }
-}
+};
+
 
 exports.list = async (req, res) => {
     try {

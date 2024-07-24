@@ -10,6 +10,7 @@ const productSchema = mongoose.Schema(
         currency: { type: String, default: 'USD' },
         currencySymbol: { type: String, default: '$' },
         quantity: { type: Number, default: 0 },
+        priceEachQuantity: { type: Number, default: 0 },
         images: [{ type: String, default: null }],
         bids: [{ type: mongoose.Schema.Types.ObjectId, ref: 'bid', default: [] }],
     },
