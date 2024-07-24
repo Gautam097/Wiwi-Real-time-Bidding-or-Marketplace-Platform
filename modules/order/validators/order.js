@@ -33,6 +33,42 @@ const list = (req, res, next) => {
     }
 };
 
+const update = (req, res, next) => {
+    req.logAction = {
+        uuid: req.uuid,
+        apiModule: "order",
+        apiHandler: "update"
+    };
+    try {
+        logger.info(req.logAction, { REQUEST_BODY: req.body, PATH_PARAMS: req.params });
+        const schema = Joi.object().keys({
+            _id: Joi.string().required(),
+            amount: Joi.number().optional(),
+            quantity: Joi.string().optional(),
+            currency: Joi.string().optional(),
+            currencySymbol: Joi.string().optional(),
+            buyerAddress: Joi.string().optional(),
+            status: Joi.string().optional(),
+            placedAt: Joi.string().optional(),
+            confirmedAt: Joi.string().optional(),
+            packedAt: Joi.string().optional(),
+            shippedAt: Joi.string().optional(),
+            deliveredAt: Joi.string().optional(),
+            expectedDeliveryDate: Joi.string().optional()
+        });
+        req.body._id = req.params._id;
+        let validFields = validateSchema(req.body, schema);
+
+        if (validFields) {
+            return next();
+        };
+
+    } catch (error) {
+        logger.error(req.logAction, "Order Status Updation validation Error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
+        return utils.sendErrorResponse({ message: __(error) }, res);
+    }
+};
+
 const detail = (req, res, next) => {
     req.logAction = {
         uuid: req.uuid,
@@ -59,5 +95,6 @@ const detail = (req, res, next) => {
 
 module.exports = {
     list,
-    detail
+    detail,
+    update
 };

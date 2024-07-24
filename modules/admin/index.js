@@ -52,7 +52,7 @@ router.get('/faq/:_id', authenticate, faqValidators.detail, faqController.detail
 router.delete('/faq/:_id', authenticateAdmin, faqValidators.remove, faqController.remove);
 
 //Dashboard
-router.get('/dashboard/user', authenticateAdmin, adminController.dashboardCount);
+router.post('/dashboard/user', authenticateAdmin, adminController.dashboardCount);
 
 router.post('/earning/list', authenticateAdmin, earningValidators.list, earningController.list);
 

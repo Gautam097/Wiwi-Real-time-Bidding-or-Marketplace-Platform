@@ -92,5 +92,7 @@
 	"TRANSACTION_DETAILS_SUCCESS": "TRANSACTION_DETAILS_SUCCESS",
 	"categoryName is not allowed": "categoryName is not allowed",
 	"EARNING_LIST_EMPTY": "EARNING_LIST_EMPTY",
-	"categoryName is not allowed to be empty": "categoryName is not allowed to be empty"
+	"categoryName is not allowed to be empty": "categoryName is not allowed to be empty",
+	"ORDER_STATUS_UPDATED_SUCCESS": "ORDER_STATUS_UPDATED_SUCCESS",
+	"expectedDeliveryDate is not allowed to be empty": "expectedDeliveryDate is not allowed to be empty"
 }
