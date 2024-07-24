@@ -1,12 +1,14 @@
 const express = require('express');
 const router = express.Router();
 
-const { authenticate, authenticateAdmin, authenticateSeller } = require('../../middleware/authentication');
+const { authenticate, authenticateAdmin, authenticateSeller, authenticateBuyer } = require('../../middleware/authentication');
 
 const orderValidators = require('./validators/order');
 const orderControllers = require('./controllers/order');
 
 router.post('/updateOrder/:_id', authenticateSeller, orderValidators.update, orderControllers.edit);
+
+router.post('/updateOrderStatus/:_id', authenticateBuyer, orderValidators.updateStatus, orderControllers.editStatusByBuyer);
 
 router.post('/list', authenticateAdmin, orderValidators.list, orderControllers.list);
 

@@ -53,7 +53,6 @@ const update = (req, res, next) => {
             confirmedAt: Joi.string().optional(),
             packedAt: Joi.string().optional(),
             shippedAt: Joi.string().optional(),
-            deliveredAt: Joi.string().optional(),
             expectedDeliveryDate: Joi.string().optional()
         });
         req.body._id = req.params._id;
@@ -65,6 +64,33 @@ const update = (req, res, next) => {
 
     } catch (error) {
         logger.error(req.logAction, "Order Status Updation validation Error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
+        return utils.sendErrorResponse({ message: __(error) }, res);
+    }
+};
+
+const updateStatus = (req, res, next) => {
+    req.logAction = {
+        uuid: req.uuid,
+        apiModule: "order",
+        apiHandler: "updateStatusByUser"
+    };
+    try {
+        logger.info(req.logAction, { REQUEST_BODY: req.body, PATH_PARAMS: req.params });
+        const schema = Joi.object().keys({
+            _id: Joi.string().required(),
+            buyerAddress: Joi.string().optional(),
+            status: Joi.string().optional(),
+            deliveredAt : Joi.string().optional(),
+        });
+        req.body._id = req.params._id;
+        let validFields = validateSchema(req.body, schema);
+
+        if (validFields) {
+            return next();
+        };
+
+    } catch (error) {
+        logger.error(req.logAction, "Order Status By User Updation validation Error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
         return utils.sendErrorResponse({ message: __(error) }, res);
     }
 };
@@ -96,5 +122,6 @@ const detail = (req, res, next) => {
 module.exports = {
     list,
     detail,
-    update
+    update,
+    updateStatus
 };

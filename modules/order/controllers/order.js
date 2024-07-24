@@ -22,6 +22,40 @@ exports.edit = async (req, res) => {
         if (data.status) {
             if (data.status === "confirmed") {
                 updateFields.confirmedAt = new Date();
+            } else if (data.status === "packed") {
+                updateFields.packedAt = new Date();
+            } else if (data.status === "shipped") {
+                updateFields.shippedAt = new Date();
+            }
+        }
+
+        const updatedOrder = await service.findAndUpdate({ _id: orderExist._id }, { $set: updateFields });
+
+        return utils.sendSuccessResponse({ message: __("ORDER_STATUS_UPDATED_SUCCESS"), data: updatedOrder }, res);
+
+    } catch (error) {
+        logger.error(req.logAction, "Order Status Edit error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
+        error.error_description = "Order controller";
+        return utils.sendErrorResponse(error, res);
+    }
+};
+
+exports.editStatusByBuyer = async (req, res) => {
+    try {
+        const data = req.body;
+        const orderExist = await service.findOne({ _id: req.params._id });
+
+        console.log("our existed order is ", orderExist);
+
+        if (!orderExist) {
+            return utils.sendErrorResponse({ message: __("ORDER_DOES_NOT_EXIST"), data: {} }, res);
+        }
+
+        const updateFields = { ...data };  // Copy all fields from request body
+
+        if (data.status) {
+            if (data.status === "delivered") {
+                updateFields.deliveredAt = new Date();
 
                 let adminComm = await settingService.findOne();
                 let commissionRate = adminComm.App_Settings.Admin_Commission;
@@ -45,7 +79,7 @@ exports.edit = async (req, res) => {
                 console.log("our seller Earning are =================>>>>", sellerEarnings);
 
                 const sellerBalance = await userService.findOne({_id: orderExist.seller});
-                
+
                 console.log("our seller are =========>>>", sellerBalance);
 
                 let totalEarnOfSeller = sellerBalance.walletBalance + sellerEarnings;
@@ -54,12 +88,6 @@ exports.edit = async (req, res) => {
 
                 console.log("updated Seller balnced successfully ==========>>>",updatedSellerBalance);
 
-            } else if (data.status === "packed") {
-                updateFields.packedAt = new Date();
-            } else if (data.status === "shipped") {
-                updateFields.shippedAt = new Date();
-            } else if (data.status === "delivered") {
-                updateFields.deliveredAt = new Date();
             }
         }
 
@@ -73,6 +101,7 @@ exports.edit = async (req, res) => {
         return utils.sendErrorResponse(error, res);
     }
 };
+
 
 exports.list = async (req, res) => {
     try {
