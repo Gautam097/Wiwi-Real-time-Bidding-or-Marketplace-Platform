@@ -113,6 +113,9 @@ exports.list = async (req, res) => {
         if (data.status) {
             obj.status = data.status;
         }
+        else {
+            obj.status = 'active'
+        }
 
         let count = await service.countData(obj);
         let aggregateList = await service.aggregateList(obj, sortByField, sortOrder, pageNo, pageSize);
