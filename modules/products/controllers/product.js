@@ -1,6 +1,7 @@
 'use strict'
 const utils = require('../../../utils/globals');
 const service = require('../services/product');
+const orderService = require('../../order/services/order');
 const logger = require('../../../config/logger');
 
 exports.add = async (req, res) => {
@@ -62,6 +63,92 @@ exports.list = async (req, res) => {
     } catch (error) {
         logger.error(req.logAction, "product list error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
         error.error_description = "product controller";
+        return utils.sendErrorResponse(error, res);
+    }
+};
+
+// I have to make product listing for specific user :::::::
+
+exports.personnelList = async (req, res) => {
+    try {
+        let data = req.body;
+        const pageSize = data.limit || 10;
+        const sortByField = data.orderBy || "createdAt";
+        const sortOrder = parseInt(data.order) || -1;
+        const pageNo = parseInt(data.pageNo) || 1;
+        let query = {};
+
+        // Ensure to filter products by the specific buyer's ID
+        query.buyer = req.buyer._id;
+
+        if (data.fieldName && data.fieldValue) {
+            query[data.fieldName] = { $regex: data.fieldValue || '', $options: 'i' };
+        }
+
+        if (data.search) {
+            data.search = data.search.trim();
+            query['$or'] = [
+                { description: { $regex: data.search || '', $options: 'i' } },
+                { details: { $regex: data.search || '', $options: 'i' } },
+                { 'category.name': { $regex: data.search || '', $options: 'i' } }
+            ];
+        }
+
+        if (data.status) {
+            query.status = data.status;
+        }
+
+        const products = await service.aggregateList(query, sortByField, sortOrder, pageNo, pageSize);
+
+        if (products.length === 0) {
+            return utils.sendSuccessResponse({ message: __("PRODUCT_LIST_EMPTY"), data: [], count: 0 }, res);
+        }
+
+        return utils.sendSuccessResponse({ message: __("PRODUCT_LIST_SUCCESS"), data: products, count: products.length }, res);
+    } catch (error) {
+        logger.error(req.logAction, "product list error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
+        error.error_description = "product controller";
+        return utils.sendErrorResponse(error, res);
+    }
+};
+
+// I have to write a controller for past product and current Products 
+
+exports.currentAndPastProductListing = async (req, res) => {
+    try {
+        const buyerId = req.buyer._id;
+
+        // Fetch all orders for the buyer
+        const orders = await orderService.findWithProducts({ buyer: buyerId });
+
+        // Separate orders into current and past
+        const currentOrders = [];
+        const pastOrders = [];
+
+        orders.forEach(order => {
+            if (['placed', 'confirmed', 'packed', 'shipped', 'inTransit'].includes(order.status)) {
+                currentOrders.push(order);
+            } else if (order.status === 'delivered') {
+                pastOrders.push(order);
+            }
+        });
+
+        // Extract products from orders
+        const currentProducts = currentOrders.map(order => order.product);
+        const pastProducts = pastOrders.map(order => order.product);
+
+        // Send response
+        return utils.sendSuccessResponse({
+            message: __("PRODUCT_LIST_SUCCESS"),
+            data: {
+                currentProducts,
+                pastProducts
+            }
+        }, res);
+
+    } catch (error) {
+        logger.error(req.logAction, "Past And Current Product list error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
+        error.error_description = "Product controller";
         return utils.sendErrorResponse(error, res);
     }
 };

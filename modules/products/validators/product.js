@@ -53,8 +53,6 @@ const list = (req, res, next) => {
             limit: Joi.number().required(),
             orderBy: Joi.string().required(),
             order: Joi.number().required(),
-            fieldName: Joi.string().allow(null, '').optional(),
-            fieldValue: Joi.string().allow(null, '').optional(),
             status: Joi.string().allow(null, '').optional(),
         });
 
@@ -66,6 +64,37 @@ const list = (req, res, next) => {
 
     } catch (error) {
         logger.error(req.logAction, "product List validation Error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
+        return utils.sendErrorResponse({ message: __(error) }, res);
+    }
+};
+
+const personalList = (req, res, next) => {
+    req.logAction = {
+        uuid: req.uuid,
+        apiModule: "product",
+        apiHandler: "list"
+    };
+    try {
+
+        logger.info(req.logAction, { REQUEST_BODY: req.body });
+
+        const schema = Joi.object().keys({
+            search: Joi.string().allow(null, '').optional(),
+            pageNo: Joi.number().required(),
+            limit: Joi.number().required(),
+            orderBy: Joi.string().required(),
+            order: Joi.number().required(),
+            status: Joi.string().allow(null, '').optional(),
+        });
+
+        let validFields = validateSchema(req.body, schema);
+
+        if (validFields) {
+            return next();
+        };
+
+    } catch (error) {
+        logger.error(req.logAction, "product personnel List validation Error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
         return utils.sendErrorResponse({ message: __(error) }, res);
     }
 };
@@ -186,5 +215,6 @@ module.exports = {
     update,
     detail,
     remove,
-    productDetails
+    productDetails,
+    personalList
 };

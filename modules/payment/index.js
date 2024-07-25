@@ -20,4 +20,7 @@ router.post('/list', authenticate, walletTransactionValidators.list, walletTrans
 
 router.get('/detail/:_id', authenticateAdmin, walletTransactionValidators.detail, walletTransactionControllers.detail);
 
+// I have to create a list of transaction history of specific user that is login as buyer or seller in app
+router.post('/personnel-transaction-list', authenticate, walletTransactionControllers.personnelTransactionList);
+
 module.exports = router;

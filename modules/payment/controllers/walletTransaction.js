@@ -157,6 +157,58 @@ exports.list = async (req, res) => {
     }
 };
 
+//personnelTransactionList
+
+exports.personnelTransactionList = async (req, res) => {
+    try {
+        let data = req.body;
+        const pageSize = data.limit || 10;
+        const sortByField = data.orderBy || "createdAt";
+        const sortOrder = parseInt(data.order) || -1;
+        const pageNo = parseInt(data.pageNo) || 1;
+        let query = {};
+
+        // Ensure to filter TransactionHistory by the specific User's ID
+        query.user = req.user._id;
+
+        if (data.fieldName && data.fieldValue) {
+            query[data.fieldName] = { $regex: data.fieldValue || '', $options: 'i' };
+        }
+
+        if (data.search) {
+            data.search = data.search.trim();
+            query['$or'] = [
+                { status: { $regex: data.search, $options: 'i' } },
+                { type: { $regex: data.search, $options: 'i' } }
+            ];
+        }
+
+        // Filter by status
+        if (data.status) {
+            query.status = data.status;
+        }
+
+        // Filter by type
+        if (data.type) {
+            query.type = data.type;
+        } else if (!data.type && !data.search) {
+            query.type = { $in: ['deposit', 'expenditure', 'earning'] };
+        }
+
+        const transactionHistory = await walletTransactionService.aggregateList(query, sortByField, sortOrder, pageNo, pageSize);
+
+        if (transactionHistory.length === 0) {
+            return utils.sendSuccessResponse({ message: __("TRANSACTION_HISTORY_LIST_EMPTY"), data: [], count: 0 }, res);
+        }
+
+        return utils.sendSuccessResponse({ message: __("TRANSACTION_HISTORY_LIST_SUCCESS"), data: transactionHistory, count: transactionHistory.length }, res);
+    } catch (error) {
+        logger.error(req.logAction, "Transaction History list error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
+        error.error_description = "Transaction Histroy controller";
+        return utils.sendErrorResponse(error, res);
+    }
+};
+
 exports.detail = async (req, res) => {
     try {
         let walletTransaction = await walletTransactionService.findOne({ _id: req.params._id });

@@ -92,5 +92,6 @@
 	"EARNING_LIST_EMPTY": "Earning List Not Found !!!",
 	"categoryName is not allowed to be empty": "Please Select Category !!",
 	"ORDER_STATUS_UPDATED_SUCCESS": "Order Status Changed Successfully",
-	"expectedDeliveryDate is not allowed to be empty": "Please Fill ExpectedDeliveryDate !!"
+	"expectedDeliveryDate is not allowed to be empty": "Please Fill ExpectedDeliveryDate !!",
+	"TRANSACTION_HISTORY_LIST_SUCCESS": "TRANSACTION_HISTORY_LIST_SUCCESS"
 }
