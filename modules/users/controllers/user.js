@@ -532,6 +532,59 @@ exports.exportsUserData = async (req, res) => {
     }
 };
 
+// exports.importUserData = async (req, res) => {
+//     try {
+//         let file = req.file;
+
+//         if (!file) {
+//             return utils.sendErrorResponse({ message: "File upload error", data: {} }, res);
+//         }
+
+//         const filePath = file.path;
+//         console.log("our file is this ===========>>>>>", filePath);
+
+//         // Convert CSV to JSON
+//         const csvData = await utils.csvToJson(filePath);
+//         console.log("our csvData is ", csvData);
+
+//         // Add SNO to each CSV row
+//         csvData.forEach((item, index) => {
+//             item.SNO = index + 1;
+//         });
+
+//         // Remove duplicates based on email within the CSV file
+//         const uniqueCsvData = [];
+//         const uniqueEntries = new Map();
+
+//         csvData.forEach(item => {
+//             const key = item.email;
+//             if (!uniqueEntries.has(key)) {
+//                 uniqueEntries.set(key, true);
+//                 uniqueCsvData.push(item);
+//             }
+//         });
+
+//         console.log("uniqueCsvData after removing duplicates within CSV", uniqueCsvData);
+
+//         // Fetch existing emails from the database
+//         const existingEmails = await service.getExistingEmails(uniqueCsvData.map(item => item.email));
+
+//         // Filter out records with emails that already exist in the database
+//         const newEntries = uniqueCsvData.filter(item => !existingEmails.includes(item.email));
+
+//         console.log("newEntries after filtering out existing emails", newEntries);
+
+//         // Insert all unique entries into the database without validation
+//         await service.insertMany(newEntries);
+
+//         return utils.sendSuccessResponse({ message: "DATA_IMPORTED_AND_SAVED_SUCCESSFULLY", data: {} }, res);
+//     } catch (error) {
+//         logger.error(req.logAction, "Import and Save Bulk data error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
+//         error.error_description = "User controller";
+//         utils.sendErrorResponse(error, res);
+//     }
+// };
+
 exports.importUserData = async (req, res) => {
     try {
         let file = req.file;
@@ -541,11 +594,11 @@ exports.importUserData = async (req, res) => {
         }
 
         const filePath = file.path;
-        console.log("our file is this ===========>>>>>", filePath);
+        console.log("Our file is this ===========>>>>>", filePath);
 
         // Convert CSV to JSON
         const csvData = await utils.csvToJson(filePath);
-        console.log("our csvData is ", csvData);
+        console.log("Our csvData is ", csvData);
 
         // Add SNO to each CSV row
         csvData.forEach((item, index) => {
@@ -564,7 +617,7 @@ exports.importUserData = async (req, res) => {
             }
         });
 
-        console.log("uniqueCsvData after removing duplicates within CSV", uniqueCsvData);
+        console.log("Unique CSV data after removing duplicates within CSV", uniqueCsvData);
 
         // Fetch existing emails from the database
         const existingEmails = await service.getExistingEmails(uniqueCsvData.map(item => item.email));
@@ -572,7 +625,16 @@ exports.importUserData = async (req, res) => {
         // Filter out records with emails that already exist in the database
         const newEntries = uniqueCsvData.filter(item => !existingEmails.includes(item.email));
 
-        console.log("newEntries after filtering out existing emails", newEntries);
+        console.log("New entries after filtering out existing emails", newEntries);
+
+        // Hash passwords and generate salts for new entries
+        for (let entry of newEntries) {
+            if (entry.password) {
+                let getHash = await utils.hashPassword(entry.password);
+                entry.password = getHash.hashedPassword;
+                entry.salt = getHash.salt;
+            }
+        }
 
         // Insert all unique entries into the database without validation
         await service.insertMany(newEntries);
