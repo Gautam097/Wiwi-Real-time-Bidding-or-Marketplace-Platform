@@ -142,14 +142,18 @@ exports.list = async (req, res) => {
         // Count the total number of documents matching the query
         const count = await walletTransactionService.countData(obj);
 
+        console.log("Total count of payment history are ===========>>>>",count);
+
         // Retrieve the list of transactions with pagination and sorting
         const aggregateList = await walletTransactionService.aggregateList(obj, sortByField, sortOrder, pageNo, pageSize);
+
+        console.log('Aggregate List of payment History:===============>>>>', aggregateList);
 
         if (aggregateList.length === 0) {
             return utils.sendSuccessResponse({ message: __("TRANSACTION_LIST_EMPTY"), data: [], totalcount: 0 }, res);
         }
 
-        return utils.sendSuccessResponse({ message: __("TRANSACTION_LIST_SUCCESS"), data: aggregateList, totalcount: count }, res);
+        return utils.sendSuccessResponse({ message: __("TRANSACTION_LIST_SUCCESS"), data: aggregateList, count: count }, res);
     } catch (error) {
         logger.error(req.logAction, "Transaction list error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
         error.error_description = "wallet Transaction controller";
@@ -201,7 +205,7 @@ exports.personnelTransactionList = async (req, res) => {
             return utils.sendSuccessResponse({ message: __("TRANSACTION_HISTORY_LIST_EMPTY"), data: [], count: 0 }, res);
         }
 
-        return utils.sendSuccessResponse({ message: __("TRANSACTION_HISTORY_LIST_SUCCESS"), data: transactionHistory, count: transactionHistory.length }, res);
+        return utils.sendSuccessResponse({ message: __("TRANSACTION_HISTORY_LIST_SUCCESS"), data: transactionHistory, count: transactionHistory.length + 1 }, res);
     } catch (error) {
         logger.error(req.logAction, "Transaction History list error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
         error.error_description = "Transaction Histroy controller";

@@ -40,8 +40,8 @@ module.exports = {
     list: async (obj = {}) => {
         return await productModel.find(obj);
     },
-    countData: async (obj = {}) => {
-        return await productModel.countDocuments(obj);
+    countData: async (query) => {
+        return await productModel.countDocuments(query);
     },
     removeData: async (data) => {
         return await productModel.findByIdAndDelete(data);

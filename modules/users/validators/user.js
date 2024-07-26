@@ -15,6 +15,7 @@ const login = (req, res, next) => {
         const schema = Joi.object().keys({
             email: Joi.string().required().email(),
             password: Joi.string().required(),
+            firebaseToken: Joi.string().optional(),
         });
         let validFields = validateSchema(req.body, schema);
         if (validFields) {
@@ -42,7 +43,8 @@ const register = (req, res, next) => {
             confirmPassword: Joi.string().required().custom(password),
             mobileNumber: Joi.string().required(),
             role: Joi.string().optional(),
-            countryCode: Joi.string().optional()
+            countryCode: Joi.string().optional(),
+            firebaseToken: Joi.string().optional(),
         });
         let validFields = validateSchema(req.body, schema);
         if (validFields) {
@@ -94,6 +96,7 @@ const editData = (req, res, next) => {
     };
     try {
         logger.info(req.logAction, { REQUEST_BODY: req.body, REQUEST_PARAMS: req.params });
+
         const schema = Joi.object().keys({
             status: Joi.string().optional(),
             name: Joi.string().optional(),
@@ -102,25 +105,49 @@ const editData = (req, res, next) => {
             password: Joi.string().optional().custom(password),
             confirmPassword: Joi.string().optional().custom(password),
             role: Joi.string().optional(),
-            countryCode: Joi.string().optional(),
             socketId: Joi.string().optional(),
             socketConnectedAt: Joi.date().optional(),
             socketStatus: Joi.string().optional(),
             firebaseToken: Joi.string().optional(),
             apnsToken: Joi.string().optional(),
             _id: Joi.string().required(),
+            userAddress: Joi.object().keys({
+                _id: Joi.string().optional(), // Include this if you want to allow updating existing addresses
+                addressLine1: Joi.string().optional(),
+                addressLine2: Joi.string().optional(),
+                landmark: Joi.string().optional(),
+                city: Joi.string().optional(),
+                state: Joi.string().optional(),
+                pincode: Joi.string().optional(),
+                phoneNumber: Joi.string().optional(),
+                addressType: Joi.string().valid('Home', 'Work', 'Other').optional(),
+                remove: Joi.boolean().optional() // To handle address removal
+            }).optional(),
+            bankAccount: Joi.object().keys({
+                _id: Joi.string().optional(), // Include this if you want to allow updating existing bank accounts
+                accountHolderName: Joi.string().optional(),
+                accountNumber: Joi.string().optional(),
+                bankName: Joi.string().optional(),
+                ifscCode: Joi.string().optional(),
+                branchName: Joi.string().optional(),
+                accountType: Joi.string().valid('Savings', 'Current').optional(),
+                remove: Joi.boolean().optional() // To handle bank account removal
+            }).optional(),
+            sellerSelectedCategories: Joi.array().items(Joi.string()).optional() // Validate category IDs
         });
+
         req.body._id = req.params._id;
         let validFields = validateSchema(req.body, schema);
         if (validFields) {
             return next();
-        };
-    }
-    catch (error) {
+        }
+    } catch (error) {
         logger.error(req.logAction, "User edit validation Error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
         return utils.sendErrorResponse({ message: __(error) }, res);
     }
 };
+
+
 
 const profile = (req, res, next) => {
     req.logAction = {

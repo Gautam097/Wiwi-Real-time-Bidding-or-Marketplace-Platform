@@ -53,13 +53,15 @@ exports.list = async (req, res) => {
             query.status = data.status;
         }
 
+        let count = await service.countData(query);
+
         const products = await service.aggregateList(query, sortByField, sortOrder, pageNo, pageSize);
 
         if (products.length === 0) {
             return utils.sendSuccessResponse({ message: __("PRODUCT_LIST_EMPTY"), data: [], count: 0 }, res);
         }
 
-        return utils.sendSuccessResponse({ message: __("PRODUCT_LIST_SUCCESS"), data: products, count: products.length }, res);
+        return utils.sendSuccessResponse({ message: __("PRODUCT_LIST_SUCCESS"), data: products, count: count }, res);
     } catch (error) {
         logger.error(req.logAction, "product list error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
         error.error_description = "product controller";
@@ -104,7 +106,7 @@ exports.personnelList = async (req, res) => {
             return utils.sendSuccessResponse({ message: __("PRODUCT_LIST_EMPTY"), data: [], count: 0 }, res);
         }
 
-        return utils.sendSuccessResponse({ message: __("PRODUCT_LIST_SUCCESS"), data: products, count: products.length }, res);
+        return utils.sendSuccessResponse({ message: __("PRODUCT_LIST_SUCCESS"), data: products, count: products.length+1 }, res);
     } catch (error) {
         logger.error(req.logAction, "product list error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
         error.error_description = "product controller";

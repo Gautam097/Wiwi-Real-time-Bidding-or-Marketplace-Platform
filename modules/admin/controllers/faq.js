@@ -6,20 +6,20 @@ const logger = require('../../../config/logger');
 exports.add = async (req, res) => {
     try {
         let data = req.body;
-        let alreadyExist = await service.findOne({ 
-            question: data.question, 
-            status: 'active' 
+        let alreadyExist = await service.findOne({
+            question: data.question,
+            status: 'active'
         });
 
-        if(alreadyExist){
+        if (alreadyExist) {
             return utils.sendErrorResponse({ message: __("FAQ_ALREADY_EXIST"), data: {} }, res);
         }
 
         data.status = "active"
 
         let result = await service.createOne(data);
-        return utils.sendSuccessResponse({ message:__("FAQ_ADD_SUCCESS"), data: result }, res);
-    } 
+        return utils.sendSuccessResponse({ message: __("FAQ_ADD_SUCCESS"), data: result }, res);
+    }
     catch (error) {
         logger.error(req.logAction, "Faq add error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
         error.error_description = "Faq controller";
@@ -49,15 +49,16 @@ exports.list = async (req, res) => {
             }, {
                 answer: { $regex: data.search || '', $options: 'i' }
             }];
-            
+
         }
-        if(data.status){
+        if (data.status) {
             obj.status = data.status
         }
-        else{
+        else {
             obj.status = 'active'
         }
         let count = await service.countData(obj);
+
         let aggregateList = await service.aggregateList(obj, sortByField, sortOrder, pageNo, pageSize);
         if (aggregateList.length == 0) {
             return utils.sendSuccessResponse({ message: __("FAQ_LIST_EMPTY"), data: [], count: 0 }, res);
@@ -74,17 +75,17 @@ exports.list = async (req, res) => {
 exports.update = async (req, res) => {
     try {
         let data = req.body;
-        
-            let faqExist = await service.findOne({_id: req.params._id });
 
-            if(!faqExist){
-                return utils.sendErrorResponse({ message: __("FAQ_DOES_NOT_EXIST"), data: {} }, res);
-            }
-      
-        let updatedResult = await service.updateById({_id: faqExist._id}, {$set: data});
+        let faqExist = await service.findOne({ _id: req.params._id });
 
-        return utils.sendSuccessResponse({ message:__("FAQ_UPDATE_SUCCESS"), data: updatedResult }, res);
-    } 
+        if (!faqExist) {
+            return utils.sendErrorResponse({ message: __("FAQ_DOES_NOT_EXIST"), data: {} }, res);
+        }
+
+        let updatedResult = await service.updateById({ _id: faqExist._id }, { $set: data });
+
+        return utils.sendSuccessResponse({ message: __("FAQ_UPDATE_SUCCESS"), data: updatedResult }, res);
+    }
     catch (error) {
         logger.error(req.logAction, "Faq update error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
         error.error_description = "Faq controller";
@@ -99,8 +100,8 @@ exports.detail = async (req, res) => {
         if (!faq) {
             return utils.sendErrorResponse({ message: __("FAQ_NOT_EXIST") });
         }
-        return utils.sendSuccessResponse({ message:__("FAQ_DETAILS_SUCCESS"), data: faq }, res);
-    } 
+        return utils.sendSuccessResponse({ message: __("FAQ_DETAILS_SUCCESS"), data: faq }, res);
+    }
     catch (error) {
         logger.error(req.logAction, "Faq detail error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
         error.error_description = "Faq controller";
@@ -119,9 +120,9 @@ exports.remove = async (req, res) => {
         }, {
             status: "deleted"
         });
-        
-        return utils.sendSuccessResponse({ message:__("FAQ_REMOVE_SUCCESS"), data: {} }, res);
-    } 
+
+        return utils.sendSuccessResponse({ message: __("FAQ_REMOVE_SUCCESS"), data: {} }, res);
+    }
     catch (error) {
         logger.error(req.logAction, "Faq remove error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
         error.error_description = "Faq controller";

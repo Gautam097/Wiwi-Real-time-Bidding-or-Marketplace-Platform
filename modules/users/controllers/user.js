@@ -25,7 +25,7 @@ exports.register = async (req, res) => {
                 { email: data.email },
                 { mobileNumber: data.mobileNumber }
             ],
-            status: { $in: ['inactive', 'deleted', 'blocked', 'active','buyer','seller','admin'] }
+            status: { $in: ['inactive', 'deleted', 'blocked', 'active', 'buyer', 'seller', 'admin'] }
         });
 
         if (userExist) {
@@ -125,7 +125,7 @@ exports.list = async (req, res) => {
         if (data.role) {
             obj.role = data.role;
         }
-         
+
         let count = await service.countData(obj);
 
         let aggregateList = await service.aggregateList(obj, sortByField, sortOrder, pageNo, pageSize);
@@ -144,7 +144,6 @@ exports.list = async (req, res) => {
 exports.edit = async (req, res) => {
     try {
         let data = req.body;
-
         let userExist = await service.findOne({ _id: req.params._id });
 
         if (!userExist) {
@@ -155,16 +154,91 @@ exports.edit = async (req, res) => {
             delete data.password;
             delete data.salt;
         }
+
+        // Handle userAddress
+        if (data.userAddress) {
+            if (data.userAddress._id) {
+                if (data.userAddress.remove) {
+                    // Remove existing address
+                    await service.findAndUpdate(
+                        { _id: userExist._id },
+                        { $pull: { userAddress: { _id: data.userAddress._id } } }
+                    );
+                } else {
+                    // Update existing address
+                    await service.findAndUpdate(
+                        { _id: userExist._id, 'userAddress._id': data.userAddress._id },
+                        { $set: { 'userAddress.$': data.userAddress } }
+                    );
+                }
+            } else {
+                // Push new address
+                await service.findAndUpdate(
+                    { _id: userExist._id },
+                    { $push: { userAddress: data.userAddress } }
+                );
+            }
+            // Remove userAddress from data to avoid overriding the whole array
+            delete data.userAddress;
+        }
+
+        // Handle bankAccounts
+        if (data.bankAccount) {
+            if (data.bankAccount._id) {
+                if (data.bankAccount.remove) {
+                    // Remove existing bank account
+                    await service.findAndUpdate(
+                        { _id: userExist._id },
+                        { $pull: { bankAccounts: { _id: data.bankAccount._id } } }
+                    );
+                } else {
+                    // Update existing bank account
+                    await service.findAndUpdate(
+                        { _id: userExist._id, 'bankAccounts._id': data.bankAccount._id },
+                        { $set: { 'bankAccounts.$': data.bankAccount } }
+                    );
+                }
+            } else {
+                // Push new bank account
+                await service.findAndUpdate(
+                    { _id: userExist._id },
+                    { $push: { bankAccounts: data.bankAccount } }
+                );
+            }
+            // Remove bankAccount from data to avoid overriding the whole array
+            delete data.bankAccount;
+        }
+
+          // Handle sellerSelectedCategories
+        //   if (data.sellerSelectedCategories) {
+        //     await service.findAndUpdate(
+        //         { _id: userExist._id },
+        //         { $addToSet: { sellerSelectedCategories: { $each: data.sellerSelectedCategories } } }
+        //     );
+        //     // Remove sellerSelectedCategories from data to avoid overriding the whole array
+        //     delete data.sellerSelectedCategories;
+        // }
+
+         // Handle sellerSelectedCategories
+         if (data.sellerSelectedCategories) {
+            // Replace existing sellerSelectedCategories with new ones
+            await service.findAndUpdate(
+                { _id: userExist._id },
+                { $set: { sellerSelectedCategories: data.sellerSelectedCategories } }
+            );
+            // Remove sellerSelectedCategories from data to avoid overriding the whole array
+            delete data.sellerSelectedCategories;
+        }
+
         const user = await service.findAndUpdate({ _id: userExist._id }, { $set: data });
 
         return utils.sendSuccessResponse({ message: __("PROFILE_UPDATE_SUCCESS"), data: user }, res);
-    }
-    catch (error) {
+    } catch (error) {
         logger.error(req.logAction, "User edit error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
         error.error_description = "User edit controller";
         utils.sendErrorResponse(error, res);
     }
-}
+};
 
 exports.logout = async (req, res) => {
     try {
@@ -658,7 +732,7 @@ exports.detailsForAdmin = async (req, res) => {
         let response = {
             details: userDetail,
         }
-        if(userDetail.role === "Buyer"){
+        if (userDetail.role === "Buyer") {
             let [products, orders, transactions] = await Promise.all([
                 productService.find({ buyer: userDetail._id }),
                 orderService.find({ buyer: userDetail._id }),
@@ -668,7 +742,7 @@ exports.detailsForAdmin = async (req, res) => {
             response.orders = orders;
             response.transactions = transactions;
         }
-        else if(userDetail.role === "Seller"){
+        else if (userDetail.role === "Seller") {
             let [orders, transactions] = await Promise.all([
                 orderService.find({ seller: userDetail._id }),
                 transactionService.find({ user: userDetail._id }),

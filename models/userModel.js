@@ -22,6 +22,14 @@ let userSchema = mongoose.Schema(
         }],
         role: { type: String, enum: ['Buyer', 'Seller', 'Admin'], default: null },
         authToken: { type: String, default: null },
+        bankAccounts: [{
+            accountHolderName: { type: String, default: null },
+            accountNumber: { type: String, default: null },
+            bankName: { type: String, default: null },
+            ifscCode: { type: String, default: null },
+            branchName: { type: String, default: null },
+            accountType: { type: String, enum: ['Savings', 'Current', 'Salary', 'Fixed'], default: 'Savings' }
+        }],
         country: { type: String, default: null },
         userLocation: { type: { type: String, enum: ['Point'], default: "Point" }, coordinates: { type: [Number], default: [0, 0] } },
         status: { type: String, enum: ['inactive', 'active', 'blocked', 'deleted'], default: 'active' },
