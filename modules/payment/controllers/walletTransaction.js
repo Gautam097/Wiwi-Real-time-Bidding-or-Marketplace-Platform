@@ -137,17 +137,17 @@ exports.list = async (req, res) => {
         }
 
         // Log the query object to debug
-        console.log('Query Object:', JSON.stringify(obj, null, 2));
+        // console.log('Query Object:', JSON.stringify(obj, null, 2));
 
         // Count the total number of documents matching the query
         const count = await walletTransactionService.countData(obj);
 
-        console.log("Total count of payment history are ===========>>>>",count);
+        // console.log("Total count of payment history are ===========>>>>",count);
 
         // Retrieve the list of transactions with pagination and sorting
         const aggregateList = await walletTransactionService.aggregateList(obj, sortByField, sortOrder, pageNo, pageSize);
 
-        console.log('Aggregate List of payment History:===============>>>>', aggregateList);
+        // console.log('Aggregate List of payment History:===============>>>>', aggregateList);
 
         if (aggregateList.length === 0) {
             return utils.sendSuccessResponse({ message: __("TRANSACTION_LIST_EMPTY"), data: [], totalcount: 0 }, res);
@@ -160,8 +160,6 @@ exports.list = async (req, res) => {
         return utils.sendErrorResponse(error, res);
     }
 };
-
-//personnelTransactionList
 
 exports.personnelTransactionList = async (req, res) => {
     try {

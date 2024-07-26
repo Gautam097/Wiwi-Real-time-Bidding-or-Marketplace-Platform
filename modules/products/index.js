@@ -1,6 +1,6 @@
 const express = require('express');
 const router = express.Router();
-const { authenticate, authenticateBuyer, authenticateAdmin } = require('../../middleware/authentication');
+const { authenticate, authenticateBuyer, authenticateAdmin, authenticateSeller } = require('../../middleware/authentication');
 
 const productValidators = require('./validators/product');
 const productControllers = require('./controllers/product');
@@ -16,5 +16,6 @@ router.post('/buyer-product-list', authenticateBuyer, productValidators.personal
 
 router.post('/current-past-products', authenticateBuyer, productControllers.currentAndPastProductListing);
 
+router.post ('/listSelectedCategoryProduct', authenticateSeller,productControllers.selectedCategoryProduct);
 
 module.exports = router;

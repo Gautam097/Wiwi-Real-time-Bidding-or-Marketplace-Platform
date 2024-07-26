@@ -2,6 +2,7 @@
 const utils = require('../../../utils/globals');
 const service = require('../services/product');
 const orderService = require('../../order/services/order');
+const userService = require('../../users/services/user');
 const logger = require('../../../config/logger');
 
 exports.add = async (req, res) => {
@@ -69,7 +70,65 @@ exports.list = async (req, res) => {
     }
 };
 
-// I have to make product listing for specific user :::::::
+exports.selectedCategoryProduct = async (req, res) => {
+    try {
+        let data = req.body;
+        let userId = req.seller._id;
+
+        // Fetch the user details to get sellerSelectedCategories
+        let user = await userService.findOne({ _id: userId });
+
+        if (!user) {
+            return utils.sendErrorResponse({ message: __("USER_NOT_FOUND"), data: {} }, res);
+        }
+
+        const sellerSelectedCategories = user.sellerSelectedCategories;
+
+        var pageSize = parseInt(data.limit) || 10;
+        var sortByField = data.orderBy || "createdAt";
+        var sortOrder = parseInt(data.order) || -1;
+        var pageNo = parseInt(data.pageNo) || 1;
+
+        let query = {};
+
+        // If sellerSelectedCategories is not empty, filter by categories
+        if (sellerSelectedCategories && sellerSelectedCategories.length > 0) {
+            // console.log("our sellerSelectedCategories length are =======>>>",sellerSelectedCategories.length);
+            query.categoryId = { $in: sellerSelectedCategories };
+        }
+
+        if (data.fieldName && data.fieldValue) {
+            query[data.fieldName] = { $regex: data.fieldValue || '', $options: 'i' };
+        }
+
+        if (data.search) {
+            data.search = data.search.trim();
+            query['$or'] = [
+                { description: { $regex: data.search || '', $options: 'i' } },
+                { details: { $regex: data.search || '', $options: 'i' } },
+                { 'category.name': { $regex: data.search || '', $options: 'i' } }
+            ];
+        }
+
+        if (data.status) {
+            query.status = data.status;
+        }
+
+        let count = await service.countData(query);
+
+        let aggregateList = await service.aggregateList(query, sortByField, sortOrder, pageNo, pageSize);
+
+        if (aggregateList.length == 0) {
+            return utils.sendSuccessResponse({ message: __("SELECTED_PRODUCT_LIST_EMPTY"), data: [], count: 0 }, res);
+        }
+
+        return utils.sendSuccessResponse({ message: __("SELECTED_PRODUCT_LIST_SUCCESS"), data: aggregateList, count: count }, res);
+    } catch (error) {
+        logger.error(req.logAction, "selectd category Product list error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
+        error.error_description = "Product controller";
+        return utils.sendErrorResponse(error, res);
+    }
+};
 
 exports.personnelList = async (req, res) => {
     try {
@@ -101,7 +160,7 @@ exports.personnelList = async (req, res) => {
         }
 
         const products = await service.aggregateList(query, sortByField, sortOrder, pageNo, pageSize);
-
+        selectedCategoryProduct
         if (products.length === 0) {
             return utils.sendSuccessResponse({ message: __("PRODUCT_LIST_EMPTY"), data: [], count: 0 }, res);
         }

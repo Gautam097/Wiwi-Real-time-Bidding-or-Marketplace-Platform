@@ -65,7 +65,7 @@
 	"ORDER_LIST_EMPTY": "Order list are Empty",
 	"YOUR_BIDS_ALREADY_PROCESSED_AND_STATUS_IS_inProgress": "Your Bid Status is inProgress",
 	"ORDER_LIST_SUCCESS": "Order List Successfully",
-	"ORDER_DETAILS_SUCCESS": "Order Details Success",
+	"ORDER_DETAILS_SUCCESS": "Details of Orders",
 	"PAYMENT_SETTING_UPDATED_SUCCESSFULLY": "Payment Setting Updated Successfully",
 	"SETTINGS_UPDATE_SUCCESS": "Setting updated Successfully",
 	"PRODUCT_LIST_WHICH_YOU_ADDED": "Product list which you Added",
@@ -93,6 +93,8 @@
 	"categoryName is not allowed to be empty": "Please Select Category !!",
 	"ORDER_STATUS_UPDATED_SUCCESS": "Order Status Changed Successfully",
 	"expectedDeliveryDate is not allowed to be empty": "Please Fill ExpectedDeliveryDate !!",
-	"TRANSACTION_HISTORY_LIST_SUCCESS": "TRANSACTION_HISTORY_LIST_SUCCESS",
-	"userAddress is not allowed": "userAddress is not allowed"
+	"TRANSACTION_HISTORY_LIST_SUCCESS": "Your Transaction History",
+	"userAddress is not allowed": "Give the correct format of User Address",
+	"SELECTED_PRODUCT_LIST_EMPTY": "Selected product List are Empty!!",
+	"SELECTED_PRODUCT_LIST_SUCCESS": "Selected Product List Successfully"
 }
