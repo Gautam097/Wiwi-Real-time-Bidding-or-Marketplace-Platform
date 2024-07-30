@@ -3,6 +3,7 @@ const { validateSchema } = require('../../../validators/validator');
 const logger = require('../../../config/logger');
 const utils = require('../../../utils/globals');
 const { objectId } = require('../../users/validators/custom.validation');
+const { messaging } = require('firebase-admin');
 
 
 const list = (req, res, next) => {
@@ -140,10 +141,35 @@ const updateWalletWithDraw = (req, res, next) => {
     }
 };
 
+const payWithWalletValidate = (req,res, next)=>{
+    req.logAction = {
+        uuid : req.uuid,
+        apiModule: "payment",
+        apiHandler: "payWithWallet",
+    };
+    try{
+        logger.info(req.logAction, { REQUEST_BODY: req.body, PATH_PARAMS: req.params});
+        const schema = Joi.object.keys({
+
+        });
+
+        let validFields = validateSchema(req.params, schema);
+
+        if(validFields){
+            return next();
+        }
+    }
+    catch(error){
+        logger.error(req.logAction, "payWith Inbuilt Wallet", "ERROR"+ ":"+ error.message, "STACK"+":" + error.stack);
+        return utils.sendErrorResponse({message: __(error)}, res);
+    }
+}
+
 module.exports = {
     list,
     detail,
     remove,
     withDrawRequest,
-    updateWalletWithDraw
+    updateWalletWithDraw,
+    payWithWalletValidate
 };

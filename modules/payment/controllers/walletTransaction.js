@@ -2,6 +2,8 @@
 const utils = require('../../../utils/globals');
 const walletTransactionService = require('../services/walletTransaction');
 const userService = require('../../users/services/user');
+const bidService = require('../../bids/services/bids');
+const orderService = require('../../order/services/order');
 const logger = require('../../../config/logger');
 
 exports.createWithdrawalRequest = async (req, res) => {
@@ -37,7 +39,7 @@ exports.createWithdrawalRequest = async (req, res) => {
     }
     catch (error) {
         logger.error(req.logAction, "WithDrawal Request Creation error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
-        error.error_description = "WalletTransaction controller";
+        error.error_description = "Wallet Transaction controller";
         return utils.sendErrorResponse(error, res);
     }
 }
@@ -75,7 +77,7 @@ exports.updateWithDrawalRequest = async (req, res) => {
         if (updatedTransaction && status === 'APPROVED') {
             const withdrawAmount = updatedTransaction.amount;
 
-            // Fetch the user data
+            // Fetch the user dataseller
             const userData = await userService.findOne({ _id: updatedTransaction.user });
             const userCurrentBalance = userData.walletBalance;
 
@@ -88,14 +90,14 @@ exports.updateWithDrawalRequest = async (req, res) => {
             );
         }
 
-        const successMessage = status === 'APPROVED'
+        const successMessage = statusellers === 'APPROVED'
             ? __("WITHDRAWAL_REQUEST_APPROVED_SUCCESSFULLY")
             : __("WITHDRAWAL_REQUEST_REJECTED_SUCCESSFULLY");
 
         return utils.sendSuccessResponse({ message: successMessage, data: updatedTransaction }, res);
     } catch (error) {
         logger.error(req.logAction, "Withdrawal Request Update error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
-        error.error_description = "WalletTransaction controller";
+        error.error_description = "Wallet Transaction controller";
         return utils.sendErrorResponse(error, res);
     }
 };
@@ -129,7 +131,7 @@ exports.list = async (req, res) => {
             obj.status = data.status;
         }
 
-        // Filter by type
+        // Filter by typeseller
         if (data.type) {
             obj.type = data.type;
         } else if (!data.type && !data.search) {
@@ -150,7 +152,7 @@ exports.list = async (req, res) => {
         // console.log('Aggregate List of payment History:===============>>>>', aggregateList);
 
         if (aggregateList.length === 0) {
-            return utils.sendSuccessResponse({ message: __("TRANSACTION_LIST_EMPTY"), data: [], totalcount: 0 }, res);
+            return utils.sendSuccesssellerResponse({ message: __("TRANSACTION_LIST_EMPTY"), data: [], totalcount: 0 }, res);
         }
 
         return utils.sendSuccessResponse({ message: __("TRANSACTION_LIST_SUCCESS"), data: aggregateList, count: count }, res);
@@ -206,7 +208,7 @@ exports.personnelTransactionList = async (req, res) => {
         return utils.sendSuccessResponse({ message: __("TRANSACTION_HISTORY_LIST_SUCCESS"), data: transactionHistory, count: transactionHistory.length + 1 }, res);
     } catch (error) {
         logger.error(req.logAction, "Transaction History list error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
-        error.error_description = "Transaction Histroy controller";
+        error.error_description = "Wallet Transaction Histroy controller";
         return utils.sendErrorResponse(error, res);
     }
 };
@@ -223,7 +225,149 @@ exports.detail = async (req, res) => {
     }
     catch (error) {
         logger.error(req.logAction, "Transactions detail error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
-        error.error_description = "Transactions controller";
+        error.error_description = "Wallet Transactions controller";
         return utils.sendErrorResponse(error, res);
     }
 }
+
+// exports.payWithWallet = async (req, res) => {
+//     try {
+//         // Find the bid
+//         const bid = await bidService.findOne({ _id: req.params._bidID });
+
+//         // Check if the bid status is accepted
+//         if (bid.status !== "accepted") {
+//             return utils.sendErrorResponse({ message: __("BID_NOT_ACCEPTED"), data: {} }, res);
+//         }
+
+//         // Find the user
+//         const buyer = await userService.findOne({ _id: req.buyer._id });
+//         const seller = await userService.findOne({ _id: bid.bidder });
+
+//         // Check if user exists and has sufficient wallet balance
+//         if (!buyer || buyer.walletBalance < bid.bidAmount) {
+//             return utils.sendErrorResponse({ message: __("YOU_HAVE_INSUFFICIENT_BALANCE"), data: {} }, res);
+//         }
+
+//         // Calculate the new wallet balance
+//         const buyerBalance = buyer.walletBalance - bid.bidAmount;
+//         const sellerBalance = seller.walletBalance + bid.bidAmount;
+
+//         // Update the user's wallet balance
+//         const deductAmount = await userService.findAndUpdate({ _id: req.buyer._id }, {
+//             $set: {
+//                 walletBalance: buyerBalance
+//             }
+//         });
+
+//         const addAmount = await userService.findAndUpdate({ _id: seller._id }, {
+//             $set: {
+//                 walletBalance: sellerBalance
+//             }
+//         })
+
+//         let updatedOrderStatus = {};
+//         if (deductAmount && addAmount) {
+//             updatedOrderStatus = await orderService.findAndUpdate({ _id: bid.order }, {
+//                 $set: {
+//                     status: "confirmed"
+//                 }
+//             })
+//         }
+
+//         return utils.sendSuccessResponse({ message: __("PAYMENT_SUCCESSFUL_ORDER_CONFIRMED"), data: updatedOrderStatus }, res);
+
+//     } catch (error) {
+//         logger.error(req.logAction, "PayWith inbuilt wallet Error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
+//         error.error_description = "Wallet Transactions controller";
+//         return utils.sendErrorResponse(error, res);
+//     }
+// }
+
+// exports.payWithWallet = async (req, res) => {
+//     try {
+//         // Find the bid
+//         const bid = await bidService.findOne({ _id: req.params._bidID });
+
+//         // Check if the bid status is accepted
+//         if (bid.status !== "accepted") {
+//             return utils.sendErrorResponse({ message: __("BID_NOT_ACCEPTED"), data: {} }, res);
+//         }
+
+//         // Find the buyer and seller
+//         const [buyer, seller] = await Promise.all([
+//             userService.findOne({ _id: req.buyer._id }),
+//             userService.findOne({ _id: bid.bidder })
+//         ]);
+
+//         // Check if buyer exists and has sufficient wallet balance
+//         if (!buyer || buyer.walletBalance < bid.bidAmount) {
+//             return utils.sendErrorResponse({ message: __("YOU_HAVE_INSUFFICIENT_BALANCE"), data: {} }, res);
+//         }
+
+//         // Calculate the new wallet balances
+//         const buyerBalance = buyer.walletBalance - bid.bidAmount;
+//         const sellerBalance = seller.walletBalance + bid.bidAmount;
+
+//         // 
+//         const [updatedBuyer, updatedSeller, updatedOrderStatus] = await Promise.all([
+//             userService.findAndUpdate({ _id: req.buyer._id }, { $set: { walletBalance: buyerBalance } }),
+//             userService.findAndUpdate({ _id: seller._id }, { $set: { walletBalance: sellerBalance } }),
+//             orderService.findAndUpdate({ _id: bid.order }, { $set: { status: "confirmed" } })
+//         ]);
+
+//         return utils.sendSuccessResponse({
+//             message: __("PAYMENT_SUCCESSFUL_ORDER_CONFIRMED"),
+//             data: {
+//                 buyerBalance: updatedBuyer.walletBalance,
+//                 sellerBalance: updatedSeller.walletBalance,
+//                 orderStatus: updatedOrderStatus.status
+//             }
+//         }, res);
+//     } catch (error) {
+//         logger.error(req.logAction, "PayWith inbuilt wallet Error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
+//         error.error_description = "Wallet Transactions controller";
+//         return utils.sendErrorResponse(error, res);
+//     }
+// };
+
+exports.payWithWallet = async (req, res) => {
+    try {
+        // Find the bid
+        const bid = await bidService.findOne({ _id: req.params._bidID });
+
+        // Check if the bid status is accepted
+        if (bid.status !== "accepted") {
+            return utils.sendErrorResponse({ message: __("BID_NOT_ACCEPTED"), data: {} }, res);
+        }
+
+        // Find the buyer
+        const buyer = await userService.findOne({ _id: req.buyer._id });
+
+        // Check if the buyer exists and has sufficient wallet balance
+        if (!buyer || buyer.walletBalance < bid.bidAmount) {
+            return utils.sendErrorResponse({ message: __("YOU_HAVE_INSUFFICIENT_BALANCE"), data: {} }, res);
+        }
+
+        // Calculate the new wallet balance
+        const buyerBalance = buyer.walletBalance - bid.bidAmount;
+
+        // Update the buyer's wallet balance and order status
+        const [updatedBuyer, updatedOrderStatus] = await Promise.all([
+            userService.findAndUpdate({ _id: req.buyer._id }, { $set: { walletBalance: buyerBalance } }),
+            orderService.findAndUpdate({ _id: bid.order }, { $set: { status: "confirmed" } })
+        ]);
+
+        return utils.sendSuccessResponse({
+            message: __("PAYMENT_SUCCESSFUL_ORDER_CONFIRMED"),
+            data: {
+                buyerBalance: updatedBuyer.walletBalance,
+                orderStatus: updatedOrderStatus.status
+            }
+        }, res);
+    } catch (error) {
+        logger.error(req.logAction, "PayWith inbuilt wallet Error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
+        error.error_description = "Wallet Transactions controller";
+        return utils.sendErrorResponse(error, res);
+    }
+};

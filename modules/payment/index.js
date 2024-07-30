@@ -23,4 +23,11 @@ router.get('/detail/:_id', authenticateAdmin, walletTransactionValidators.detail
 // I have to create a list of transaction history of specific user that is login as buyer or seller in app
 router.post('/personnel-transaction-list', authenticate, walletTransactionControllers.personnelTransactionList);
 
+// I have to create a api when buyer accepts any bids then he have to payment through his inbuilt wallet then updation its payment.
+
+// firstly I have to check order or bid accepting price then we have to to check in buyer wallet whether
+// its wallet contains such amount or not if not then invalid if yess then deduct amount update order status.
+
+router.post('/payWithWallet/:_bidID', authenticateBuyer, walletTransactionValidators.payWithWalletValidate, walletTransactionControllers.payWithWallet);
+
 module.exports = router;
