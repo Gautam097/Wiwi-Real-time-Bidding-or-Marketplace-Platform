@@ -3,7 +3,9 @@ const utils = require('../../../utils/globals');
 const bidService = require('../services/bids');
 const productService = require('../../products/services/product');
 const orderService = require('../../order/services/order');
+const userService = require('../../users/services/user');
 const logger = require('../../../config/logger');
+const { sendBidReceivedNotification, sendBidAcceptedNotification, sendBidRejectedNotification } = require('../../notification/services/notificationServices');
 
 // Function for API for Sellers to Place Bids
 exports.sellerPlaceBids = async (req, res) => {
@@ -43,6 +45,13 @@ exports.sellerPlaceBids = async (req, res) => {
         // Update only the bids field of the product
         const updatedProductBidders = await productService.findAndUpdate({ _id: product._id }, { $push: { bids: bid._id } });
         console.log("updated product bidder ==========================>", updatedProductBidders);
+
+        // Send notification to the buyer about the new bid
+        const buyer = await userService.findOne({ _id: product.buyer });
+        if (buyer && buyer.firebaseToken) {
+            // Send the notification
+            await sendBidReceivedNotification(buyer.firebaseToken, bid._id, product, data.bidAmount, product.buyer, req.seller._id);
+        }
 
         return utils.sendSuccessResponse({ message: __("YOUR_BIDS_PLACED_SUCCESFULLY"), data: bid }, res);
     }
@@ -89,6 +98,13 @@ exports.buyerAcceptBids = async (req, res) => {
         // Update product's buyer
         await productService.findAndUpdate({ _id: product._id }, { $set: { buyer: buyer._id } })
 
+        // Fetch the seller's details to send the notification
+        const sellerUser = await userService.findOne({ _id: seller._id });
+        if (sellerUser && sellerUser.firebaseToken) {
+            // Send the notification to the seller
+            await sendBidAcceptedNotification(sellerUser.firebaseToken, bid._id, seller._id, buyer._id);
+        }
+
         return utils.sendSuccessResponse({ message: __("BID_ACCEPTED_AND_ORDER_CREATED"), data: order }, res);
     }
     catch (error) {
@@ -103,8 +119,7 @@ exports.buyerRejectBids = async (req, res) => {
     try {
         const bid = await bidService.findOne(
             {
-                _id: req.params._id,
-                receiver: req.buyer._id
+                _id: req.params._id
             }
         );
         // console.log("our bid is here ===========>>>", bid);
@@ -125,6 +140,13 @@ exports.buyerRejectBids = async (req, res) => {
         }
 
         await bidService.findAndUpdate({ _id: bid._id }, { $set: { status: 'rejected' } });
+
+        // Fetch the seller's details to send the notification
+        const sellerUser = await userService.findOne({ _id: bid.bidder });
+        if (sellerUser && sellerUser.firebaseToken) {
+            // Send the notification to the seller
+            await sendBidRejectedNotification(sellerUser.firebaseToken, bid._id, sellerUser._id, req.buyer._id);
+        }
 
         return utils.sendSuccessResponse({ message: __("BIDS_REJECTED"), data: {} }, res);
     }

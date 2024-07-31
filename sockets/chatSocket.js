@@ -4,7 +4,8 @@ const chatMessageServices = require('../modules/chat/services/chatMessage');
 const UserService = require('../modules/users/services/user');
 const ChatService = require('../modules/chat/services/chat');
 const utils = require('../utils/globals');
-const Push = require('../utils/pushNotification')
+const Push = require('../utils/pushNotification');
+const { sendChatNotification, sendBidAcceptedNotification } = require('../modules/notification/services/notificationServices');
 
 module.exports = function (socket) {
     socket.on("sendMessage", async function (data, acknowledgement) {
@@ -43,16 +44,21 @@ module.exports = function (socket) {
             io.to(data.receiver.toString()).emit("getMessage", msg);
 
             // Send push notification if receiver is not joined
+            // const receiverData = await UserService.findOne({ _id: data.receiver });
 
-            const receiverData = await UserService.findOne({ _id: data.receiver });
+            // if (receiverData && !receiverData.socketStatus == 'yes') {
+            //     const fcmData = {
+            //         message: data.message,
+            //         type: "newMessage"
+            //     };
 
-            if (receiverData && !receiverData.socketStatus == 'yes') {
-                const fcmData = {
-                    message: data.message,
-                    type: "newMessage"
-                };
+            //     Push.sendPushToAll(receiverData.firebaseToken, "New Message", data.message, fcmData);
+            // }
 
-                Push.sendPushToAll(receiverData.firebaseToken, "New Message", data.message, fcmData);
+            // Send a push notification
+            const user = await UserService.findOne({ _id: data.receiver });
+            if (user && user.firebaseToken && !socketStatus === 'yes') { // Check if the user has an FCM token
+                await sendChatNotification(user.firebaseToken, data.message, data.receiver, data.sender);
             }
 
             acknowledgement(msg);
@@ -112,24 +118,17 @@ module.exports = function (socket) {
                 buyerAddress: data.buyerAddress
             };
 
-            // const chatexist = await chatMessageServices.findOne({
-            //     sender: data.sender,
-            //     message: data.message,
-            //     type: 'text'
-            // })
-
-            // const newBid = await chatMessageServices.updateById({ chatId: chatexist._id }, {
-            //     $set: {
-            //         sender: data.sender,
-            //         message: data.message,
-            //         type: 'Bid'
-            //     }
-            // });
-
             const savedOrder = await OrderService.createOne(newOrder);
 
             socket.to(data.buyerId.toString()).emit("orderCreated", savedOrder);
             socket.to(data.sellerId.toString()).emit("orderCreated", savedOrder);
+
+            // Fetch seller's user information
+            const seller = await UserService.findOne({ _id: data.sellerId }); // Replace with actual method to find user
+            if (seller && seller.firebaseToken) {
+                // Send bid acceptance push notification to the seller
+                await sendBidAcceptedNotification(seller.firebaseToken, savedOrder.orderID, data.sellerId, data.buyerId);
+            }
 
             acknowledgement(savedOrder);
         } catch (error) {

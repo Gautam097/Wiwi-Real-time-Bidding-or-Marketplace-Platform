@@ -1,7 +1,8 @@
-var admin = require("firebase-admin");
-
-var serviceAccount = require("../../../config/firebase");
+const admin = require('firebase-admin');
+const serviceAccount = require("../../../config/firebase");
 
 admin.initializeApp({
-  credential: admin.credential.cert(serviceAccount)
+  credential: admin.credential.cert(serviceAccount),
 });
+
+module.exports = admin;
