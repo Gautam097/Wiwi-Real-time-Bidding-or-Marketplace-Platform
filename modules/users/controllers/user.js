@@ -451,6 +451,7 @@ exports.verifyCode = async (req, res) => {
         let updateObj = {
             OTP: null,
             OTPExp: null,
+            firebaseToken : data.firebaseToken
         }
         if (user.status === "pending") {
             updateObj.status = "active"

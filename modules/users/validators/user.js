@@ -178,7 +178,7 @@ const sendVerificationCode = (req, res, next) => {
     try {
         logger.info(req.logAction, { REQUEST_BODY: req.body });
         const schema = Joi.object().keys({
-            mobileNumber: Joi.string().required(),
+            mobileNumber: Joi.string().required()
         });
         let validFields = validateSchema(req.body, schema);
         if (validFields) {
@@ -247,6 +247,7 @@ const verifyCode = (req, res, next) => {
         const schema = Joi.object().keys({
             OTP: Joi.string().required(),
             mobileNumber: Joi.string().required(),
+            firebaseToken : Joi.string().optional(),
 
         });
         let validFields = validateSchema(req.body, schema);
