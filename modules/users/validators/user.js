@@ -39,8 +39,8 @@ const register = (req, res, next) => {
         const schema = Joi.object().keys({
             name: Joi.string().required(),
             email: Joi.string().required().email(),
-            password: Joi.string().required().custom(password),
-            confirmPassword: Joi.string().required().custom(password),
+            password: Joi.string().optional().custom(password),
+            confirmPassword: Joi.string().optional().custom(password),
             mobileNumber: Joi.string().required(),
             role: Joi.string().optional(),
             countryCode: Joi.string().optional(),
@@ -71,8 +71,6 @@ const list = (req, res, next) => {
             limit: Joi.number().required(),
             orderBy: Joi.string().required(),
             order: Joi.number().required(),
-            fieldName: Joi.string().allow(null, '').optional(),
-            fieldValue: Joi.string().allow(null, '').optional(),
             status: Joi.string().allow(null, '').optional(),
             role: Joi.string().allow(null, '').optional(),
         });

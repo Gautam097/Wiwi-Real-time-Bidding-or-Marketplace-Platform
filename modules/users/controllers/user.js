@@ -37,14 +37,14 @@ exports.register = async (req, res) => {
         }
 
         // Check if passwords match
-        if (data.password !== data.confirmPassword) {
-            return utils.sendErrorResponse({ message: __("PASSWORD_AND_CONFIRM_PASSWORD_NOT_MATCHED"), data: {} }, res);
-        }
+        // if (data.password !== data.confirmPassword) {
+        //     return utils.sendErrorResponse({ message: __("PASSWORD_AND_CONFIRM_PASSWORD_NOT_MATCHED"), data: {} }, res);
+        // }
 
         // Hash the password
-        let getHash = await utils.hashPassword(data.password);
-        data.password = getHash.hashedPassword;
-        data.salt = getHash.salt;
+        // let getHash = await utils.hashPassword(data.password);
+        // data.password = getHash.hashedPassword;
+        // data.salt = getHash.salt;
 
         // Create the new user
         let user = await service.createOne(data);
