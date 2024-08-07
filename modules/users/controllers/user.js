@@ -394,7 +394,7 @@ exports.sendVerificationCode = async (req, res) => {
         }
 
         let OTP = utils.generateOTP(4);
-        console.log("our 4 digit otp is ====>>>", OTP);
+        // console.log("our 4 digit otp is ====>>>", OTP);
         let exptime = new Date();
         exptime.setMinutes(exptime.getMinutes() + 5);
 
@@ -448,10 +448,14 @@ exports.verifyCode = async (req, res) => {
                 return utils.sendErrorResponse({ message: __("VERIFICATION_CODE_EXPIRED"), data: {} }, res);
             }
         }
+        const token = await utils.generateToken(user);
+
         let updateObj = {
             OTP: null,
             OTPExp: null,
-            firebaseToken : data.firebaseToken
+            firebaseToken : data.firebaseToken,
+            authToken: token, 
+            loginDateTime: Date.now()
         }
         if (user.status === "pending") {
             updateObj.status = "active"
@@ -523,7 +527,7 @@ exports.resendCode = async (req, res) => {
 
         let otpExpTime = new Date();
         otpExpTime.setMinutes(otpExpTime.getMinutes() + 5);
-        console.log("otpExpTime =========>>>", otpExpTime);
+        // console.log("otpExpTime =========>>>", otpExpTime);
 
         let updatedUser = await service.findAndUpdate(
             { _id: user._id },
@@ -540,7 +544,7 @@ exports.resendCode = async (req, res) => {
         const smsResponse = await sendTwilioMessage(data.mobileNumber, user.countryCode, message);
 
         if (smsResponse.status) {
-            console.log("our sms response status is ==============>>>>>", smsResponse.status);
+            // console.log("our sms response status is ==============>>>>>", smsResponse.status);
 
             return utils.sendSuccessResponse({ message: __("OTP_SENT_SUCCESSFULLY"), data: updatedUser }, res);
         } else {
