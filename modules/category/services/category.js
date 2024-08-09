@@ -47,7 +47,7 @@ module.exports = {
                     as: 'subCategoryDetails'
                 }
             },
-            { $unwind: { path: "$subCategoryDetails", preserveNullAndEmptyArrays: true } }
+            // { $unwind: { path: "$subCategoryDetails", preserveNullAndEmptyArrays: true } }
         ]);
     },
     fetchCategoriesWithPagination: async (query, sortByField, sortOrder, pageNo, pageSize) => {

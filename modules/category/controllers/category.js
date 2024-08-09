@@ -15,8 +15,7 @@ exports.add = async (req, res) => {
         });
 
         if (categoryExist) {
-            let catStatus = categoryExist.status;
-            return utils.sendErrorResponse({ message: __(`CATEGORY_ALREADY_EXIST_AND_STATUS_IS_${catStatus.toUpperCase()}`), data: {} }, res);
+            return utils.sendErrorResponse({ message: __(`CATEGORY_ALREADY_EXIST`), data: {} }, res);
         }
 
         data.parentId = data.parentDetails;

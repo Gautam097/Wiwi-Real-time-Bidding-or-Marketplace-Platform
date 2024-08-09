@@ -1,6 +1,6 @@
 const express = require('express');
 const router = express.Router();
-const { authenticate, authenticateBuyer, authenticateAdmin, authenticateSeller } = require('../../middleware/authentication');
+const { authenticate, authenticateBuyer, authenticateSeller } = require('../../middleware/authentication');
 
 const productValidators = require('./validators/product');
 const productControllers = require('./controllers/product');
