@@ -40,49 +40,61 @@ exports.add = async (req, res) => {
     }
 }
 
-exports.listWithPopulated = async (req, res) => {
+exports.listByParentId = async (req, res) => {
     try {
-        let data = req.body;
+        const data = req.body;
 
-        var pageSize = data.limit || 10;
-        var sortByField = data.orderBy || "createdAt";
-        var sortOrder = data.order || -1;
-        var pageNo = data.pageNo || 1;
+        // Pagination and sorting
+        const pageSize = data.limit || 10;
+        const sortByField = data.orderBy || "createdAt";
+        const sortOrder = data.order || -1;
+        const pageNo = data.pageNo || 1;
 
+        // Query object to filter data
         let obj = {};
 
+        // Add parentId to the query object
+        if (data.parentId) {
+            obj.parentId = data.parentId;
+        } 
+
+        // Additional filters
         if (data.fieldName && data.fieldValue) {
             obj[data.fieldName] = { $regex: data.fieldValue || '', $options: 'i' };
         }
 
         if (data.search) {
             data.search = data.search.trim();
-            obj['$or'] = [{
-                name: { $regex: data.search || '', $options: 'i' }
-            },
-            {
-                status: { $regex: data.search || '', $options: 'i' }
-            }];
+            obj['$or'] = [
+                { name: { $regex: data.search || '', $options: 'i' } },
+                { status: { $regex: data.search || '', $options: 'i' } }
+            ];
         }
 
-        if (data.status) {
-            obj.status = data.status;
-        }
+        // Filter by status, default to 'active'
+        obj.status = data.status || 'active';
 
-        let count = await service.countData(obj);
-        let aggregateList = await service.aggregateList(obj, sortByField, sortOrder, pageNo, pageSize);
+        // Count matching documents
+        const count = await service.countData(obj);
 
+        // Fetch the list of documents with pagination and sorting
+        const aggregateList = await service.aggregateList(obj, sortByField, sortOrder, pageNo, pageSize);
 
-        if (aggregateList.length == 0) {
+        // If no documents found, return an empty list
+        if (aggregateList.length === 0) {
             return utils.sendSuccessResponse({ message: __("CATEGORY_LIST_EMPTY"), data: [], count: 0 }, res);
         }
-        return utils.sendSuccessResponse({ message: __("CATEGORY_LIST_SUCCESS"), data: aggregateList, count: count }, res);
+
+        // Return the list of documents with the count
+        return utils.sendSuccessResponse({ message: __("CATEGORY_LIST_SUCCESS"), data: aggregateList, count }, res);
     } catch (error) {
-        logger.error(req.logAction, "category list error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
-        error.error_description = "category controller";
+        // Log the error and return an error response
+        logger.error(req.logAction, "list by parentId error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
+        error.error_description = "listByParentId controller";
         return utils.sendErrorResponse(error, res);
     }
 };
+
 
 exports.list = async (req, res) => {
     try {
@@ -111,7 +123,6 @@ exports.list = async (req, res) => {
 
         obj.status = data.status || 'active';
 
-        // I have to make it parentId == null 
         if (data.parentId == null){
             obj.parentId = null
         }
