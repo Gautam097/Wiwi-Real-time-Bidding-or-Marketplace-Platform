@@ -109,11 +109,11 @@ exports.list = async (req, res) => {
             }];
         }
 
-        if (data.status) {
-            obj.status = data.status;
-        }
-        else {
-            obj.status = 'active'
+        obj.status = data.status || 'active';
+
+        // I have to make it parentId == null 
+        if (data.parentId == null){
+            obj.parentId = null
         }
 
         let count = await service.countData(obj);
