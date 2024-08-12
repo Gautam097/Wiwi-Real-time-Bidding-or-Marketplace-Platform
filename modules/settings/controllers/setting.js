@@ -9,6 +9,7 @@ const imageUpload = upload.any();
 
 exports.uploadFiles = async (req, res) => {
     try {
+        console.log("starting in uploading files ************")
         imageUpload(req, res, async (err) => {
             if (err) {
                 return utils.sendErrorResponse({ message: __("IMAGE_UPLOAD_ERROR"), data: {} }, res);
@@ -19,10 +20,14 @@ exports.uploadFiles = async (req, res) => {
                 return utils.sendErrorResponse({ message: __("IMAGE_IS_REQUIRED"), data: {} }, res);
             }
 
+            console.log("our files is ==============>>>", files);
+
             const uploadedFiles = files.map(file => ({
                 url: file.location,
                 mimeType: file.mimetype
             }));
+
+            console.log("our uploaded files are =====================>>>>>", uploadedFiles)
 
             return utils.sendSuccessResponse({ message: __("FILE_UPLOAD_SUCCESS"), data: uploadedFiles }, res);
         });
