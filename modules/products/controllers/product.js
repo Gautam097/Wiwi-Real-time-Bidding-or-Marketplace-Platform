@@ -160,7 +160,7 @@ exports.personnelList = async (req, res) => {
         }
 
         const products = await service.aggregateList(query, sortByField, sortOrder, pageNo, pageSize);
-        selectedCategoryProduct
+        
         if (products.length === 0) {
             return utils.sendSuccessResponse({ message: __("PRODUCT_LIST_EMPTY"), data: [], count: 0 }, res);
         }
