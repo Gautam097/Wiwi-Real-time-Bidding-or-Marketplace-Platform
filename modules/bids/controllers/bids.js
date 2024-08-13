@@ -12,14 +12,12 @@ exports.sellerPlaceBids = async (req, res) => {
     try {
         let data = req.body;
 
-        const alreadyPlacedBids = await bidService.findOne(
-            {
-                bidder: req.seller._id,
-                product: data.productId,
-                status: 'sent',
-                bidAmount: data.bidAmount
-            }
-        )
+        const alreadyPlacedBids = await bidService.findOne({
+            bidder: req.seller._id,
+            product: data.productId,
+            status: 'sent',
+            bidAmount: data.bidAmount
+        });
 
         if (alreadyPlacedBids) {
             return utils.sendErrorResponse({ message: __("BID_ALREADY_PLACED"), data: {} }, res);
@@ -37,14 +35,21 @@ exports.sellerPlaceBids = async (req, res) => {
             receiver: product.buyer,
             bidAmount: data.bidAmount,
         });
-        // console.log("our bids is created successfully ===========>",bid);
 
-        // Push the new bid ID to the product's bids array
-        product.bids.push(bid._id);
+        // Determine the new startingBid (minimum bidAmount)
+        const minBidAmount = Math.min(data.bidAmount, product.startingBid || data.bidAmount);
 
-        // Update only the bids field of the product
-        const updatedProductBidders = await productService.findAndUpdate({ _id: product._id }, { $push: { bids: bid._id } });
-        console.log("updated product bidder ==========================>", updatedProductBidders);
+        // Update the product's bids array, startingBid, and latestBid fields
+        const updatedProductBidders = await productService.findAndUpdate(
+            { _id: product._id },
+            {
+                $push: { bids: bid._id },
+                startingBid: minBidAmount,
+                latestBid: data.bidAmount
+            }
+        );
+
+        // console.log("updated product bidder ==========================>", updatedProductBidders);
 
         // Send notification to the buyer about the new bid
         const buyer = await userService.findOne({ _id: product.buyer });

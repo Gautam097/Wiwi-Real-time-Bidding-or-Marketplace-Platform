@@ -13,6 +13,8 @@ const productSchema = mongoose.Schema(
         priceEachQuantity: { type: Number, default: 0 },
         images: [{ type: String, default: null }],
         bids: [{ type: mongoose.Schema.Types.ObjectId, ref: 'bid', default: [] }],
+        startingBid: { type: Number, default: 0 },
+        latestBid: { type: Number, default: 0 },
     },
     {
         versionKey: false,

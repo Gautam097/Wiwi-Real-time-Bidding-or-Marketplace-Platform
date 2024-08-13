@@ -7,12 +7,20 @@ module.exports = {
     },
     findOneWithDetails: async (data) => {
         return await productModel.findOne(data)
-        .populate('categoryId')
-        .populate('buyer')
+        .populate({
+            path: 'categoryId',
+            select: 'name' // Select only the 'price' and 'name' fields
+        })
+        .populate({
+            path: 'buyer',
+            select: 'name role',
+        })
         .populate({ 
-            path: 'bids', 
+            path: 'bids',
+            select : 'bidAmount currency currencySymbol status createdAt', 
             populate: { 
-                path: "bidder"
+                path: "bidder",
+                select : 'name orderID bidAmount'
             } 
         });
     },
