@@ -14,7 +14,7 @@ exports.submitContactForm = async(req, res) => {
 
         // Uncomment this block to send email
         // await emailService.sendEmail(data.email, 
-        //     'Miguel Education Contact Us', 
+        //     'Wiwi Services Contact You', 
         //     `A new message has been received from ${data.name} (${data.email}): ${data.description}`
         // );
 
@@ -32,9 +32,9 @@ exports.list = async (req, res) => {
         let data = req.body;
 
         var pageSize = data.limit || 10;
-        var sortByField = data.orderBy || "dateCreatedUtc";
+        var sortByField = data.orderBy || "createdAt";
         var sortOrder = data.order || -1;
-        var pageNo = data.page || 1;
+        var pageNo = data.pageNo || 1;
 
         let obj = {};
 

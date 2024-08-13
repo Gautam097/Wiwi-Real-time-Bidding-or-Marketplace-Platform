@@ -44,7 +44,7 @@ exports.list = async (req, res) => {
         var pageSize = data.limit || 10;
         var sortByField = data.orderBy || "dateCreatedUtc";
         var sortOrder = data.order || -1;
-        var pageNo = data.page || 1;
+        var pageNo = data.pageNo || 1;
 
         let obj = {};
 

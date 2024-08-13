@@ -72,58 +72,6 @@ exports.list = async (req, res) => {
     }
 }
 
-// this is the updated list function which is accepting accept-language header
-
-// exports.list = async (req, res) => {
-//     try {
-//         let data = req.body;
-
-//         var pageSize = data.limit || 10;
-//         var sortByField = data.orderBy || "createdAt";
-//         var sortOrder = data.order || -1;
-//         var pageNo = data.pageNo || 1;
-
-//         // Get language code from request header
-
-//         const lang = req.get('accept-language') || 'en'; 
-//         let obj = {
-//             languageCode: lang 
-//         };
-
-//         if (data.fieldName && data.fieldValue) {
-//             obj[data.fieldName] = { $regex: data.fieldValue || '', $options: 'i' };
-//         }
-
-//         if (data.search) {
-//             data.search = data.search.trim();
-//             obj['$or'] = [
-//                 { name: { $regex: data.search || '', $options: 'i' } },
-//                 { content: { $regex: data.search || '', $options: 'i' } },
-//                 { languageCode: { $regex: data.search || '', $options: 'i' } }
-//             ];
-//         }
-
-//         if (data.status) {
-//             obj.status = data.status;
-//         } else {
-//             obj.status = 'active';
-//         }
-
-//         let count = await service.countData(obj);
-//         let aggregateList = await service.aggregateList(obj, sortByField, sortOrder, pageNo, pageSize);
-
-//         if (aggregateList.length === 0) {
-//             return utils.sendSuccessResponse({ message: __("PAGE_LIST_EMPTY"), data: [], count: 0 }, res);
-//         }
-
-//         return utils.sendSuccessResponse({ message: __("PAGE_LIST_SUCCESS"), data: aggregateList, count: count }, res);
-//     } catch (error) {
-//         logger.error(req.logAction, "Page list error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
-//         error.error_description = "Page controller";
-//         return utils.sendErrorResponse(error, res);
-//     }
-// }
-
 exports.update = async (req, res) => {
     try {
         let data = req.body;
@@ -179,22 +127,6 @@ exports.remove = async (req, res) => {
         return utils.sendErrorResponse(error, res);
     }
 }
-
-// exports.getPageByName = async (req, res) => {
-//     try {
-//         let page = await service.findOne({ "name": req.params.name });
-//         if (!page) {
-//             return utils.sendErrorResponse({ message: __("PAGE_NOT_EXIST") });
-//         }
-//         return res.render('page', { title: req.params.name.replace(/_/g, ' '), content: page.content });
-//         // return utils.sendSuccessResponse({ message:__("PAGE_DETAILS_SUCCESS"), data: page.content }, res);
-//     } 
-//     catch (error) {
-//         logger.error(req.logAction, "Page detail error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
-//         error.error_description = "Page controller";
-//         return utils.sendErrorResponse(error, res);
-//     }
-// }
 
 exports.getPageByName = async (req, res) => {
     try {
