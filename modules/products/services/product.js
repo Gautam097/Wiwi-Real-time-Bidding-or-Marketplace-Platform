@@ -13,14 +13,14 @@ module.exports = {
         })
         .populate({
             path: 'buyer',
-            select: 'name role',
+            select: 'name role profileImage',
         })
         .populate({ 
             path: 'bids',
             select : 'bidAmount currency currencySymbol status createdAt', 
             populate: { 
                 path: "bidder",
-                select : 'name orderID bidAmount'
+                select : 'name role orderID bidAmount profileImage'
             } 
         });
     },
