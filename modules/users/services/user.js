@@ -55,7 +55,7 @@ module.exports = {
         return await userModel.aggregate([
             { $match: obj },
             { $sort: { [sortByField]: parseInt(sortOrder) } },
-            { $skip: (pageNo - 1) * pageSize },
+            { $skip: parseInt((pageNo - 1)) * pageSize },
             { $limit: parseInt(pageSize) },
         ]);
     }

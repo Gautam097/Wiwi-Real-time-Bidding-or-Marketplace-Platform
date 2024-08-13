@@ -14,7 +14,7 @@ exports.add = async (req, res) => {
         // Calculate the price of one quantity and round it to two decimal places
         const priceofOneQuantity = (data.price / data.quantity).toFixed(2);
 
-        data.priceEachQuantity = parseFloat(priceofOneQuantity); // Ensure it's saved as a number, not a string
+        data.priceEachQuantity = parseFloat(priceofOneQuantity);
 
         let product = await service.createOne(data);
 
@@ -160,7 +160,7 @@ exports.personnelList = async (req, res) => {
         }
 
         const products = await service.aggregateList(query, sortByField, sortOrder, pageNo, pageSize);
-        
+
         if (products.length === 0) {
             return utils.sendSuccessResponse({ message: __("PRODUCT_LIST_EMPTY"), data: [], count: 0 }, res);
         }
@@ -235,7 +235,22 @@ exports.update = async (req, res) => {
 
 exports.detail = async (req, res) => {
     try {
-        let product = await service.findOneWithDetails({ _id: req.params._id });
+        // let product = await service.findOneWithDetails({ _id: req.params._id });
+        let data = req.body;
+
+        const pageSize = data.limit || 10;
+        const sortByField = data.orderBy || "createdAt";
+        const sortOrder = parseInt(data.order) || -1;
+        const pageNo = parseInt(data.pageNo) || 1;
+
+          // Fetch the product details along with sorted, paginated bids
+          let product = await service.findOneWithDetails(
+              { _id: req.params._id },
+              sortByField,
+              sortOrder,
+              pageNo,
+              pageSize
+          );
 
         if (!product) {
             return utils.sendErrorResponse({ message: __("PRODUCT_DOES_NOT_EXIST"), data: {} }, res);

@@ -16,6 +16,7 @@ const add = (req, res, next) => {
             name: Joi.string().required().trim(true),
             parentDetails: Joi.string().allow('', null).optional(),
             status: Joi.string().optional(),
+            categoryImage : Joi.string().optional(),
         });
         let validFields = validateSchema(req.body, schema);
         if (validFields) {
@@ -72,7 +73,8 @@ const update = (req, res, next) => {
             _id: Joi.string().required(),
             name: Joi.string().optional().trim(true),
             parentDetails: Joi.string().custom(objectId, 'ObjectId validation').optional(),
-            status: Joi.string().optional()
+            status: Joi.string().optional(),
+            categoryImage : Joi.string().optional(),
         });
         req.body._id = req.params._id;
         let validFields = validateSchema(req.body, schema);
