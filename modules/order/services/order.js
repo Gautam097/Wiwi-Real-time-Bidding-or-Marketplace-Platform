@@ -11,18 +11,18 @@ module.exports = {
                     model: 'category'   // Model to use for population
                 }
             });
-    }, 
+    },
     findOneWithDetails: async (data) => {
         return await orderModel.findOne(data)
             .populate({
                 path: 'product',
                 populate: {
-                    path: 'categoryId' 
+                    path: 'categoryId'
                 }
             })
             .populate('buyer')
             .populate("seller");
-    }, 
+    },
     find: async (data) => {
         return await orderModel.find(data).populate("buyer").populate("seller").populate("product");
     },
@@ -59,10 +59,6 @@ module.exports = {
     },
     aggregateList: async (obj, sortByField, sortOrder, pageNo, pageSize) => {
         return await orderModel.aggregate([
-            { $match: obj },
-            { $sort: { [sortByField]: parseInt(sortOrder) } },
-            { $skip: (pageNo - 1) * pageSize },
-            { $limit: parseInt(pageSize) },
             {
                 $lookup: {
                     from: 'users',
@@ -71,7 +67,8 @@ module.exports = {
                     as: 'buyer'
                 }
             },
-            { $unwind: { path: "$buyer", preserveNullAndEmptyArrays: true } },
+            // { $unwind: "$buyer" },
+            // { $unwind: { path: "$buyer", preserveNullAndEmptyArrays: true } },
             {
                 $lookup: {
                     from: 'users',
@@ -79,26 +76,73 @@ module.exports = {
                     foreignField: '_id',
                     as: 'seller'
                 }
-            },
-            { $unwind: { path: "$seller", preserveNullAndEmptyArrays: true } },
+            },  
             {
                 $lookup: {
                     from: 'products',
                     localField: 'product',
                     foreignField: '_id',
-                    as: 'product'
+                    as: 'productDetails'
                 }
             },
-            { $unwind: { path: "$product", preserveNullAndEmptyArrays: true } },
             {
                 $lookup: {
-                    from: 'categories', 
-                    localField: 'product.categoryId',
+                    from: 'categories',
+                    localField: 'productDetails.categoryId',
                     foreignField: '_id',
-                    as: 'product.category'
+                    as: 'productCategory'
                 }
             },
-            { $unwind: { path: "$product.category", preserveNullAndEmptyArrays: true } }
+            {
+                $project: {
+                    orderID: 1,
+                    amount: 1,
+                    quantity: 1,
+                    currency: 1,
+                    currencySymbol: 1,
+                    buyerAddress: 1,
+                    status: 1,
+                    confirmedAt: 1,
+                    packedAt: 1,
+                    shippedAt: 1,
+                    deliveredAt: 1,
+                    expectedDeliveryDate: 1,
+                    placedAt: 1,
+                    createdAt: 1,
+                    updatedAt: 1,
+                    productDetails: {
+                        _id: 1,
+                        price: 1,
+                        quantity: 1,
+                        description: 1,
+                        details: 1,
+                        priceEachQuantity: 1,
+                    },
+                    buyer: {
+                        name: 1,
+                        email: 1,
+                        mobileNumber: 1,
+                        profileImage: 1,
+                        walletBalance: 1,
+                        userAddress: 1,
+                    },
+                    seller: {
+                        name: 1,
+                        email: 1,
+                        mobileNumber: 1,
+                        profileImage: 1,
+                        walletBalance: 1
+                    },
+                    productCategory: {
+                        name: 1,
+                        categoryImage : 1,
+                    }
+                }
+            },
+            { $match: obj },
+            { $sort: { [sortByField]: parseInt(sortOrder) } },
+            { $skip: (pageNo - 1) * pageSize },
+            { $limit: parseInt(pageSize) },
         ]);
     }
 };

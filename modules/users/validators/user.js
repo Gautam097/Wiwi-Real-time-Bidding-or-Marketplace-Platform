@@ -98,6 +98,7 @@ const editData = (req, res, next) => {
         const schema = Joi.object().keys({
             status: Joi.string().optional(),
             name: Joi.string().optional(),
+            email : Joi.string().optional(),
             mobileNumber: Joi.string().optional(),
             countryCode: Joi.string().optional(),
             password: Joi.string().optional().custom(password),

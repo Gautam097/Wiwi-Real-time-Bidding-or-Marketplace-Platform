@@ -78,13 +78,13 @@ exports.editStatusByBuyer = async (req, res) => {
                 // console.log("our admin commission created ===========>>>", commissionCreated);
                 // console.log("our seller Earning are =================>>>>", sellerEarnings);
 
-                const sellerBalance = await userService.findOne({_id: orderExist.seller});
+                const sellerBalance = await userService.findOne({ _id: orderExist.seller });
 
                 // console.log("our seller are =========>>>", sellerBalance);
 
                 let totalEarnOfSeller = sellerBalance.walletBalance + sellerEarnings;
 
-                const updatedSellerBalance = await userService.findAndUpdate({_id: orderExist.seller},{$set : {walletBalance: totalEarnOfSeller}});
+                const updatedSellerBalance = await userService.findAndUpdate({ _id: orderExist.seller }, { $set: { walletBalance: totalEarnOfSeller } });
 
                 // console.log("updated Seller balnced successfully ==========>>>",updatedSellerBalance);
 
@@ -120,12 +120,11 @@ exports.list = async (req, res) => {
 
         if (data.search) {
             data.search = data.search.trim();
-            obj['$or'] = [{
-                name: { $regex: data.search || '', $options: 'i' }
-            },
-            {
-                status: { $regex: data.search || '', $options: 'i' }
-            }];
+            obj['$or'] = [
+                { 'buyer.name': { $regex: data.search || '', $options: 'i' } },
+                { 'seller.name': { $regex: data.search || '', $options: 'i' } },
+                { 'orderID': { $regex: data.search || '', $options: 'i' } }
+            ];
         }
 
         if (data.status) {
