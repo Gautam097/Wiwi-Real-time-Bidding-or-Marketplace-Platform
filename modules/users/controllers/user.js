@@ -42,9 +42,11 @@ exports.register = async (req, res) => {
         // }
 
         // Hash the password
-        // let getHash = await utils.hashPassword(data.password);
-        // data.password = getHash.hashedPassword;
-        // data.salt = getHash.salt;
+        if (data.password) {
+            let getHash = await utils.hashPassword(data.password);
+            data.password = getHash.hashedPassword;
+            data.salt = getHash.salt;
+        }
 
         // Create the new user
         let user = await service.createOne(data);
@@ -209,7 +211,7 @@ exports.edit = async (req, res) => {
             delete data.bankAccount;
         }
 
-          // Handle sellerSelectedCategories
+        // Handle sellerSelectedCategories
         //   if (data.sellerSelectedCategories) {
         //     await service.findAndUpdate(
         //         { _id: userExist._id },
@@ -219,8 +221,8 @@ exports.edit = async (req, res) => {
         //     delete data.sellerSelectedCategories;
         // }
 
-         // Handle sellerSelectedCategories
-         if (data.sellerSelectedCategories) {
+        // Handle sellerSelectedCategories
+        if (data.sellerSelectedCategories) {
             // Replace existing sellerSelectedCategories with new ones
             await service.findAndUpdate(
                 { _id: userExist._id },
@@ -453,8 +455,8 @@ exports.verifyCode = async (req, res) => {
         let updateObj = {
             OTP: null,
             OTPExp: null,
-            firebaseToken : data.firebaseToken,
-            authToken: token, 
+            firebaseToken: data.firebaseToken,
+            authToken: token,
             loginDateTime: Date.now()
         }
         if (user.status === "pending") {
