@@ -258,7 +258,7 @@ exports.deleteUserAccount = async (req, res) => {
             "_id": user._id
         }, {
             $set: {
-                status: "deleted"
+                status: "inactive"
             }
         });
         return utils.sendSuccessResponse({ message: __("USER_REMOVE_SUCCESS"), data: {} }, res);

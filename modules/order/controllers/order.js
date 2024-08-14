@@ -45,7 +45,7 @@ exports.editStatusByBuyer = async (req, res) => {
         const data = req.body;
         const orderExist = await service.findOne({ _id: req.params._id });
 
-        console.log("our existed order is ", orderExist);
+        // console.log("our existed order is =============>>>> ", orderExist);
 
         if (!orderExist) {
             return utils.sendErrorResponse({ message: __("ORDER_DOES_NOT_EXIST"), data: {} }, res);
@@ -62,7 +62,7 @@ exports.editStatusByBuyer = async (req, res) => {
 
                 // Here I am Calculating the commission amount
                 let commissionAmount = (orderExist.amount * commissionRate) / 100;
-                console.log("our commission Amount for admin is ==========>>",commissionAmount);
+                // console.log("our commission Amount for admin is ==========>>",commissionAmount);
 
                 let sellerEarnings = orderExist.amount - commissionAmount;
 
@@ -75,18 +75,18 @@ exports.editStatusByBuyer = async (req, res) => {
                     currencySymbol: orderExist.currencySymbol
                 });
 
-                console.log("our admin commission created ===========>>>", commissionCreated);
-                console.log("our seller Earning are =================>>>>", sellerEarnings);
+                // console.log("our admin commission created ===========>>>", commissionCreated);
+                // console.log("our seller Earning are =================>>>>", sellerEarnings);
 
                 const sellerBalance = await userService.findOne({_id: orderExist.seller});
 
-                console.log("our seller are =========>>>", sellerBalance);
+                // console.log("our seller are =========>>>", sellerBalance);
 
                 let totalEarnOfSeller = sellerBalance.walletBalance + sellerEarnings;
 
                 const updatedSellerBalance = await userService.findAndUpdate({_id: orderExist.seller},{$set : {walletBalance: totalEarnOfSeller}});
 
-                console.log("updated Seller balnced successfully ==========>>>",updatedSellerBalance);
+                // console.log("updated Seller balnced successfully ==========>>>",updatedSellerBalance);
 
             }
         }
