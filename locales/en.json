@@ -96,5 +96,7 @@
 	"TRANSACTION_HISTORY_LIST_SUCCESS": "Your Transaction History",
 	"userAddress is not allowed": "Give the correct format of User Address",
 	"SELECTED_PRODUCT_LIST_EMPTY": "Selected product List are Empty!!",
-	"SELECTED_PRODUCT_LIST_SUCCESS": "Selected Product List Successfully"
+	"SELECTED_PRODUCT_LIST_SUCCESS": "Selected Product List Successfully",
+	"ORDERID_AND_APPROVAL_URL": "ORDERID_AND_APPROVAL_URL",
+	"PAYPAL_CAPTURE_ERROR": "PAYPAL_CAPTURE_ERROR"
 }

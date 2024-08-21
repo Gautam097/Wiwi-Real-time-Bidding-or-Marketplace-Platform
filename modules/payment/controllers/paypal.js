@@ -53,6 +53,7 @@ exports.capturePayment = async (req, res) => {
         let capture;
         try {
             capture = await paypalService.capturePayment(orderID);
+            console.log("capture data is ==================>>>>",capture);
         } catch (captureError) {
             // Handle capture error
             console.error("Capture Payment Error:", captureError);
@@ -78,7 +79,7 @@ exports.capturePayment = async (req, res) => {
                 newBalance = prevBalance.plus(amount);
             }
             // Update the user's wallet balance
-            await userService.findAndUpdate({ _id: req.user._id }, { $set: { walletBalance: newBalance.toString() } });
+            await userService.findAndUpdate({ _id: req.user._id }, { $set: { walletBalance: newBalance } });
             console.log("Updated Wallet Balance:", newBalance);
         } else {
             newBalance = prevBalance; // Balance remains the same if transaction is not completed

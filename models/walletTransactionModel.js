@@ -6,7 +6,7 @@ const walletTransactionSchema = new mongoose.Schema(
         order: { type: mongoose.Schema.Types.ObjectId, ref: 'order', default: null },
         paypalOrderId: { type: String, default: null },
         paypalTransactionId: { type: String, default: null },
-        transactionId: { type: String, required: true },
+        transactionId: { type: String, default: null },
         amount: { type: Number, required: true },
         currency: { type: String, default: 'USD' },
         currencySymbol: { type: String, default: '$' },

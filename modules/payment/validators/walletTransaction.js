@@ -2,9 +2,6 @@ const Joi = require('joi');
 const { validateSchema } = require('../../../validators/validator');
 const logger = require('../../../config/logger');
 const utils = require('../../../utils/globals');
-const { objectId } = require('../../users/validators/custom.validation');
-const { messaging } = require('firebase-admin');
-
 
 const list = (req, res, next) => {
     req.logAction = {
