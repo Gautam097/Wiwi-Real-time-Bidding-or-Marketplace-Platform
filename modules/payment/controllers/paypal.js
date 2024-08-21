@@ -90,12 +90,12 @@ exports.capturePayment = async (req, res) => {
             order: orderId,
             paypalOrderId: orderID,
             paypalTransactionId: transactionId,
-            amount: amount.toString(),
+            amount: amount,
             currency: currency_code,
             type,
             status: transaction_status, // status will be 'completed', 'pending', or 'failed'
-            prevBalance: prevBalance.toString(),
-            newBalance: newBalance.toString()
+            prevBalance: prevBalance,
+            newBalance: newBalance
         });
 
         return utils.sendSuccessResponse({ message: __("ORDERID_AND_APPROVAL_URL"), data: { capture: capture, walletTransaction: walletTransaction } }, res);
