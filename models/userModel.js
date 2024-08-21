@@ -18,6 +18,7 @@ let userSchema = mongoose.Schema(
             state: { type: String, default: null },
             pincode: { type: String, default: null },
             phoneNumber: { type: String, default: null },
+            setDefaultAddress: { type: Boolean, default: false },
             addressType: { type: String, enum: ['Home', 'Work', 'Other'], default: 'Home' },
         }],
         role: { type: String, enum: ['Buyer', 'Seller', 'Admin'], default: null },
@@ -28,6 +29,7 @@ let userSchema = mongoose.Schema(
             bankName: { type: String, default: null },
             ifscCode: { type: String, default: null },
             branchName: { type: String, default: null },
+            setDefaultBank: { type: Boolean, default: false },
             accountType: { type: String, enum: ['Savings', 'Current', 'Salary', 'Fixed'], default: 'Savings' }
         }],
         country: { type: String, default: null },

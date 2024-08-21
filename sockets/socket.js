@@ -14,6 +14,7 @@ module.exports = function (http, app) {
 
         require('./buyerSocket')(socket);
         require('./sellerSocket')(socket);
+        require('./bidSocket')(socket);
         require('./chatSocket')(socket);
 
         socket.on('disconnect', function (reason) {

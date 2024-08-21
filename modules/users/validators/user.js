@@ -119,6 +119,7 @@ const editData = (req, res, next) => {
                 state: Joi.string().optional(),
                 pincode: Joi.string().optional(),
                 phoneNumber: Joi.string().optional(),
+                setDefaultAddress : Joi.boolean().optional(),
                 addressType: Joi.string().valid('Home', 'Work', 'Other').optional(),
                 remove: Joi.boolean().optional() // To handle address removal
             }).optional(),
@@ -129,6 +130,7 @@ const editData = (req, res, next) => {
                 bankName: Joi.string().optional(),
                 ifscCode: Joi.string().optional(),
                 branchName: Joi.string().optional(),
+                setDefaultBank: Joi.boolean().optional(),
                 accountType: Joi.string().valid('Savings', 'Current').optional(),
                 remove: Joi.boolean().optional() // To handle bank account removal
             }).optional(),
