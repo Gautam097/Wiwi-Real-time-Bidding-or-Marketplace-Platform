@@ -32,19 +32,7 @@ module.exports = {
             { $match: obj },
             { $sort: { [sortByField]: parseInt(sortOrder) } },
             { $skip: (pageNo - 1) * pageSize },
-            { $limit: parseInt(pageSize) },
-            { $project: 
-                {
-                    name: 1,
-                    email: 1,
-                    addedBy: 1,
-                    status: 1,
-                    dateCreated: 1,
-                    dateCreatedUtc: 1,
-                    dateModified: 1,
-                    dateModifiedUtc: 1
-                }
-            }
+            { $limit: parseInt(pageSize) }
         ]);
     }
 }

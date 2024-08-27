@@ -1,34 +1,44 @@
 const mongoose = require('mongoose');
 
-const settingSchema = new mongoose.Schema({
+const settingSchema = mongoose.Schema({
+    Set_Commission: {
+        Admin_Commission: { type: Number, default: 0 },
+        Seller_Commission: { type: Number, default: 0 },
+        Buyer_Commission: { type: Number, default: 0 },
+    },
     App_Settings: {
+        Admin_Country: { type: String, default: null },
+        Admin_Currency_Code: { type: String, default: null },
+        Admin_Currency: { type: String, default: null },
+        Admin_TimeZone: { type: String, default: null },
+        Copy_Right_Mail: { type: String, default: null },
+        Admin_Email_Address: { type: String, default: null },
+        Admin_Phone_Number: { type: String, default: null },
+        Admin_Secondary_Phone_Number: { type: String, default: null },
         Contact_Email: { type: String, default: null },
-        Contact_Phone_Number: { type: String, default: null },
         Display_Currency: { type: String, default: null },
         Display_Currency_Code: { type: String, default: null },
-        Display_Date_Timezone: { type: String, default: null },
-        Display_Country: { type: String, default: null },
-        Admin_Commission: { type: Number, default: 0 },
+        Display_Date_Timezone: { type: String, default: null }
     },
-    // Notification_Settings: {
-    //     SMS_Notification: { type: Boolean, default: true },
-    //     Email_Notification: { type: Boolean, default: true },
-    // },
-    // Social_Settings: {
-    //     Facebook_Follow: { type: String, default: 'facebook.com/' },
-    //     Instagram_Follow: { type: String, default: 'instagram.com/' },
-    //     Twitter_Follow: { type: String, default: 'twitter.com/' },
-    //     Linkedin_Follow: { type: String, default: 'linkedin.com/' },
-    // },
+    Notification_Settings: {
+        SMS_Notification: { type: Boolean, default: true },
+        Email_Notification: { type: Boolean, default: true },
+    },
+    Social_Settings: {
+        Facebook_Follow: { type: String, default: 'facebook.com/' },
+        Instagram_Follow: { type: String, default: 'instagram.com/' },
+        Twitter_Follow: { type: String, default: 'twitter.com/' },
+        Linkedin_Follow: { type: String, default: 'linkdin.com/' },
+    },
     Payment_Settings: {
         Payment_Mode: { type: String, enum: ['Sandbox', 'Live'], default: 'Sandbox' },
         Sandbox: {
-            Client_Id: { type: String, default: null },
-            Client_Secret: { type: String, default: null }
+            Secret_Key: { type: String, default: null },
+            Publishable_Key: { type: String, default: null }
         },
         Live: {
-            Client_Id: { type: String, default: null },
-            Client_Secret: { type: String, default: null }
+            Secret_Key: { type: String, default: null },
+            Publishable_Key: { type: String, default: null }
         }
     }
 }, {
