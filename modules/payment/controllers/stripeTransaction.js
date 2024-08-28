@@ -28,8 +28,7 @@ exports.proceedToCheckout = async (req, res) => {
             productName: order.product.categoryId.name,
             productDescription: order.product.description,
             email: req.buyer.email,
-            userId: req.buyer._id,
-            quantity : order.quantity
+            userId: req.buyer._id
         };
 
         const session = await STRIPE.createOneTimePaymentSession(paymentSessionData);
@@ -77,11 +76,11 @@ exports.webhook = async (req, res) => {
 
                 const shippingAddress = checkoutSessionCompleted?.shipping_details?.address;
 
-                if (shippingAddress) {
-                    console.log("Shipping Address:", shippingAddress);
-                } else {
-                    console.log("No shipping address provided.");
-                }
+                // if (shippingAddress) {
+                //     console.log("Shipping Address:", shippingAddress);
+                // } else {
+                //     console.log("No shipping address provided.");
+                // }
 
                 // console.log(" lastPaymentIntentId Stripe  =====>>>>>>", checkoutSessionCompleted?.payment_intent);
 
@@ -120,8 +119,12 @@ exports.webhook = async (req, res) => {
                         // Fetch the user
                         const user = await userService.findOne({ _id: orderUpdated.buyerId.toString() });
 
+                        console.log("user in webhooks for orderupdate.buyer ===>>>>",user);
+
                         if (user) {
                             const shippingAddress = checkoutSessionCompleted?.shipping_details?.address;
+
+                            console.log("our shipping which we want to push ==========>>>", shippingAddress);
 
                             if (shippingAddress) {
                                 // Check if the address already exists
@@ -146,12 +149,12 @@ exports.webhook = async (req, res) => {
                                         setDefaultAddress: true,  // Optional: set this as the default address
                                     };
 
-                                    user.userAddress.push(newAddress);
+                                    // user.userAddress.push(newAddress);
 
                                     // Update the user's address
                                     await userService.findAndUpdate(
                                         { _id: user._id },
-                                        { $set: { userAddress: user.userAddress } }
+                                        { $push: { userAddress: newAddress } }
                                     );
 
                                     console.log("User's address updated with new shipping address.");
