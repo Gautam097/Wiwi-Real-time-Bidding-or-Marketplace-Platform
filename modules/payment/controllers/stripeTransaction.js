@@ -114,13 +114,13 @@ exports.webhook = async (req, res) => {
 
                     console.log("Order updated ===========>>>>>>", orderUpdated);
 
-                    // Now update the user's address
-                    if (orderUpdated && orderUpdated.buyerId) {
-                        console.log("our orderUpdated buyerId==========>>>", orderUpdated.buyerId);
+                    // // Now update the user's address
+                    if (orderRecord && orderRecord.userId) {
+                        console.log("our orderUpdated buyerId==========>>>", orderRecord.userId);
                         // Fetch the user
-                        const user = await userService.findOne({ _id: orderUpdated.buyerId });
+                        const user = await userService.findOne({ _id: orderRecord.userId });
 
-                        console.log("user in webhooks for orderupdate.buyer ===>>>>",user);
+                        console.log("user in webhooks for orderupdate.buyer ===>>>>", user);
 
                         if (user) {
                             const shippingAddress = checkoutSessionCompleted?.shipping_details?.address;
@@ -165,6 +165,7 @@ exports.webhook = async (req, res) => {
                             }
                         }
                     }
+
                 }
 
                 break;
