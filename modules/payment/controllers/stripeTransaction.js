@@ -26,7 +26,7 @@ exports.proceedToCheckout = async (req, res) => {
             cancelUrl: `https://www.google.com/`,
             amount: order.amount,
             productName: order.product.categoryId.name,
-            productDescription: order.description,
+            productDescription: order.product.description,
             email: req.buyer.email,
             userId: req.buyer._id,
         };
@@ -71,6 +71,17 @@ exports.webhook = async (req, res) => {
             case 'checkout.session.completed':
                 const checkoutSessionCompleted = event.data.object;
 
+                // Log the entire event data
+                console.log("Checkout Session Completed event data: ", JSON.stringify(checkoutSessionCompleted, null, 2));
+
+                const shippingAddress = checkoutSessionCompleted?.shipping?.address;
+
+                if (shippingAddress) {
+                    console.log("Shipping Address:", shippingAddress);
+                } else {
+                    console.log("No shipping address provided.");
+                }
+
                 // console.log(" lastPaymentIntentId Stripe  =====>>>>>>", checkoutSessionCompleted?.payment_intent);
 
                 // Update the subscription in the subscription service
@@ -87,9 +98,7 @@ exports.webhook = async (req, res) => {
                 const orderRecord = await stripeTransactionService.findOne({
                     stripeSessionId: checkoutSessionCompleted?.id
                 });
-                console.log("from webhook using stripeSessionId I am finding order==========>>>", orderRecord);
-
-                console.log("our checkout shipping Address is ========>>>", checkoutSessionCompleted?.shipping?.address);
+                // console.log("from webhook using stripeSessionId I am finding order==========>>>", orderRecord);
 
                 if (orderRecord && orderRecord.orderId) {
                     // Update the user model with the subscription details
