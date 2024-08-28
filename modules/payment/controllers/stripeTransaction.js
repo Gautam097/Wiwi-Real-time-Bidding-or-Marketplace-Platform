@@ -25,6 +25,8 @@ exports.proceedToCheckout = async (req, res) => {
             successUrl: `https://wiwi-admin.suffescom.dev/`,
             cancelUrl: `https://www.google.com/`,
             amount: order.amount,
+            productName: order.product.categoryId.name, // Assuming the order contains productName
+            productDescription: order.description,
             email: req.buyer.email,
             userId: req.buyer._id,
         };
