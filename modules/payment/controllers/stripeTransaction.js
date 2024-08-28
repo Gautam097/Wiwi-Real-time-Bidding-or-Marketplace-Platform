@@ -9,9 +9,9 @@ const Crypto = require('crypto');
 exports.proceedToCheckout = async (req, res) => {
     try {
         // let data = req.body;
-        let buyer = await userService.findOne({ _id: req.buyer._id });
+        // let buyer = await userService.findOne({ _id: req.buyer._id });
 
-        console.log("our auth buyer from proceedToCheckout ==========>>>>", buyer);
+        // console.log("our auth buyer from proceedToCheckout ==========>>>>", buyer);
 
         let order = await orderService.findOne({ _id: req.params.orderId });
 
@@ -19,7 +19,7 @@ exports.proceedToCheckout = async (req, res) => {
             return utils.sendErrorResponse({ message: __("ORDER_NOT_FOUND !!!"), data: {} }, res);
         }
 
-        console.log("order in proceed checkout ==========>>>>>>", order);
+        console.log("order in proceed checkout order description ==========>>>>>>", order.description);
 
         const paymentSessionData = {
             successUrl: `https://wiwi-admin.suffescom.dev/`,
@@ -89,6 +89,8 @@ exports.webhook = async (req, res) => {
                 });
                 console.log("from webhook using stripeSessionId I am finding order==========>>>", orderRecord);
 
+                console.log("our checkout shipping Address is ========>>>", checkoutSessionCompleted?.shipping?.address);
+
                 if (orderRecord && orderRecord.orderId) {
                     // Update the user model with the subscription details
                     const orderUpdated = await orderService.findAndUpdate({
@@ -106,7 +108,7 @@ exports.webhook = async (req, res) => {
                     // Now update the user's address
                     if (orderUpdated && orderUpdated.buyerId) {
                         // Fetch the user
-                        const user = await userService.findOne({ _id: orderUpdated.buyerId });
+                        const user = await userService.findOne({ _id: orderUpdated.buyerId.toString() });
 
                         if (user) {
                             const shippingAddress = checkoutSessionCompleted?.shipping?.address;
