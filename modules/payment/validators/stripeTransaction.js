@@ -88,8 +88,8 @@ const proceedCheckout = (req, res, next) => {
         const bodySchema = Joi.object().keys({
             successUrl: Joi.string().optional(),
             cancelUrl: Joi.string().optional(),
-            email: Joi.string().email().required(),
-            amount: Joi.number().required()
+            email: Joi.string().email().optional(),
+            amount: Joi.number().optional()
         });
 
         // Validation schema for req.params
