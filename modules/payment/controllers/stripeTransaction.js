@@ -8,7 +8,7 @@ const Crypto = require('crypto');
 
 exports.proceedToCheckout = async (req, res) => {
     try {
-        let data = req.body;
+        // let data = req.body;
         let buyer = await userService.findOne({ _id: req.buyer._id });
 
         console.log("our auth buyer from proceedToCheckout ==========>>>>", buyer);
@@ -25,7 +25,7 @@ exports.proceedToCheckout = async (req, res) => {
             successUrl: `https://wiwi-admin.suffescom.dev/`,
             cancelUrl: `https://www.google.com/`,
             amount: order.amount,
-            productName: order.product.categoryId.name, // Assuming the order contains productName
+            productName: order.product.categoryId.name,
             productDescription: order.description,
             email: req.buyer.email,
             userId: req.buyer._id,
@@ -42,12 +42,12 @@ exports.proceedToCheckout = async (req, res) => {
                 transactionId: Crypto.randomUUID(),
                 amountPay: session.amount_total / 100,
                 currency: session.currency,
-                description: data.description || 'pay for product buy',
+                description: order.description || 'pay for product buy',
                 stripeSessionId: session.id,
                 stripeSessionUrl: session.url,
                 status: "pending"
             };
-            // console.log("SubscriptionData =====>", subscriptionData);
+            // console.log("stripePayForOrderData =====>", stripePayForOrderData);
             let generatedLink = await stripeTransactionService.createOne(stripePayForOrderData);
 
             return utils.sendSuccessResponse({ message: __("PAY_LINK_GENERATED_SUCCESS"), data: generatedLink }, res);
@@ -70,8 +70,8 @@ exports.webhook = async (req, res) => {
         switch (event.type) {
             case 'checkout.session.completed':
                 const checkoutSessionCompleted = event.data.object;
-                // console.log("webhook checkoutSessionCompleted ------->", checkoutSessionCompleted);
-                console.log(" lastPaymentIntentId Stripe  =================>>>>>>", checkoutSessionCompleted?.payment_intent);
+
+                // console.log(" lastPaymentIntentId Stripe  =====>>>>>>", checkoutSessionCompleted?.payment_intent);
 
                 // Update the subscription in the subscription service
                 await stripeTransactionService.findAndUpdate({
@@ -95,12 +95,60 @@ exports.webhook = async (req, res) => {
                         _id: orderRecord.orderId
                     }, {
                         $set: {
-                            buyerAddress: checkoutSessionCompleted?.shipping,
+                            buyerAddress: checkoutSessionCompleted?.shipping?.address,
                             confirmedAt: Date.now(),
+                            status: 'confirmed',
                         }
                     });
-                    console.log("user updated ====>>", orderUpdated);
 
+                    console.log("Order updated ===========>>>>>>", orderUpdated);
+
+                    // Now update the user's address
+                    if (orderUpdated && orderUpdated.buyerId) {
+                        // Fetch the user
+                        const user = await userService.findOne({ _id: orderUpdated.buyerId });
+
+                        if (user) {
+                            const shippingAddress = checkoutSessionCompleted?.shipping?.address;
+
+                            if (shippingAddress) {
+                                // Check if the address already exists
+                                const addressExists = user.userAddress.some(addr =>
+                                    addr.addressLine1 === shippingAddress.line1 &&
+                                    addr.addressLine2 === shippingAddress.line2 &&
+                                    addr.city === shippingAddress.city &&
+                                    addr.state === shippingAddress.state &&
+                                    addr.pincode === shippingAddress.postal_code &&
+                                    addr.country === shippingAddress.country
+                                );
+
+                                if (!addressExists) {
+                                    // Add the new address to the user's address array
+                                    const newAddress = {
+                                        addressLine1: shippingAddress.line1,
+                                        addressLine2: shippingAddress.line2,
+                                        city: shippingAddress.city,
+                                        state: shippingAddress.state,
+                                        pincode: shippingAddress.postal_code,
+                                        country: shippingAddress.country,
+                                        setDefaultAddress: true,  // Optional: set this as the default address
+                                    };
+
+                                    user.userAddress.push(newAddress);
+
+                                    // Update the user's address
+                                    await userService.findAndUpdate(
+                                        { _id: user._id },
+                                        { $set: { userAddress: user.userAddress } }
+                                    );
+
+                                    console.log("User's address updated with new shipping address.");
+                                } else {
+                                    console.log("Shipping address already exists in the user's address book.");
+                                }
+                            }
+                        }
+                    }
                 }
 
                 break;
