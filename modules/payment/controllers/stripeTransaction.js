@@ -42,7 +42,7 @@ exports.proceedToCheckout = async (req, res) => {
                 transactionId: Crypto.randomUUID(),
                 amountPay: session.amount_total / 100,
                 currency: session.currency,
-                description: order.description || 'pay for product buy',
+                description: order.product.description || 'pay for product buy',
                 stripeSessionId: session.id,
                 stripeSessionUrl: session.url,
                 status: "pending"
@@ -74,7 +74,7 @@ exports.webhook = async (req, res) => {
                 // Log the entire event data
                 console.log("Checkout Session Completed event data: ", JSON.stringify(checkoutSessionCompleted, null, 2));
 
-                const shippingAddress = checkoutSessionCompleted?.shipping?.address;
+                const shippingAddress = checkoutSessionCompleted?.shipping_details?.address;
 
                 if (shippingAddress) {
                     console.log("Shipping Address:", shippingAddress);
@@ -106,7 +106,7 @@ exports.webhook = async (req, res) => {
                         _id: orderRecord.orderId
                     }, {
                         $set: {
-                            buyerAddress: checkoutSessionCompleted?.shipping?.address,
+                            buyerAddress: checkoutSessionCompleted?.shipping_details?.address,
                             confirmedAt: Date.now(),
                             status: 'confirmed',
                         }
