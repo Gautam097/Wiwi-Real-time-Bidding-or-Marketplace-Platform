@@ -19,7 +19,7 @@ exports.proceedToCheckout = async (req, res) => {
             return utils.sendErrorResponse({ message: __("ORDER_NOT_FOUND !!!"), data: {} }, res);
         }
 
-        console.log("order in proceed checkout order description ==========>>>>>>", order.description);
+        // console.log("order in proceed checkout order description ==========>>>>>>", order.product.description);
 
         const paymentSessionData = {
             successUrl: `https://wiwi-admin.suffescom.dev/`,
@@ -29,6 +29,7 @@ exports.proceedToCheckout = async (req, res) => {
             productDescription: order.product.description,
             email: req.buyer.email,
             userId: req.buyer._id,
+            quantity : order.quantity
         };
 
         const session = await STRIPE.createOneTimePaymentSession(paymentSessionData);
@@ -120,7 +121,7 @@ exports.webhook = async (req, res) => {
                         const user = await userService.findOne({ _id: orderUpdated.buyerId.toString() });
 
                         if (user) {
-                            const shippingAddress = checkoutSessionCompleted?.shipping?.address;
+                            const shippingAddress = checkoutSessionCompleted?.shipping_details?.address;
 
                             if (shippingAddress) {
                                 // Check if the address already exists
