@@ -9,6 +9,9 @@ const paypalController = require('./controllers/paypal');
 const walletTransactionValidators = require('./validators/walletTransaction');
 const walletTransactionControllers = require('./controllers/walletTransaction');
 
+const stripeTransactionController = require('./controllers/stripeTransaction');
+const stripeTransactionValidator = require('./validators/stripeTransaction');
+
 router.post('/create-payment', authenticate, paypalValidators.createPaymentValidate, paypalController.createPayment);
 router.post('/capture-payment', authenticate, paypalValidators.capturePaymentValidate, paypalController.capturePayment);
 
@@ -29,5 +32,13 @@ router.post('/personnel-transaction-list', authenticate, walletTransactionContro
 // its wallet contains such amount or not if not then invalid if yess then deduct amount update order status.
 
 router.post('/payWithWallet/:_bidID', authenticateBuyer, walletTransactionValidators.payWithWalletValidate, walletTransactionControllers.payWithWallet);
+
+//using stripe we can pay for any order 
+
+router.post('/generateLink/:orderId', authenticateBuyer, stripeTransactionValidator.proceedCheckout,stripeTransactionController.proceedToCheckout);
+
+router.post('/wiwi/webhook', stripeTransactionController.webhook);
+
+router.post('/transactionList', authenticate, stripeTransactionValidator.transactionList , stripeTransactionController.paymentTransactionList);
 
 module.exports = router;

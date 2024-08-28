@@ -2,7 +2,7 @@ const mongoose = require('mongoose');
 
 const paymentOptionSchema = mongoose.Schema({
     customerId: { type: String, default: null },
-    type: { type: String, enum: ['card', 'bankAccount', 'paypal'], default: 'card' },
+    type: { type: String, enum: ['card', 'bankAccount', 'paypal', 'stripe'], default: 'card' },
     logo: { type: String, default: null },
     name: { type: String, default: null },
     lastd4: { type: String, default: null },

@@ -20,6 +20,7 @@ let userSchema = mongoose.Schema(
             phoneNumber: { type: String, default: null },
             setDefaultAddress: { type: Boolean, default: false },
             addressType: { type: String, enum: ['Home', 'Work', 'Other'], default: 'Home' },
+            country: { type: String, default: "US" },
         }],
         role: { type: String, enum: ['Buyer', 'Seller', 'Admin'], default: null },
         authToken: { type: String, default: null },
@@ -32,7 +33,6 @@ let userSchema = mongoose.Schema(
             setDefaultBank: { type: Boolean, default: false },
             accountType: { type: String, enum: ['Savings', 'Current', 'Salary', 'Fixed'], default: 'Savings' }
         }],
-        country: { type: String, default: null },
         userLocation: { type: { type: String, enum: ['Point'], default: "Point" }, coordinates: { type: [Number], default: [0, 0] } },
         status: { type: String, enum: ['inactive', 'active', 'blocked', 'deleted'], default: 'active' },
         OTP: { type: String, default: null },
