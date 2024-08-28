@@ -116,8 +116,9 @@ exports.webhook = async (req, res) => {
 
                     // Now update the user's address
                     if (orderUpdated && orderUpdated.buyerId) {
+                        console.log("our orderUpdated buyerId==========>>>", orderUpdated.buyerId);
                         // Fetch the user
-                        const user = await userService.findOne({ _id: orderUpdated.buyerId.toString() });
+                        const user = await userService.findOne({ _id: orderUpdated.buyerId });
 
                         console.log("user in webhooks for orderupdate.buyer ===>>>>",user);
 
