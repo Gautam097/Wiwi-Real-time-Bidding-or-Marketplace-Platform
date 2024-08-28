@@ -9,6 +9,9 @@ const Crypto = require('crypto');
 exports.proceedToCheckout = async (req, res) => {
     try {
         let data = req.body;
+        let buyer = await userService.findOne({ _id: req.buyer._id });
+
+        console.log("our auth buyer from proceedToCheckout ==========>>>>", buyer);
 
         let order = await orderService.findOne({ _id: req.params.orderId });
 
