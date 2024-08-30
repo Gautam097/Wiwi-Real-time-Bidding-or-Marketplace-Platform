@@ -53,7 +53,7 @@ router.get('/landing/byname/:name', landingPageValidators.getPageByName, landing
 
 // Language Management
 router.post('/language/add', authenticateAdmin, languageValidators.add, languageController.add);
-router.post('/language', languageValidators.list, languageController.list);
+router.post('/language/list', languageValidators.list, languageController.list);
 router.put('/language/:_id', authenticateAdmin, languageValidators.update, languageController.update);
 router.get('/language/details/:_id', authenticate, languageValidators.detail, languageController.getById);
 router.delete('/language/:_id', authenticateAdmin, languageValidators.remove, languageController.remove);

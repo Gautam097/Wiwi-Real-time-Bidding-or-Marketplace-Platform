@@ -52,18 +52,26 @@ exports.detail = async (req, res) => {
             return utils.sendErrorResponse({ message: __("LANDING_PAGE_NOT_EXIST") }, res);
         }
 
-        // Filter out sections that are inactive
-        let activeSections = {};
-        const sections = ['sectionFirst', 'sectionSecond', 'sectionThird', 'sectionFourth', 'sectionFifth', 'sectionSixth', 'footer'];
+        // Create an object to store the final response
+        let response = {
+            languageId: page.languageId,
+            languageCode: page.languageCode,
+            logo: page.logo,
+            appleStoreLink: page.appleStoreLink,
+            googlePlayStoreLink: page.googlePlayStoreLink,
+        };
 
+        // Filter out sections that are inactive
+        const sections = ['sectionFirst', 'sectionSecond', 'sectionThird', 'sectionFourth', 'sectionFifth', 'sectionSixth', 'footer'];
+        
         sections.forEach(section => {
             if (page[section] && page[section].status === 'active') {
-                activeSections[section] = page[section];
+                response[section] = page[section];
             }
         });
 
-        // Send the response with only active sections
-        return utils.sendSuccessResponse({ message: __("LANDING_PAGE_DETAILS_SUCCESS"), data: activeSections }, res);
+        // Send the response with both the basic details and active sections
+        return utils.sendSuccessResponse({ message: __("LANDING_PAGE_DETAILS_SUCCESS"), data: response }, res);
     }
     catch (error) {
         logger.error(req.logAction, "Landing Page detail error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
