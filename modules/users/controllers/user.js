@@ -2,10 +2,9 @@
 const utils = require('../../../utils/globals');
 const service = require('../services/user');
 const logger = require('../../../config/logger');
-const emailService = require('../../../lib/ses');
 const productService = require('../../products/services/product');
 const orderService = require('../../order/services/order');
-const transactionService = require('../../payment/services/walletTransaction');
+const transactionService = require('../../transaction/services/walletTransaction');
 const fs = require('fs');
 const moment = require('moment');
 const path = require('path');
@@ -156,70 +155,6 @@ exports.edit = async (req, res) => {
             delete data.password;
             delete data.salt;
         }
-
-        // Handle userAddress
-        if (data.userAddress) {
-            if (data.userAddress._id) {
-                if (data.userAddress.remove) {
-                    // Remove existing address
-                    await service.findAndUpdate(
-                        { _id: userExist._id },
-                        { $pull: { userAddress: { _id: data.userAddress._id } } }
-                    );
-                } else {
-                    // Update existing address
-                    await service.findAndUpdate(
-                        { _id: userExist._id, 'userAddress._id': data.userAddress._id },
-                        { $set: { 'userAddress.$': data.userAddress } }
-                    );
-                }
-            } else {
-                // Push new address
-                await service.findAndUpdate(
-                    { _id: userExist._id },
-                    { $push: { userAddress: data.userAddress } }
-                );
-            }
-            // Remove userAddress from data to avoid overriding the whole array
-            delete data.userAddress;
-        }
-
-        // Handle bankAccounts
-        if (data.bankAccount) {
-            if (data.bankAccount._id) {
-                if (data.bankAccount.remove) {
-                    // Remove existing bank account
-                    await service.findAndUpdate(
-                        { _id: userExist._id },
-                        { $pull: { bankAccounts: { _id: data.bankAccount._id } } }
-                    );
-                } else {
-                    // Update existing bank account
-                    await service.findAndUpdate(
-                        { _id: userExist._id, 'bankAccounts._id': data.bankAccount._id },
-                        { $set: { 'bankAccounts.$': data.bankAccount } }
-                    );
-                }
-            } else {
-                // Push new bank account
-                await service.findAndUpdate(
-                    { _id: userExist._id },
-                    { $push: { bankAccounts: data.bankAccount } }
-                );
-            }
-            // Remove bankAccount from data to avoid overriding the whole array
-            delete data.bankAccount;
-        }
-
-        // Handle sellerSelectedCategories
-        //   if (data.sellerSelectedCategories) {
-        //     await service.findAndUpdate(
-        //         { _id: userExist._id },
-        //         { $addToSet: { sellerSelectedCategories: { $each: data.sellerSelectedCategories } } }
-        //     );
-        //     // Remove sellerSelectedCategories from data to avoid overriding the whole array
-        //     delete data.sellerSelectedCategories;
-        // }
 
         // Handle sellerSelectedCategories
         if (data.sellerSelectedCategories) {
@@ -612,59 +547,6 @@ exports.exportsUserData = async (req, res) => {
         utils.sendErrorResponse(error, res);
     }
 };
-
-// exports.importUserData = async (req, res) => {
-//     try {
-//         let file = req.file;
-
-//         if (!file) {
-//             return utils.sendErrorResponse({ message: "File upload error", data: {} }, res);
-//         }
-
-//         const filePath = file.path;
-//         console.log("our file is this ===========>>>>>", filePath);
-
-//         // Convert CSV to JSON
-//         const csvData = await utils.csvToJson(filePath);
-//         console.log("our csvData is ", csvData);
-
-//         // Add SNO to each CSV row
-//         csvData.forEach((item, index) => {
-//             item.SNO = index + 1;
-//         });
-
-//         // Remove duplicates based on email within the CSV file
-//         const uniqueCsvData = [];
-//         const uniqueEntries = new Map();
-
-//         csvData.forEach(item => {
-//             const key = item.email;
-//             if (!uniqueEntries.has(key)) {
-//                 uniqueEntries.set(key, true);
-//                 uniqueCsvData.push(item);
-//             }
-//         });
-
-//         console.log("uniqueCsvData after removing duplicates within CSV", uniqueCsvData);
-
-//         // Fetch existing emails from the database
-//         const existingEmails = await service.getExistingEmails(uniqueCsvData.map(item => item.email));
-
-//         // Filter out records with emails that already exist in the database
-//         const newEntries = uniqueCsvData.filter(item => !existingEmails.includes(item.email));
-
-//         console.log("newEntries after filtering out existing emails", newEntries);
-
-//         // Insert all unique entries into the database without validation
-//         await service.insertMany(newEntries);
-
-//         return utils.sendSuccessResponse({ message: "DATA_IMPORTED_AND_SAVED_SUCCESSFULLY", data: {} }, res);
-//     } catch (error) {
-//         logger.error(req.logAction, "Import and Save Bulk data error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
-//         error.error_description = "User controller";
-//         utils.sendErrorResponse(error, res);
-//     }
-// };
 
 exports.importUserData = async (req, res) => {
     try {

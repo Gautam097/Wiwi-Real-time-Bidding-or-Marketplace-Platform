@@ -1,10 +1,8 @@
 const mongoose = require('mongoose');
 
 const settingSchema = mongoose.Schema({
-    Set_Commission: {
-        Admin_Commission: { type: Number, default: 0 },
-        Seller_Commission: { type: Number, default: 0 },
-        Buyer_Commission: { type: Number, default: 0 },
+    BidWithoutSubscription: {
+        BidCount: { type: Number, default: null },
     },
     App_Settings: {
         Admin_Country: { type: String, default: null },

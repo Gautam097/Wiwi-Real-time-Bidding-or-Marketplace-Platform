@@ -1,7 +1,8 @@
 const mongoose = require('mongoose');
 
 const orderSchema = mongoose.Schema(
-    { //create it when buyer accepts any bid
+    {
+        //create it when buyer accepts any bid
         orderID: { type: String, default: null }, // generate random order ID
         product: { type: mongoose.Schema.Types.ObjectId, ref: 'product', default: null },
         buyer: { type: mongoose.Schema.Types.ObjectId, ref: 'user', default: null },

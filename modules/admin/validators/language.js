@@ -6,22 +6,21 @@ const utils = require('../../../utils/globals');
 const add = (req, res, next) => {
     req.logAction = {
         uuid: req.uuid,
-        apiModule: "admin",
+        apiModule: "language",
         apiHandler: "add"
     };
     try {
         logger.info(req.logAction, { REQUEST_BODY: req.body });
         const schema = Joi.object().keys({
-            officePlace: Joi.string().required().trim(true),
-            details: Joi.array().items(
-                Joi.object({
-                    address: Joi.string().required().trim(true),
-                    email: Joi.string().required().email(),
-                    telphone: Joi.number().required(),
-                    fax: Joi.number().optional(),
-                    officeHours: Joi.string().required().trim(true),
-                })
-            ).required()
+            languageName: Joi.string().required(),
+            localeCode: Joi.string().required(),
+            languageNativeName: Joi.string().allow(null, '').optional(),
+            languageCode: Joi.string().allow(null, '').optional(),
+            flagUrl: Joi.string().allow(null, '').optional(),
+            countryCode: Joi.string().allow(null, '').optional(),
+            countryName: Joi.string().allow(null, '').optional(),
+            status: Joi.string().allow(null, '').optional(),
+            RTL: Joi.string().allow(null, '').optional(),
         });
         let validFields = validateSchema(req.body, schema);
         if (validFields) {
@@ -29,7 +28,7 @@ const add = (req, res, next) => {
         };
     }
     catch (error) {
-        logger.error(req.logAction, "HelpAndSupport add validation error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
+        logger.error(req.logAction, "Language add validation error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
         return utils.sendErrorResponse({ message: __(error) }, res);
     }
 };
@@ -37,7 +36,7 @@ const add = (req, res, next) => {
 const list = (req, res, next) => {
     req.logAction = {
         uuid: req.uuid,
-        apiModule: "admin",
+        apiModule: "language",
         apiHandler: "list"
     };
     try {
@@ -49,8 +48,6 @@ const list = (req, res, next) => {
             limit: Joi.number().required(),
             orderBy: Joi.string().required(),
             order: Joi.number().required(),
-            fieldName: Joi.string().allow(null, '').optional(),
-            fieldValue: Joi.string().allow(null, '').optional(),
             status: Joi.string().allow(null, '').optional(),
         });
 
@@ -61,7 +58,7 @@ const list = (req, res, next) => {
         };
 
     } catch (error) {
-        logger.error(req.logAction, "HelpAndSupports List validation Error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
+        logger.error(req.logAction, "Language List validation Error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
         return utils.sendErrorResponse({ message: __(error) }, res);
     }
 };
@@ -69,24 +66,22 @@ const list = (req, res, next) => {
 const update = (req, res, next) => {
     req.logAction = {
         uuid: req.uuid,
-        apiModule: "admin",
+        apiModule: "language",
         apiHandler: "update"
     };
     try {
         logger.info(req.logAction, { REQUEST_BODY: req.body, PATH_PARAMS: req.params });
-
         const schema = Joi.object().keys({
             _id: Joi.string().required(),
-            officePlace: Joi.string().optional().trim(true),
-            details: Joi.array().items(
-                Joi.object({
-                    address: Joi.string().optional().trim(true),
-                    email: Joi.string().optional().email(),
-                    telphone: Joi.number().optional(),
-                    fax: Joi.number().optional(),
-                    officeHours: Joi.string().optional().trim(true),
-                })
-            ).optional()
+            languageName: Joi.string().required(),
+            localeCode: Joi.string().required(),
+            languageNativeName: Joi.string().allow(null, '').optional(),
+            languageCode: Joi.string().allow(null, '').optional(),
+            flagUrl: Joi.string().allow(null, '').optional(),
+            countryCode: Joi.string().allow(null, '').optional(),
+            countryName: Joi.string().allow(null, '').optional(),
+            status: Joi.string().allow(null, '').optional(),
+            RTL: Joi.string().allow(null, '').optional()
         });
         req.body._id = req.params._id;
         let validFields = validateSchema(req.body, schema);
@@ -96,7 +91,7 @@ const update = (req, res, next) => {
         };
 
     } catch (error) {
-        logger.error(req.logAction, "HelpAndSupports validation Error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
+        logger.error(req.logAction, "language update validation Error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
         return utils.sendErrorResponse({ message: __(error) }, res);
     }
 };
@@ -104,7 +99,7 @@ const update = (req, res, next) => {
 const detail = (req, res, next) => {
     req.logAction = {
         uuid: req.uuid,
-        apiModule: "admin",
+        apiModule: "language",
         apiHandler: "details"
     };
     try {
@@ -120,7 +115,7 @@ const detail = (req, res, next) => {
         };
 
     } catch (error) {
-        logger.error(req.logAction, "HelpAndSupports validation Error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
+        logger.error(req.logAction, "language details validation Error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
         return utils.sendErrorResponse({ message: __(error) }, res);
     }
 };
@@ -128,7 +123,7 @@ const detail = (req, res, next) => {
 const remove = (req, res, next) => {
     req.logAction = {
         uuid: req.uuid,
-        apiModule: "admin",
+        apiModule: "language",
         apiHandler: "remove"
     };
     try {
@@ -144,7 +139,7 @@ const remove = (req, res, next) => {
         };
 
     } catch (error) {
-        logger.error(req.logAction, "HelpAndSupports validation Error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
+        logger.error(req.logAction, "language remove validation Error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
         return utils.sendErrorResponse({ message: __(error) }, res);
     }
 };

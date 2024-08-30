@@ -2,10 +2,8 @@ const mongoose = require('mongoose');
 
 const walletTransactionSchema = new mongoose.Schema(
     {
-        user: { type: mongoose.Schema.Types.ObjectId, ref: 'user', required: true },
+        userId: { type: mongoose.Schema.Types.ObjectId, ref: 'user', required: true },
         order: { type: mongoose.Schema.Types.ObjectId, ref: 'order', default: null },
-        paypalOrderId: { type: String, default: null },
-        paypalTransactionId: { type: String, default: null },
         transactionId: { type: String, default: null },
         amount: { type: Number, required: true },
         currency: { type: String, default: 'USD' },

@@ -3,7 +3,6 @@ const utils = require('../../../utils/globals');
 const service = require('../services/order');
 const logger = require('../../../config/logger');
 const settingService = require('../../settings/services/setting');
-const adminEarningService = require('../../admin/services/earning');
 const userService = require('../../users/services/user');
 
 exports.edit = async (req, res) => {

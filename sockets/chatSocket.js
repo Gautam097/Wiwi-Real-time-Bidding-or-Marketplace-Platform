@@ -4,7 +4,6 @@ const chatMessageServices = require('../modules/chat/services/chatMessage');
 const UserService = require('../modules/users/services/user');
 const ChatService = require('../modules/chat/services/chat');
 const utils = require('../utils/globals');
-const Push = require('../utils/pushNotification');
 const { sendChatNotification, sendBidAcceptedNotification } = require('../modules/notification/services/notificationServices');
 
 module.exports = function (socket) {

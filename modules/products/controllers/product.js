@@ -174,7 +174,6 @@ exports.personnelList = async (req, res) => {
 };
 
 // I have to write a controller for past product and current Products 
-
 exports.currentAndPastProductListing = async (req, res) => {
     try {
         const buyerId = req.buyer._id;

@@ -2,7 +2,7 @@
 const utils = require('../../../utils/globals');
 const service = require('../services/setting');
 const logger = require('../../../config/logger');
-const { PAYMENTCONFIG, SET_COMMISSION } = require('../../../config/config.js');
+const { PAYMENTCONFIG } = require('../../../config/config.js');
 const upload = require('../../../lib/upload');
 const imageUpload = upload.any();
 

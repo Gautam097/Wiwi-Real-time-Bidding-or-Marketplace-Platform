@@ -3,7 +3,6 @@ const utils = require('../../../utils/globals');
 const service = require('../services/admin');
 const logger = require('../../../config/logger');
 const categoryService = require('../../category/services/category');
-const earningService = require('../services/earning');
 
 exports.register = async (req, res) => {
     try {
@@ -201,38 +200,24 @@ exports.changePassword = async (req, res) => {
 
 exports.dashboardCount = async (req, res) => {
     try {
-        const year = req.body.year || new Date().getFullYear(); // Default to the current year if not provided
+
         let allUser = await service.countData();
         let sellerCount = await service.countData({ role: 'Seller' });
         let buyerCount = await service.countData({ role: 'Buyer' });
         let categoriesCount = await categoryService.countData();
-        let earnings = await earningService.sumOfEarning();
-        let totalEarning = earnings?.[0]?.totalEarning || 0;
 
-        // Fetch monthly and yearly earnings for the specified year
-        let monthlyEarning = await earningService.monthlyEarning(year);
-        let yearlyEarning = await earningService.yearlyEarning(year);
-
-        console.log("totalEarning", totalEarning);
-        console.log("monthlyEarning", monthlyEarning);
-        console.log("yearlyEarning", yearlyEarning);
-
-        if (allUser || sellerCount || buyerCount || categoriesCount 
-            || totalEarning || monthlyEarning || yearlyEarning) {
+        if (allUser || sellerCount || buyerCount || categoriesCount) {
             return utils.sendSuccessResponse({
                 message: __("DASHBOARD_DATA_SUCCESS"),
                 data: {
                     "AllUser": allUser,
                     "Seller": sellerCount,
                     "Buyer": buyerCount,
-                    "Category": categoriesCount,
-                    "totalEarning": totalEarning,
-                    "monthlyEarning": monthlyEarning,
-                    "yearlyEarning": yearlyEarning
+                    "Category": categoriesCount
                 }
             }, res);
         }
-        
+
         return utils.sendSuccessResponse({
             message: __("NO_DASHBOARD_DATA_FOUND"),
             data: {}
@@ -254,13 +239,14 @@ exports.deleteUserAccount = async (req, res) => {
             return utils.sendErrorResponse({ message: __("USER_NOT_EXIST") });
         }
 
-        let updatedUser = await service.findAndUpdate({
+        await service.findAndUpdate({
             "_id": user._id
         }, {
             $set: {
                 status: "inactive"
             }
         });
+
         return utils.sendSuccessResponse({ message: __("USER_REMOVE_SUCCESS"), data: {} }, res);
     }
     catch (error) {

@@ -1,12 +1,9 @@
 const express = require('express');
 const router = express.Router();
-const { authenticateAdmin, authenticate, authenticateBuyer } = require('../../middleware/authentication');
+const { authenticateAdmin, authenticate } = require('../../middleware/authentication');
 
 const adminValidators = require('./validators/admin');
 const adminController = require('./controllers/admin');
-
-const helpAndSupportValidators = require('./validators/helpSupport');
-const helpAndSupportControllers = require('./controllers/helpSupport');
 
 const faqValidators = require('./validators/faq');
 const faqController = require('./controllers/faq');
@@ -14,8 +11,11 @@ const faqController = require('./controllers/faq');
 const contenPageValidators = require('./validators/contentPage');
 const contentPageController = require('./controllers/contentPage');
 
-const earningValidators = require('./validators/earning');
-const earningController = require('./controllers/earning');
+const landingPageValidators = require('./validators/landingPage');
+const landingPageControllers = require('./controllers/landingPage');
+
+const languageValidators = require('./validators/language');
+const languageController = require('./controllers/language');
 
 //admin
 router.post('/list', authenticateAdmin, adminValidators.list, adminController.list);
@@ -26,16 +26,7 @@ router.post('/logout', authenticateAdmin, adminController.logout);
 router.delete('/delete/:_id', authenticateAdmin, adminController.deleteUserAccount);
 router.put('/changePassword/:_id', authenticateAdmin, adminValidators.changePassword, adminController.changePassword);
 
-// Help And Support
-
-router.post('/support/list', helpAndSupportValidators.list, helpAndSupportControllers.list);
-router.post('/support/add', authenticateAdmin, helpAndSupportValidators.add, helpAndSupportControllers.add);
-router.put('/support/update/:_id', authenticateAdmin, helpAndSupportValidators.update, helpAndSupportControllers.update);
-router.delete('/support/remove/:_id', authenticateAdmin, helpAndSupportValidators.remove, helpAndSupportControllers.remove);
-router.get('/support/detail/:_id', authenticateAdmin, helpAndSupportValidators.detail, helpAndSupportControllers.detail);
-
 // content Pages
-
 router.post('/pages/add', authenticateAdmin, contenPageValidators.add, contentPageController.add);
 router.post('/pages/list', authenticate, contenPageValidators.list, contentPageController.list);
 router.put('/pages/:_id', authenticateAdmin, contenPageValidators.update, contentPageController.update);
@@ -44,7 +35,6 @@ router.delete('/pages/:_id', authenticateAdmin, contenPageValidators.remove, con
 router.get('/pages/byname/:name', contenPageValidators.getPageByName, contentPageController.getPageByName);
 
 // FAQS
-
 router.post('/faq/add', authenticateAdmin, faqValidators.add, faqController.add);
 router.post('/faq/list', authenticate, faqValidators.list, faqController.list);
 router.put('/faq/:_id', authenticateAdmin, faqValidators.update, faqController.update);
@@ -54,6 +44,19 @@ router.delete('/faq/:_id', authenticateAdmin, faqValidators.remove, faqControlle
 //Dashboard
 router.post('/dashboard/user', authenticateAdmin, adminController.dashboardCount);
 
-router.post('/earning/list', authenticateAdmin, earningValidators.list, earningController.list);
+// Landing Pages Management
+router.post('/landing/add', authenticateAdmin, landingPageValidators.add, landingPageControllers.add);
+router.post('/updateLandingPage', authenticateAdmin, landingPageValidators.update, landingPageControllers.update);
+router.get('/landingpage', authenticate, landingPageValidators.detail, landingPageControllers.detail);
+router.delete('/landing', authenticateAdmin, landingPageValidators.remove, landingPageControllers.remove);
+router.get('/landing/byname/:name', landingPageValidators.getPageByName, landingPageControllers.getPageByName);
+
+// Language Management
+router.post('/language/add', authenticateAdmin, languageValidators.add, languageController.add);
+router.post('/language', languageValidators.list, languageController.list);
+router.put('/language/:_id', authenticateAdmin, languageValidators.update, languageController.update);
+router.get('/language/details/:_id', authenticate, languageValidators.detail, languageController.getById);
+router.delete('/language/:_id', authenticateAdmin, languageValidators.remove, languageController.remove);
+router.get('/language/codes', authenticate, languageController.getLanguagesCode);
 
 module.exports = router;
