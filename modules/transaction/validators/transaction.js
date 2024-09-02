@@ -3,7 +3,7 @@ const { validateSchema } = require('../../../validators/validator');
 const logger = require('../../../config/logger');
 const utils = require('../../../utils/globals');
 
-const list = (req, res, next) => {
+const transactionListValidator = (req, res, next) => {
     req.logAction = {
         uuid: req.uuid,
         apiModule: "payment",
@@ -30,7 +30,7 @@ const list = (req, res, next) => {
         };
 
     } catch (error) {
-        logger.error(req.logAction, "Cards List validation Error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
+        logger.error(req.logAction, "Transaction List validation Error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
         return utils.sendErrorResponse({ message: __(error) }, res);
     }
 };
@@ -82,66 +82,9 @@ const remove = (req, res, next) => {
         return utils.sendErrorResponse({ message: __(error) }, res);
     }
 };
-// withDrawRequest
-
-const withDrawRequest = (req, res, next) => {
-    req.logAction = {
-        uuid: req.uuid,
-        apiModule : "payment",
-        apiHandler : "withDraw"
-    };
-    try{
-        logger.info(req.logAction, { REQUEST_BODY: req.body});
-        const schema = Joi.object().keys({
-            // userId, amount, currency, details
-            amount : Joi.number().required(),
-            currency : Joi.string().optional(),
-            currencySymbol : Joi.string().optional(),
-            details: Joi.string().optional()
-
-        });
-
-        let validFields = validateSchema(req.body, schema);
-
-        if (validFields) {
-            return next();
-        };
-    }
-    catch(error) {
-        logger.error(req.logAction, "WithDraw Request Error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
-        return utils.sendErrorResponse({ message: __(error) }, res);
-    }
-}
-
-const updateWalletWithDraw = (req, res, next) => {
-    req.logAction = {
-        uuid: req.uuid,
-        apiModule: "payment",
-        apiHandler: "details"
-    };
-    try {
-        logger.info(req.logAction, { REQUEST_BODY: req.body, PATH_PARAMS: req.params });
-        const schema = Joi.object().keys({
-            _id: Joi.string().required(),
-            status: Joi.string().optional(),
-        });
-
-        let validFields = validateSchema(req.params, schema);
-
-        if (validFields) {
-            return next();
-        };
-
-    } catch (error) {
-        logger.error(req.logAction, "cards validation Error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
-        return utils.sendErrorResponse({ message: __(error) }, res);
-    }
-};
 
 module.exports = {
-    list,
+    transactionListValidator,
     detail,
-    remove,
-    withDrawRequest,
-    updateWalletWithDraw
+    remove
 };

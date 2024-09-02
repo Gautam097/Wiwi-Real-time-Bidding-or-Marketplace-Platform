@@ -1,6 +1,6 @@
 const express = require('express');
 const router = express.Router();
-const { authenticateAdmin, authenticate } = require('../../middleware/authentication');
+const { authenticateAdmin, authenticate, authenticateSeller } = require('../../middleware/authentication');
 
 const adminValidators = require('./validators/admin');
 const adminController = require('./controllers/admin');
@@ -16,6 +16,12 @@ const landingPageControllers = require('./controllers/landingPage');
 
 const languageValidators = require('./validators/language');
 const languageController = require('./controllers/language');
+
+const withDrawalValidators = require('./validators/withdrawalRequest');
+const withDrawalControllers = require('./controllers/withdrawalRequest');
+
+const subscriptionValidators = require('./validators/subscriptionPlan');
+const subscriptionControllers = require('./controllers/subscriptionPlan');
 
 //admin
 router.post('/list', authenticateAdmin, adminValidators.list, adminController.list);
@@ -58,5 +64,18 @@ router.put('/language/:_id', authenticateAdmin, languageValidators.update, langu
 router.get('/language/details/:_id', authenticate, languageValidators.detail, languageController.getById);
 router.delete('/language/:_id', authenticateAdmin, languageValidators.remove, languageController.remove);
 router.get('/language/codes', authenticate, languageController.getLanguagesCode);
+
+// Manage withDrawal Request 
+router.post('/create-withdraw', authenticateSeller, withDrawalValidators.withDrawRequest, withDrawalControllers.createWithdrawalRequest);
+router.put('/update-withdraw/:_id', authenticateAdmin, withDrawalValidators.updateWithDrawRequest, withDrawalControllers.updateWithDrawalRequest);
+router.post('/withdrawalList', authenticateAdmin, withDrawalValidators.list, withDrawalControllers.withDrawRequestList);
+
+// Subscription Plan Management
+router.post('/subscriptionPlans/add', authenticateAdmin, subscriptionValidators.add, subscriptionControllers.add);
+router.post('/subscriptionPlans/list', authenticateSeller, subscriptionValidators.list, subscriptionControllers.list);
+router.put('/subscriptionPlans/:_id', authenticateAdmin, subscriptionValidators.update, subscriptionControllers.update);
+router.get('/subscriptionPlans/:_id', authenticate, subscriptionValidators.detail, subscriptionControllers.detail);
+router.delete('/subscriptionPlans/:_id', authenticateAdmin, subscriptionValidators.remove, subscriptionControllers.remove);
+router.post('/subscriptionPlans/generateLink', authenticateSeller, subscriptionValidators.generatePaymentLink, subscriptionControllers.generatePaymentLink);
 
 module.exports = router;
