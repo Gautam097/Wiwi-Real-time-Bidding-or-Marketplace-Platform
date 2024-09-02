@@ -71,11 +71,11 @@ router.put('/update-withdraw/:_id', authenticateAdmin, withDrawalValidators.upda
 router.post('/withdrawalList', authenticateAdmin, withDrawalValidators.list, withDrawalControllers.withDrawRequestList);
 
 // Subscription Plan Management
-router.post('/subscriptionPlans/add', authenticateAdmin, subscriptionValidators.add, subscriptionControllers.add);
-router.post('/subscriptionPlans/list', authenticateSeller, subscriptionValidators.list, subscriptionControllers.list);
-router.put('/subscriptionPlans/:_id', authenticateAdmin, subscriptionValidators.update, subscriptionControllers.update);
-router.get('/subscriptionPlans/:_id', authenticate, subscriptionValidators.detail, subscriptionControllers.detail);
-router.delete('/subscriptionPlans/:_id', authenticateAdmin, subscriptionValidators.remove, subscriptionControllers.remove);
-router.post('/subscriptionPlans/generateLink', authenticateSeller, subscriptionValidators.generatePaymentLink, subscriptionControllers.generatePaymentLink);
+// router.post('/subscriptionPlans/add', authenticateAdmin, subscriptionValidators.add, subscriptionControllers.add);
+// router.post('/subscriptionPlans/list', authenticateSeller, subscriptionValidators.list, subscriptionControllers.list);
+// router.put('/subscriptionPlans/:_id', authenticateAdmin, subscriptionValidators.update, subscriptionControllers.update);
+// router.get('/subscriptionPlans/:_id', authenticate, subscriptionValidators.detail, subscriptionControllers.detail);
+// router.delete('/subscriptionPlans/:_id', authenticateAdmin, subscriptionValidators.remove, subscriptionControllers.remove);
+// router.post('/subscriptionPlans/generateLink', authenticateSeller, subscriptionValidators.generatePaymentLink, subscriptionControllers.generatePaymentLink);
 
 module.exports = router;
