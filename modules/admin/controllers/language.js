@@ -67,7 +67,7 @@ exports.add = async (req, res) => {
         data.languageNativeName = LocaleCode.getLanguageNativeName(data.localeCode); //'中文'
         data.countryCode = LocaleCode.getCountryCode(data.localeCode); // 'US'
         data.countryName = LocaleCode.getCountryName(data.localeCode); // 'United States'
-        data.status = "yes";
+        data.status = "active";
         data.countryCode = data.countryCode;
         data.flagUrl = "https://country-flag.s3.amazonaws.com/" + data.countryCode.toLowerCase() + ".png";
 

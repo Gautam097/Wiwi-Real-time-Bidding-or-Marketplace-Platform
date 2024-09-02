@@ -47,7 +47,7 @@ router.post('/dashboard/user', authenticateAdmin, adminController.dashboardCount
 // Landing Pages Management
 router.post('/landing/add', authenticateAdmin, landingPageValidators.add, landingPageControllers.add);
 router.post('/updateLandingPage', authenticateAdmin, landingPageValidators.update, landingPageControllers.update);
-router.get('/landingpage', authenticate, landingPageValidators.detail, landingPageControllers.detail);
+router.get('/landingpage', landingPageValidators.detail, landingPageControllers.detail);
 router.delete('/landing', authenticateAdmin, landingPageValidators.remove, landingPageControllers.remove);
 router.get('/landing/byname/:name', landingPageValidators.getPageByName, landingPageControllers.getPageByName);
 
