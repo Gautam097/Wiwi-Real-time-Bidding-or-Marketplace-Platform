@@ -22,10 +22,10 @@ const add = (req, res, next) => {
                 title: Joi.string().optional(),
                 subTitle: Joi.string().optional(),
                 desc: Joi.string().optional(),
-                image: Joi.string().optional(),
+                logo: Joi.string().optional(),
                 status: Joi.string().valid('active', 'inactive').optional(),
                 SocialLinks: Joi.array().items(Joi.object({
-                    icon: Joi.string().optional(),
+                    logo: Joi.string().optional(),
                     links: Joi.string().uri().optional(),
                     name: Joi.string().optional(),
                 })).optional(),
@@ -35,7 +35,7 @@ const add = (req, res, next) => {
                 desc: Joi.string().optional(),
                 status: Joi.string().valid('active', 'inactive').optional(),
                 card: Joi.array().items(Joi.object({
-                    icon: Joi.string().optional(),
+                    logo: Joi.string().optional(),
                     title: Joi.string().optional(),
                     desc: Joi.string().optional(),
                 })).optional(),
@@ -46,13 +46,13 @@ const add = (req, res, next) => {
                 desc: Joi.string().optional(),
                 status: Joi.string().valid('active', 'inactive').optional(),
                 btnlink: Joi.string().uri().optional(),
-                image: Joi.string().optional(),
+                logo: Joi.string().optional(),
             }).optional(),
             sectionFourth: Joi.object({
                 title: Joi.string().optional(),
                 subtitle: Joi.string().optional(),
                 desc: Joi.string().optional(),
-                image: Joi.string().optional(),
+                logo: Joi.string().optional(),
                 status: Joi.string().valid('active', 'inactive').optional(),
                 featureList: Joi.array().items(Joi.object({
                     title: Joi.string().optional(),
@@ -62,11 +62,11 @@ const add = (req, res, next) => {
             }).optional(),
             sectionFifth: Joi.object({
                 title: Joi.string().optional(),
-                image: Joi.string().optional(),
+                logo: Joi.string().optional(),
                 status: Joi.string().valid('active', 'inactive').optional(),
             }).optional(),
             sectionSixth: Joi.object({
-                img: Joi.string().optional(),
+                logo: Joi.string().optional(),
                 status: Joi.string().valid('active', 'inactive').optional(),
             }).optional(),
             footer: Joi.object({
@@ -136,10 +136,10 @@ const update = (req, res, next) => {
                 title: Joi.string().optional(),
                 subTitle: Joi.string().optional(),
                 desc: Joi.string().optional(),
-                image: Joi.string().optional(),
+                logo: Joi.string().optional(),
                 status: Joi.string().valid('active', 'inactive').optional(),
                 SocialLinks: Joi.array().items(Joi.object({
-                    icon: Joi.string().optional(),
+                    logo: Joi.string().optional(),
                     links: Joi.string().uri().optional(),
                     name: Joi.string().optional(),
                 })).optional(),
@@ -149,7 +149,7 @@ const update = (req, res, next) => {
                 desc: Joi.string().optional(),
                 status: Joi.string().valid('active', 'inactive').optional(),
                 card: Joi.array().items(Joi.object({
-                    icon: Joi.string().optional(),
+                    logo: Joi.string().optional(),
                     title: Joi.string().optional(),
                     desc: Joi.string().optional(),
                 })).optional(),
@@ -160,13 +160,13 @@ const update = (req, res, next) => {
                 desc: Joi.string().optional(),
                 status: Joi.string().valid('active', 'inactive').optional(),
                 btnlink: Joi.string().uri().optional(),
-                image: Joi.string().optional(),
+                logo: Joi.string().optional(),
             }).optional(),
             sectionFourth: Joi.object({
                 title: Joi.string().optional(),
                 subtitle: Joi.string().optional(),
                 desc: Joi.string().optional(),
-                image: Joi.string().optional(),
+                logo: Joi.string().optional(),
                 status: Joi.string().valid('active', 'inactive').optional(),
                 featureList: Joi.array().items(Joi.object({
                     title: Joi.string().optional(),
@@ -176,11 +176,11 @@ const update = (req, res, next) => {
             }).optional(),
             sectionFifth: Joi.object({
                 title: Joi.string().optional(),
-                image: Joi.string().optional(),
+                logo: Joi.string().optional(),
                 status: Joi.string().valid('active', 'inactive').optional(),
             }).optional(),
             sectionSixth: Joi.object({
-                img: Joi.string().optional(),
+                logo: Joi.string().optional(),
                 status: Joi.string().valid('active', 'inactive').optional(),
             }).optional(),
             footer: Joi.object({
