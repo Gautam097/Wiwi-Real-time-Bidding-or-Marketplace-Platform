@@ -14,10 +14,10 @@ const landingPageSchema = mongoose.Schema(
             title: { type: String },
             subTitle: { type: String },
             desc: { type: String },
-            image: { type: String },
+            logo: { type: String },
             status: { type: String, enum: ['active', 'inactive'] },
             SocialLinks: [{
-                icon: { type: String },
+                logo: { type: String },
                 links: { type: String },
                 name: { type: String },
             }],
@@ -38,13 +38,13 @@ const landingPageSchema = mongoose.Schema(
             desc: { type: String },
             status: { type: String, enum: ['active', 'inactive'] },
             btnlink: { type: String },
-            image: { type: String },
+            logo: { type: String },
         },
         sectionFourth: {
             title: { type: String },
             subtitle: { type: String },
             desc: { type: String },
-            image: { type: String },
+            logo: { type: String },
             status: { type: String, enum: ['active', 'inactive'] },
             featureList: [
                 {
@@ -56,11 +56,11 @@ const landingPageSchema = mongoose.Schema(
         },
         sectionFifth: {
             title: { type: String },
-            image: { type: String },
+            logo: { type: String },
             status: { type: String, enum: ['active', 'inactive'] },
         },
         sectionSixth: {
-            img: { type: String },
+            logo: { type: String },
             status: { type: String, enum: ['active', 'inactive'] },
         },
         footer: {
