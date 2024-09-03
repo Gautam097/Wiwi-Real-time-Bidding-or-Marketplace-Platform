@@ -148,6 +148,7 @@ const update = (req, res, next) => {
                     logo: Joi.string().optional(),
                     links: Joi.string().uri().optional(),
                     name: Joi.string().optional(),
+                    _id : Joi.string().optional(),
                 })).optional(),
             }).optional(),
             sectionSecond: Joi.object({
@@ -158,6 +159,7 @@ const update = (req, res, next) => {
                     logo: Joi.string().optional(),
                     title: Joi.string().optional(),
                     desc: Joi.string().optional(),
+                    _id: Joi.string().optional(),
                 })).optional(),
             }).optional(),
             sectionThird: Joi.object({
@@ -177,6 +179,7 @@ const update = (req, res, next) => {
                 featureList: Joi.array().items(Joi.object({
                     title: Joi.string().optional(),
                     desc: Joi.string().optional(),
+                    _id: Joi.string().optional(),
                 })).optional(),
                 learnMore: Joi.string().uri().optional(),
             }).optional(),
@@ -188,6 +191,9 @@ const update = (req, res, next) => {
             sectionSixth: Joi.object({
                 logo: Joi.string().optional(),
                 status: Joi.string().valid('active', 'inactive').optional(),
+                title: Joi.string().optional().allow(null),
+                subTitle: Joi.string().optional().allow(null),
+                sideLogo: Joi.string().optional().allow(null),
             }).optional(),
             footer: Joi.object({
                 privacyPolicyLink: Joi.string().uri().optional(),
