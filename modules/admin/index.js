@@ -23,6 +23,9 @@ const withDrawalControllers = require('./controllers/withdrawalRequest');
 const subscriptionValidators = require('./validators/subscriptionPlan');
 const subscriptionControllers = require('./controllers/subscriptionPlan');
 
+const subscriptionTransactionValidators = require('./validators/subscriptionTransaction');
+const subscriptionTransactionControllers = require('./controllers/subscriptionTransaction');
+
 //admin
 router.post('/list', authenticateAdmin, adminValidators.list, adminController.list);
 router.post('/add', adminValidators.addAdmin, adminController.register);
@@ -71,11 +74,15 @@ router.put('/update-withdraw/:_id', authenticateAdmin, withDrawalValidators.upda
 router.post('/withdrawalList', authenticateAdmin, withDrawalValidators.list, withDrawalControllers.withDrawRequestList);
 
 // Subscription Plan Management
-// router.post('/subscriptionPlans/add', authenticateAdmin, subscriptionValidators.add, subscriptionControllers.add);
-// router.post('/subscriptionPlans/list', authenticateSeller, subscriptionValidators.list, subscriptionControllers.list);
-// router.put('/subscriptionPlans/:_id', authenticateAdmin, subscriptionValidators.update, subscriptionControllers.update);
-// router.get('/subscriptionPlans/:_id', authenticate, subscriptionValidators.detail, subscriptionControllers.detail);
-// router.delete('/subscriptionPlans/:_id', authenticateAdmin, subscriptionValidators.remove, subscriptionControllers.remove);
-// router.post('/subscriptionPlans/generateLink', authenticateSeller, subscriptionValidators.generatePaymentLink, subscriptionControllers.generatePaymentLink);
+router.post('/subscriptionPlans/add', authenticateAdmin, subscriptionValidators.add, subscriptionControllers.add);
+router.post('/subscriptionPlans/list', authenticateSeller, subscriptionValidators.list, subscriptionControllers.list);
+router.put('/subscriptionPlans/:_id', authenticateAdmin, subscriptionValidators.update, subscriptionControllers.update);
+router.get('/subscriptionPlans/:_id', authenticate, subscriptionValidators.detail, subscriptionControllers.detail);
+router.delete('/subscriptionPlans/:_id', authenticateAdmin, subscriptionValidators.remove, subscriptionControllers.remove);
+router.post('/subscriptionPlans/generateLink', authenticateSeller, subscriptionValidators.generatePaymentLink, subscriptionControllers.generatePaymentLink);
+
+// Transaction Management ||  Stripe Transaction webHook
+router.post('/transactions/webhook', subscriptionTransactionControllers.subscriptionWebhook);
+router.post('/transactions/list', authenticate, subscriptionTransactionValidators.transactionListValidator, subscriptionTransactionControllers.transactionList);
 
 module.exports = router;

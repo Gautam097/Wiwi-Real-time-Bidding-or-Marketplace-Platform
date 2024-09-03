@@ -1,38 +1,38 @@
 'use strict';
-const wallet = require('../../../models/walletTransactionModel');
+const transactionModel = require('../../../models/transactionModel');
 
 module.exports = {
     findOne: async (data) => {
-        return await wallet.findOne(data);
+        return await transactionModel.findOne(data);
     },
     findOneAndPopulate: async (data) => {
-        return await wallet.findOne(data);
+        return await transactionModel.findOne(data);
     },
     find: async (data) => {
-        return await wallet.find(data);
+        return await transactionModel.find(data);
     },
     createOne: async (data) => {
-        return await wallet.create(data);
+        return await transactionModel.create(data);
     },
     
     updateById: async (id, data) => {
-        return await wallet.findByIdAndUpdate(id, data, { new: true });
+        return await transactionModel.findByIdAndUpdate(id, data, { new: true });
     },
     findAndUpdate: async (find, data) => {
-        return await wallet.findOneAndUpdate(find, data, { new: true });
+        return await transactionModel.findOneAndUpdate(find, data, { new: true });
     },
     getData: async (current_page, row_per_page, obj = {}) => {
         const documentToSkip = row_per_page * (((current_page > 0 && current_page) || 1) - 1);
-        return await wallet.find(obj)
+        return await transactionModel.find(obj)
             .sort({ createdAt: -1 })
             .skip(documentToSkip)
             .limit(row_per_page);
     },
     list: async (obj = {}) => {
-        return await wallet.find(obj);
+        return await transactionModel.find(obj);
     },
     countData: async (obj = {}) => {
-        return await wallet.countDocuments(obj);
+        return await transactionModel.countDocuments(obj);
     },
     aggregateList: async (obj, sortByField, sortOrder, pageNo, pageSize) => {
         return await wallet.aggregate([

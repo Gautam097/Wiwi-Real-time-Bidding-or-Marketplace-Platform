@@ -31,10 +31,10 @@ let userSchema = mongoose.Schema(
         // subscriptioin related Details 
         currentPlan: { type: mongoose.Schema.Types.ObjectId, ref: 'sellerSubscription', default: null },
         trialExpDate: { type: Date, default: null },
-        isTrialTaken: { type: Boolean, default: false },
+        isTrialTaken: { type: Boolean, enum: [true, false], default: false },
         freeTrailDays: { type: Number, default: null },
         bidBalance: { type: Number, default: 0 },
-        isSubscribed: { type: Boolean, default: false }
+        isSubscribed: { type: Boolean, enum: [true, false], default: false }
 
     },
     {

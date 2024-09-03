@@ -27,7 +27,7 @@ const landingPageSchema = mongoose.Schema(
             desc: { type: String },
             status: { type: String, enum: ['active', 'inactive'] },
             card: [{
-                icon: { type: String },
+                logo: { type: String },
                 title: { type: String },
                 desc: { type: String },
             }]
@@ -57,11 +57,14 @@ const landingPageSchema = mongoose.Schema(
         sectionFifth: {
             title: { type: String },
             logo: { type: String },
-            status: { type: String, enum: ['active', 'inactive'] },
+            status: { type: String, enum: ['active', 'inactive'], default: 'active' },
         },
         sectionSixth: {
             logo: { type: String },
-            status: { type: String, enum: ['active', 'inactive'] },
+            status: { type: String, enum: ['active', 'inactive'], default: 'active' },
+            title: { type: String },
+            subTitle: { type: String },
+            sideLogo: { type: String },
         },
         footer: {
             privacyPolicyLink: { type: String },
