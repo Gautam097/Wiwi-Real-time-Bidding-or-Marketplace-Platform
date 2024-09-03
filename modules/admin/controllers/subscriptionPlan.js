@@ -198,3 +198,87 @@ exports.generatePaymentLink = async (req, res) => {
         return utils.sendErrorResponse(error, res);
     }
 }
+
+exports.cancelSubscriptionPlan = async (req, res) => {
+    try {
+        let headCoach = req.headCoach;
+        let currentPlan = await _subFindOne({ _id: headCoach.currentPlan });
+        if (!currentPlan) {
+            return utils.sendErrorResponse({ message: __("PLAN_NOT_FOUND"), data: {} }, res);
+        }
+        else if (currentPlan && currentPlan.status !== "active") {
+            return utils.sendErrorResponse({ message: __("PLAN_EXPIRED_OR_CANCELLED"), data: {} }, res);
+        }
+        else {
+            let response = await cancelSubscription(currentPlan.stripeSubscriptionId);
+            if (response && response.id) {
+                let result = await _subFindAndUpdate({
+                    _id: currentPlan._id
+                }, {
+                    $set: {
+                        status: "cancelled",
+                        cancelledAt: new Date()
+                    }
+                });
+                return utils.sendSuccessResponse({ message: __("SUBSCRIPTION_PLAN_CANCELLED_SUCCESSFULLY"), data: result }, res);
+            }
+            else {
+                return utils.sendErrorResponse({ message: __("PLAN_CANCELLATION_FAILED"), data: {} }, res);
+            }
+        }
+    }
+    catch (error) {
+        logger.error(req.logAction, "Head Coach cancel subscription changes", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
+        error.error_description = "Coach controller";
+        return utils.sendErrorResponse(error, res);
+    }
+}
+
+exports.upgradeSubscriptionPlan = async (req, res) => {
+    try {
+        let data = req.body;
+        let headCoach = req.headCoach;
+        let currentPlan = await _subFindOne({ _id: headCoach.currentPlan });
+        if (!currentPlan) {
+            return utils.sendErrorResponse({ message: __("PLAN_NOT_FOUND"), data: {} }, res);
+        }
+        else if (currentPlan && currentPlan.status !== "active") {
+            return utils.sendErrorResponse({ message: __("PLAN_EXPIRED_OR_CANCELLED"), data: {} }, res);
+        }
+        else {
+            if (currentPlan.subscriptionPlanId.toString() == data.subscriptionPlanId.toString()) {
+                return utils.sendErrorResponse({ message: __("ALREADY_SAME_PLAN_ACTIVE"), data: {} }, res);
+            }
+
+            let subscriptionPlan = await __findOne({
+                _id: data.subscriptionPlanId
+            });
+            if (!subscriptionPlan) {
+                return utils.sendErrorResponse({ message: __("PLAN_NOT_FOUND"), data: {} }, res);
+            }
+
+            let response = await upgradeSubscription(currentPlan.stripeSubscriptionId,
+                subscriptionPlan?.stripeProductId,
+                subscriptionPlan?.stripePriceId);
+            if (response && response.id) {
+                let result = await _subFindAndUpdate({
+                    _id: currentPlan._id
+                }, {
+                    $set: {
+                        subscriptionPlanId: subscriptionPlan._id,
+                        stripeSubscriptionId: response.id
+                    }
+                });
+                return utils.sendSuccessResponse({ message: __("SUBSCRIPTION_PLAN_UPGRADED_SUCCESSFULLY"), data: result }, res);
+            }
+            else {
+                return utils.sendErrorResponse({ message: __("PLAN_UPGRADATION_FAILED"), data: {} }, res);
+            }
+        }
+    }
+    catch (error) {
+        logger.error(req.logAction, "Head Coach upgrade subscription changes", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
+        error.error_description = "Coach controller";
+        return utils.sendErrorResponse(error, res);
+    }
+}

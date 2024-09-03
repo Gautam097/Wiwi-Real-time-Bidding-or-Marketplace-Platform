@@ -15,7 +15,7 @@ const landingPageSchema = mongoose.Schema(
             subTitle: { type: String },
             desc: { type: String },
             logo: { type: String },
-            status: { type: String, enum: ['active', 'inactive'] },
+            status: { type: String, enum: ['active', 'inactive'], default: 'active' },
             SocialLinks: [{
                 logo: { type: String },
                 links: { type: String },
@@ -25,7 +25,7 @@ const landingPageSchema = mongoose.Schema(
         sectionSecond: {
             title: { type: String },
             desc: { type: String },
-            status: { type: String, enum: ['active', 'inactive'] },
+            status: { type: String, enum: ['active', 'inactive'], default: 'active' },
             card: [{
                 logo: { type: String },
                 title: { type: String },
@@ -36,7 +36,7 @@ const landingPageSchema = mongoose.Schema(
             title: { type: String },
             subTitle: { type: String },
             desc: { type: String },
-            status: { type: String, enum: ['active', 'inactive'] },
+            status: { type: String, enum: ['active', 'inactive'] , default: 'active'},
             btnlink: { type: String },
             logo: { type: String },
         },
@@ -45,7 +45,7 @@ const landingPageSchema = mongoose.Schema(
             subtitle: { type: String },
             desc: { type: String },
             logo: { type: String },
-            status: { type: String, enum: ['active', 'inactive'] },
+            status: { type: String, enum: ['active', 'inactive'], default: 'active' },
             featureList: [
                 {
                     title: { type: String },
@@ -70,7 +70,7 @@ const landingPageSchema = mongoose.Schema(
             privacyPolicyLink: { type: String },
             termAndConditionLink: { type: String },
             desc: { type: String },
-            status: { type: String, enum: ['active', 'inactive'] },
+            status: { type: String, enum: ['active', 'inactive'], default: 'active' },
         }
     },
     {

@@ -68,10 +68,14 @@ router.get('/language/details/:_id', authenticate, languageValidators.detail, la
 router.delete('/language/:_id', authenticateAdmin, languageValidators.remove, languageController.remove);
 router.get('/language/codes', authenticate, languageController.getLanguagesCode);
 
-// Manage withDrawal Request 
+// Manage withDrawal Request
 router.post('/create-withdraw', authenticateSeller, withDrawalValidators.withDrawRequest, withDrawalControllers.createWithdrawalRequest);
 router.put('/update-withdraw/:_id', authenticateAdmin, withDrawalValidators.updateWithDrawRequest, withDrawalControllers.updateWithDrawalRequest);
 router.post('/withdrawalList', authenticateAdmin, withDrawalValidators.list, withDrawalControllers.withDrawRequestList);
+
+// upgrade by Admin
+router.post('/subscription/cancel', authenticateAdmin, subscriptionControllers.cancelSubscriptionPlan);
+router.post('/subscription/upgrade', authenticateAdmin, subscriptionValidators.upgradeSubscription, subscriptionControllers.upgradeSubscriptionPlan);
 
 // Subscription Plan Management
 router.post('/subscriptionPlans/add', authenticateAdmin, subscriptionValidators.add, subscriptionControllers.add);

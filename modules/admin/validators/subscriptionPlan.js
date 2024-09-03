@@ -160,11 +160,34 @@ const generatePaymentLink = (req, res, next) => {
     }
 };
 
+const upgradeSubscription = (req, res, next) => {
+    req.logAction = {
+        uuid: req.uuid,
+        apiModule: "headcoach",
+        apiHandler: "upgrade subscription"
+    };
+    try {
+        info(req.logAction, { REQUEST_BODY: req.body });
+        const schema = Joi.object().keys({
+            subscriptionPlanId: Joi.string().required(),
+        });
+        let validFields = validateSchema(req.body, schema);
+        if (validFields) {
+            return next();
+        };
+    }
+    catch (error) {
+        _error(req.logAction, "coach change for all users validation error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
+        return sendErrorResponse({ message: __(error) }, res);
+    }
+}
+
 module.exports = {
 add,
 list,
 detail,
 remove,
 update,
-generatePaymentLink
+generatePaymentLink,
+upgradeSubscription
 }

@@ -31,7 +31,7 @@ const add = (req, res, next) => {
                 })).optional(),
             }).optional(),
             sectionSecond: Joi.object({
-                title: Joi.string().optional(),
+                title: Joi.string().optional().allow(null),
                 desc: Joi.string().optional(),
                 status: Joi.string().valid('active', 'inactive').optional(),
                 card: Joi.array().items(Joi.object({
@@ -68,6 +68,9 @@ const add = (req, res, next) => {
             sectionSixth: Joi.object({
                 logo: Joi.string().optional(),
                 status: Joi.string().valid('active', 'inactive').optional(),
+                title: Joi.string().optional().allow(null),
+                subTitle: Joi.string().optional().allow(null),
+                sideLogo: Joi.string().optional().allow(null),
             }).optional(),
             footer: Joi.object({
                 privacyPolicyLink: Joi.string().uri().optional(),
