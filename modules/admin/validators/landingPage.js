@@ -28,6 +28,7 @@ const add = (req, res, next) => {
                     logo: Joi.string().optional(),
                     links: Joi.string().uri().optional(),
                     name: Joi.string().optional(),
+                    _id : Joi.string().optional(),
                 })).optional(),
             }).optional(),
             sectionSecond: Joi.object({
@@ -38,6 +39,7 @@ const add = (req, res, next) => {
                     logo: Joi.string().optional(),
                     title: Joi.string().optional(),
                     desc: Joi.string().optional(),
+                    _id: Joi.string().optional(),
                 })).optional(),
             }).optional(),
             sectionThird: Joi.object({
@@ -57,6 +59,7 @@ const add = (req, res, next) => {
                 featureList: Joi.array().items(Joi.object({
                     title: Joi.string().optional(),
                     desc: Joi.string().optional(),
+                    _id: Joi.string().optional(),
                 })).optional(),
                 learnMore: Joi.string().uri().optional(),
             }).optional(),
