@@ -10,20 +10,25 @@ const add = (req, res, next) => {
         apiHandler: "add"
     };
     try {
-        info(req.logAction, { REQUEST_BODY: req.body });
+        logger.info(req.logAction, { REQUEST_BODY: req.body });
         const schema = Joi.object().keys({
             name: Joi.string().required(),
-            features: Joi.array().required(),
+            description: Joi.string().optional(),
+            bidOfferPerDay: Joi.number().optional(),
+            totalBidOffer: Joi.number().optional(),
             price: Joi.number().required(),
+            status: Joi.string().optional(),
             dayCount: Joi.number().required(),
             currency: Joi.string().allow(null, "").optional(),
             currencySymbol: Joi.string().allow(null, "").optional(),
+            stripeProductId: Joi.string().required(),
+            stripePriceId: Joi.string().optional(),
         });
         let validFields = validateSchema(req.body, schema);
         if (validFields) {
             return next();
         };
-    } 
+    }
     catch (error) {
         logger.error(req.logAction, "Subscription Plan add validation error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
         return utils.sendErrorResponse({ message: __(error) }, res);
@@ -38,7 +43,7 @@ const list = (req, res, next) => {
     };
     try {
 
-        info(req.logAction, { REQUEST_BODY: req.body });
+        logger.info(req.logAction, { REQUEST_BODY: req.body });
         const schema = Joi.object().keys({
             search: Joi.string().allow(null, '').optional(),
             pageNo: Joi.number().required(),
@@ -66,17 +71,23 @@ const update = (req, res, next) => {
         apiHandler: "update"
     };
     try {
-        info(req.logAction, { REQUEST_BODY: req.body, PATH_PARAMS: req.params });
+        logger.info(req.logAction, { REQUEST_BODY: req.body, PATH_PARAMS: req.params });
         const schema = Joi.object().keys({
             _id: Joi.string().required(),
-            name: Joi.string().required(),
-            features: Joi.array().required(),
-            price: Joi.number().required(),
-            dayCount: Joi.number().required(),
+            name: Joi.string().optional().allow(null, ""),
+            description: Joi.string().optional().allow(null, ""),
+            bidOfferPerDay: Joi.number().optional(),
+            totalBidOffer: Joi.number().optional(),
+            price: Joi.number().optional(),
+            status: Joi.string().optional(),
+            dayCount: Joi.number().optional(),
             currency: Joi.string().allow(null, "").optional(),
             currencySymbol: Joi.string().allow(null, "").optional(),
+            stripeProductId: Joi.string().optional(),
+            stripePriceId: Joi.string().optional(),
         });
         req.body._id = req.params._id;
+
         let validFields = validateSchema(req.body, schema);
 
         if (validFields) {
@@ -96,7 +107,7 @@ const detail = (req, res, next) => {
         apiHandler: "details"
     };
     try {
-        info(req.logAction, { REQUEST_BODY: req.body, PATH_PARAMS: req.params });
+        logger.info(req.logAction, { REQUEST_BODY: req.body, PATH_PARAMS: req.params });
         const schema = Joi.object().keys({
             _id: Joi.string().required(),
         });
@@ -120,7 +131,7 @@ const remove = (req, res, next) => {
         apiHandler: "remove"
     };
     try {
-        info(req.logAction, { REQUEST_BODY: req.body, PATH_PARAMS: req.params });
+        logger.info(req.logAction, { REQUEST_BODY: req.body, PATH_PARAMS: req.params });
         const schema = Joi.object().keys({
             _id: Joi.string().required(),
         });
@@ -144,7 +155,7 @@ const generatePaymentLink = (req, res, next) => {
         apiHandler: "generate pay link"
     };
     try {
-        info(req.logAction, { REQUEST_BODY: req.body, PATH_PARAMS: req.params });
+        logger.info(req.logAction, { REQUEST_BODY: req.body, PATH_PARAMS: req.params });
         const schema = Joi.object().keys({
             subscriptionPlanId: Joi.string().required(),
         });
@@ -167,7 +178,7 @@ const upgradeSubscription = (req, res, next) => {
         apiHandler: "upgrade subscription"
     };
     try {
-        info(req.logAction, { REQUEST_BODY: req.body });
+        logger.info(req.logAction, { REQUEST_BODY: req.body });
         const schema = Joi.object().keys({
             subscriptionPlanId: Joi.string().required(),
         });
@@ -183,11 +194,11 @@ const upgradeSubscription = (req, res, next) => {
 }
 
 module.exports = {
-add,
-list,
-detail,
-remove,
-update,
-generatePaymentLink,
-upgradeSubscription
+    add,
+    list,
+    detail,
+    remove,
+    update,
+    generatePaymentLink,
+    upgradeSubscription
 }

@@ -2,6 +2,7 @@
 const utils = require('../../../utils/globals');
 const service = require('../services/landingPage');
 const logger = require('../../../config/logger');
+const { setOrUpdateListId, addUserToMailChimp } = require('../../../lib/mailChimp')
 
 exports.add = async (req, res) => {
     try {
@@ -63,7 +64,7 @@ exports.detail = async (req, res) => {
 
         // Filter out sections that are inactive
         const sections = ['sectionFirst', 'sectionSecond', 'sectionThird', 'sectionFourth', 'sectionFifth', 'sectionSixth', 'footer'];
-        
+
         sections.forEach(section => {
             if (page[section] && page[section].status === 'active') {
                 response[section] = page[section];
@@ -135,3 +136,38 @@ exports.getPageByName = async (req, res) => {
         return utils.sendErrorResponse(error, res);
     }
 }
+
+// For MailChimp Subscribed User controllers here
+exports.updateMailChimpListId = async (req, res) => {
+    try {
+        const query = {};
+        const result = await setOrUpdateListId(query);
+        if (result) {
+            return utils.sendSuccessResponse({ message: __("MAILCHIMP_LIST_ID_UPDATED_SUCCESSFULLY"), data: result }, res);
+        } else {
+
+            return utils.sendErrorResponse({ message: __("FAILED_TO_UPDATE_MAILCHIMP_LIST_ID") }, res);
+        }
+    } catch (error) {
+        logger.error(req.logAction, "Landing Page detail error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
+        error.error_description = "Landing Page controller";
+        return utils.sendErrorResponse(error, res);
+    }
+};
+
+exports.subscribeUser = async (req, res) => {
+    try {
+        const { email } = req.body;
+
+        const result = await addUserToMailChimp(email);
+        if (result) {
+            return utils.sendSuccessResponse({ message: __("USER_SUBSCRIBED_TO_MAILCHIMP_SUCCESSFULLY"), data: result }, res);
+        } else {
+            return utils.sendErrorResponse({ message: __("FAILED_TO_SUBSCRIBE_USER_TO_MAILCHIMP") }, res);
+        }
+    } catch (error) {
+        logger.error(req.logAction, " error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
+        error.error_description = "Landing Page controller";
+        return utils.sendErrorResponse(error, res);
+    }
+};

@@ -2,9 +2,10 @@
 const utils = require('../../../utils/globals.js');
 const subscriptionService = require('../services/subscriptionPlan.js');
 const logger = require('../../../config/logger.js');
-const Stripe = require('../../../lib/stripe.js');
+const STRIPE = require('../../../lib/stripe.js');
 const transactionService = require('../services/subscriptionTransaction.js');
-const crypto = require('crypto');
+const sellerSubscriptioService = require('../services/sellerSubscription.js');
+const Crypto = require('crypto');
 const moment = require('moment');
 
 exports.add = async (req, res) => {
@@ -22,7 +23,7 @@ exports.add = async (req, res) => {
         return utils.sendSuccessResponse({ message: __("SUBSCRIPTION_PLAN_ADD_SUCCESS"), data: result }, res);
     }
     catch (error) {
-        logger.error(req.logAction, "SUBSCRIPTION_PLAN add error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
+        logger.error(req.logAction, "SUBSCRIPTION_PLAN Add error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
         error.error_description = "SUBSCRIPTION_PLAN controller";
         return utils.sendErrorResponse(error, res);
     }
@@ -138,38 +139,33 @@ exports.generatePaymentLink = async (req, res) => {
         if (!plan) {
             return utils.sendErrorResponse({ message: __("SUBSCRIPTION_PLAN_NOT_EXIST") }, res);
         }
-        // let alreadySubscribed = await _subFindOne({ 
-        //     headCoachId: req.headCoach._id,
-        //     expiryAt: { $gte: new Date() },
-        //     status: { $in: ["active", "cancelled"] }
-        // });
-        // if(alreadySubscribed){
-        //     return sendErrorResponse({ message: __("SUBSCRIPTION_PLAN_ALREADY_ACTIVE") }, res);
-        // }
+
         let alreadyExist = await transactionService.findOne({
-            headCoachId: req.headCoach._id,
+            userId: req.seller._id,
             status: "pending",
             subscriptionPlanId: plan._id
         });
+
         if (!alreadyExist) {
             let checkoutData = {
-                successUrl: `${env.COACH_PANEL_LINK}/thankyou-page?token=${req.headCoach?.authToken}&paymentStatus=success`,
-                returnUrl: `${env.COACH_PANEL_LINK}?token=${req.headCoach?.authToken}&paymentStatus=failed`,
+                successUrl: `https://wiwi-landing-page-nextjs.vercel.app/#homebanner`,
+                returnUrl: `https://www.google.com/`,
                 stripePriceId: plan.stripePriceId,
-                email: req.headCoach?.email,
-                headCoachId: req.headCoach?._id,
+                email: req.seller?.email,
+                userId: req.seller?._id,
                 subscriptionPlanId: plan?._id,
                 trialCount: plan.trialCount
             }
+
             console.log("checkout data ----->", checkoutData);
-            let session = await Stripe.createSubscriptionCheckoutSession(checkoutData);
+            let session = await STRIPE.createSubscriptionCheckoutSession(checkoutData);
             console.log("session ------->", session);
             if (session && session.id && session.object === "checkout.session") {
                 let transactionData = {
-                    transactionId: crypto.randomUUID(),
-                    amount: session?.amount_total / 100,
+                    transactionId: Crypto.randomUUID(),
+                    amountPay: session?.amount_total / 100,
                     currency: session?.currency,
-                    headCoachId: req.headCoach._id,
+                    userId: req.seller._id,
                     stripeSessionId: session?.id,
                     stripeSessionUrl: session?.url,
                     status: "pending",
@@ -182,6 +178,7 @@ exports.generatePaymentLink = async (req, res) => {
                 }
                 console.log("transactionData =====>", transactionData);
                 let transaction = await transactionService.createOne(transactionData);
+
                 return utils.sendSuccessResponse({ message: __("SUBSCRIPTION_PLAN_PAY_LINK_SUCCESS"), data: transaction }, res);
             }
             else {
@@ -193,16 +190,18 @@ exports.generatePaymentLink = async (req, res) => {
         }
     }
     catch (error) {
-        logger.error(req.logAction, "SUBSCRIPTION PLAN buy error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
-        error.error_description = "SUBSCRIPTION Plan controller";
+        logger.error(req.logAction, "SUBSCRIPTION PLAN BUY ERROR", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
+        error.error_description = "Subscription Plan controller";
         return utils.sendErrorResponse(error, res);
     }
 }
 
 exports.cancelSubscriptionPlan = async (req, res) => {
     try {
-        let headCoach = req.headCoach;
-        let currentPlan = await _subFindOne({ _id: headCoach.currentPlan });
+        let seller = req.seller;
+        let currentPlan = await sellerSubscriptioService.findOne({ _id: seller.currentPlan });
+
+        console.log("our current plan for Seller is ====>>>", currentPlan);
         if (!currentPlan) {
             return utils.sendErrorResponse({ message: __("PLAN_NOT_FOUND"), data: {} }, res);
         }
@@ -210,9 +209,9 @@ exports.cancelSubscriptionPlan = async (req, res) => {
             return utils.sendErrorResponse({ message: __("PLAN_EXPIRED_OR_CANCELLED"), data: {} }, res);
         }
         else {
-            let response = await cancelSubscription(currentPlan.stripeSubscriptionId);
+            let response = await STRIPE.cancelSubscription(currentPlan.stripeSubscriptionId);
             if (response && response.id) {
-                let result = await _subFindAndUpdate({
+                let result = await sellerSubscriptioService.findAndUpdate({
                     _id: currentPlan._id
                 }, {
                     $set: {
@@ -223,13 +222,13 @@ exports.cancelSubscriptionPlan = async (req, res) => {
                 return utils.sendSuccessResponse({ message: __("SUBSCRIPTION_PLAN_CANCELLED_SUCCESSFULLY"), data: result }, res);
             }
             else {
-                return utils.sendErrorResponse({ message: __("PLAN_CANCELLATION_FAILED"), data: {} }, res);
+                return utils.sendErrorResponse({ message: __("SUBSCRIPTION_PLAN_CANCELLATION_FAILED"), data: {} }, res);
             }
         }
     }
     catch (error) {
-        logger.error(req.logAction, "Head Coach cancel subscription changes", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
-        error.error_description = "Coach controller";
+        logger.error(req.logAction, "Cancellation of Seller Subscription", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
+        error.error_description = "Subscription Plan controller";
         return utils.sendErrorResponse(error, res);
     }
 }
@@ -237,8 +236,8 @@ exports.cancelSubscriptionPlan = async (req, res) => {
 exports.upgradeSubscriptionPlan = async (req, res) => {
     try {
         let data = req.body;
-        let headCoach = req.headCoach;
-        let currentPlan = await _subFindOne({ _id: headCoach.currentPlan });
+        let seller = req.seller;
+        let currentPlan = await sellerSubscriptioService.findOne({ _id: seller.currentPlan });
         if (!currentPlan) {
             return utils.sendErrorResponse({ message: __("PLAN_NOT_FOUND"), data: {} }, res);
         }
@@ -250,18 +249,18 @@ exports.upgradeSubscriptionPlan = async (req, res) => {
                 return utils.sendErrorResponse({ message: __("ALREADY_SAME_PLAN_ACTIVE"), data: {} }, res);
             }
 
-            let subscriptionPlan = await __findOne({
+            let subscriptionPlan = await subscriptionService.findOne({
                 _id: data.subscriptionPlanId
             });
             if (!subscriptionPlan) {
                 return utils.sendErrorResponse({ message: __("PLAN_NOT_FOUND"), data: {} }, res);
             }
 
-            let response = await upgradeSubscription(currentPlan.stripeSubscriptionId,
+            let response = await STRIPE.upgradeSubscription(currentPlan.stripeSubscriptionId,
                 subscriptionPlan?.stripeProductId,
                 subscriptionPlan?.stripePriceId);
             if (response && response.id) {
-                let result = await _subFindAndUpdate({
+                let result = await sellerSubscriptioService.findAndUpdate({
                     _id: currentPlan._id
                 }, {
                     $set: {
@@ -272,13 +271,13 @@ exports.upgradeSubscriptionPlan = async (req, res) => {
                 return utils.sendSuccessResponse({ message: __("SUBSCRIPTION_PLAN_UPGRADED_SUCCESSFULLY"), data: result }, res);
             }
             else {
-                return utils.sendErrorResponse({ message: __("PLAN_UPGRADATION_FAILED"), data: {} }, res);
+                return utils.sendErrorResponse({ message: __("SUBSCRIPTION_PLAN_UPGRADATION_FAILED"), data: {} }, res);
             }
         }
     }
     catch (error) {
-        logger.error(req.logAction, "Head Coach upgrade subscription changes", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
-        error.error_description = "Coach controller";
+        logger.error(req.logAction, "Upgrade Subscription Plan Error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
+        error.error_description = "Subscription Plan controller";
         return utils.sendErrorResponse(error, res);
     }
 }

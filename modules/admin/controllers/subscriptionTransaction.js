@@ -1,18 +1,31 @@
 'use strict'
 const transactionService = require('../services/subscriptionTransaction.js');
-const utils =require('../../../utils/globals.js');
+const utils = require('../../../utils/globals.js');
 const userService = require('../../users/services/user.js');
-const crypto = require('crypto');
-const momemt = require('moment');
+const sellerSubscriptionService = require('../services/sellerSubscription.js');
+const Crypto = require('crypto');
+const moment = require('moment');
 
-exports.subscriptionWebhook = async(req, res) => {
+exports.subscriptionWebhook = async (req, res) => {
     try {
         let event = req.body;
         switch (event.type) {
+            case 'invoice.payment_succeeded':
+                const invoice = event.data.object;
+                const amountPaid = invoice.amount_paid / 100;
+                // Save the amountPaid to your database
+                console.log(`Invoice payment succeeded: ${amountPaid}`);
+
+                await transactionService.findAndUpdate({
+                    stripeSessionId: invoice.id,
+                    amountPay: amountPaid
+                })
+                break;
             case 'checkout.session.completed':
                 const checkoutSessionCompleted = event.data.object;
                 console.log("webhook checkoutSessionCompleted ------->", checkoutSessionCompleted);
-                await transactionService.findAndUpdate({
+
+                const transactionUpdate = await transactionService.findAndUpdate({
                     stripeSessionId: checkoutSessionCompleted?.id
                 }, {
                     $set: {
@@ -20,6 +33,7 @@ exports.subscriptionWebhook = async(req, res) => {
                         status: checkoutSessionCompleted?.payment_status == "paid" ? "success" : "failed"
                     }
                 });
+                console.log("Our transaction updated from subscription webHook ======>>>>>>", transactionUpdate);
                 break;
             case 'checkout.session.expired':
                 const checkoutSessionExpired = event.data.object;
@@ -52,9 +66,9 @@ exports.subscriptionWebhook = async(req, res) => {
 
                             let sellerSubscriptionData = {
                                 subscriptionPlanId: transaction?.subscriptionPlanId?._id,
-                                userId: transaction?.userId,
-                                startTime: new Date(),
-                                endTime: new Date(moment().add(
+                                sellerId: transaction?.userId,
+                                boughtAt: new Date(),
+                                expiryAt: new Date(moment().add(
                                     transaction?.subscriptionPlanId?.dayCount
                                     + transaction?.subscriptionPlanId?.trialCount, 'days')
                                     .endOf('day')
@@ -63,43 +77,31 @@ exports.subscriptionWebhook = async(req, res) => {
                                 stripeSubscriptionId: customerSubscriptionCreated.id,
                                 status: "active"
                             }
-                            console.log("coachSubscriptionData-------->", sellerSubscriptionData);
-                            let sellerSubscription = await transactionService.createOne(sellerSubscriptionData);
+                            console.log("SellerSubscriptionData-------->", sellerSubscriptionData);
+                            let sellerSubscription = await sellerSubscriptionService.createOne(sellerSubscriptionData);
                             dataToUpdate.currentPlan = sellerSubscription._id;
                         }
                         else {
-                            let coachSubscriptionData = {
+                            let sellerSubscriptionData = {
                                 subscriptionPlanId: transaction?.subscriptionPlanId?._id,
-                                headCoachId: transaction?.headCoachId,
+                                sellerId: transaction?.userId,
                                 boughtAt: new Date(),
                                 expiryAt: new Date(moment().add(transaction?.subscriptionPlanId?.dayCount, 'days').endOf('day')),
                                 paymentStatus: "success",
                                 stripeSubscriptionId: customerSubscriptionCreated.id,
                                 status: "active"
                             }
-                            console.log("coacstripeSubscriptionIdhSubscriptionData-------->", coachSubscriptionData);
-                            let coachSubscription = await _findAndCreate({ 
-                                stripeSubscriptionId: coachSubscriptionData.stripeSubscriptionId 
-                            }, coachSubscriptionData);
-                            dataToUpdate.currentPlan = coachSubscription._id;
+                            console.log("Seller stripeSubscription Id SubscriptionData-------->", sellerSubscriptionData);
+                            let sellerSubscription = await sellerSubscriptionService.findAndCreate({
+                                stripeSubscriptionId: sellerSubscriptionData.stripeSubscriptionId
+                            }, sellerSubscriptionData);
+                            dataToUpdate.currentPlan = sellerSubscription._id;
                         }
                         console.log("dataToUpdate ------->", dataToUpdate);
-                        await _findAndUpdate({ _id: headCoach._id }, { $set: dataToUpdate });
+                        await userService.findAndUpdate({ _id: seller._id }, { $set: dataToUpdate });
 
-                        //send welcome email
-                        // const __filename = fileURLToPath(import.meta.url);
-                        // const __dirname = path.dirname(__filename);
-                        // const templatePath = path.join(__dirname, '../../../templates', 'welcome.html');
-                        // const htmlTemplate = readFileSync(templatePath, 'utf-8');
-                        // const placeholders = {
-                        //     name: headCoach.name,
-                        //     email: headCoach.email,
-                        // }
-                        // const htmlBody = replacePlaceholders(htmlTemplate, placeholders);
-                        // const subject = "Welcome To Iron Blueprint";
-                        // await sendEmailBoth(headCoach.email, subject, null, htmlBody);
                     }
-                    await findAndUpdate({
+                    await transactionService.findAndUpdate({
                         _id: transaction._id
                     }, {
                         $set: {
@@ -189,7 +191,7 @@ exports.subscriptionWebhook = async(req, res) => {
                             subscriptionPlanId: coachSubscriptionPlan?.subscriptionPlanId,
                             status: "success",
                             stripeSubscriptionId: customerInvoicePaid?.subscription,
-                            transactionId: crypto.randomUUID(),
+                            transactionId: Crypto.randomUUID(),
                             amount: customerInvoicePaid?.amount_paid / 100,
                             currency: customerInvoicePaid?.currency,
                             stripeInvoiceId: customerInvoicePaid.id,

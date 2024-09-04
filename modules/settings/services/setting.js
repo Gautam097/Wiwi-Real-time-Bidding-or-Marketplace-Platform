@@ -5,6 +5,9 @@ module.exports = {
     findOne: async (data) => {
         return await settingsModel.findOne(data);
     },
+    findOnebyMailChimp : async(data) => {
+        return await settingsModel.findOne(data).select("MailChimpKeys");
+    },
     createOne: async (data) => {
         return await settingsModel.create(data);
     },

@@ -36,7 +36,7 @@ const landingPageSchema = mongoose.Schema(
             title: { type: String },
             subTitle: { type: String },
             desc: { type: String },
-            status: { type: String, enum: ['active', 'inactive'] , default: 'active'},
+            status: { type: String, enum: ['active', 'inactive'], default: 'active' },
             btnlink: { type: String },
             logo: { type: String },
         },

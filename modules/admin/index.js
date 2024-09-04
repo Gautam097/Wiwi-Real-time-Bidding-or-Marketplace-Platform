@@ -74,12 +74,12 @@ router.put('/update-withdraw/:_id', authenticateAdmin, withDrawalValidators.upda
 router.post('/withdrawalList', authenticateAdmin, withDrawalValidators.list, withDrawalControllers.withDrawRequestList);
 
 // upgrade by Admin
-router.post('/subscription/cancel', authenticateAdmin, subscriptionControllers.cancelSubscriptionPlan);
-router.post('/subscription/upgrade', authenticateAdmin, subscriptionValidators.upgradeSubscription, subscriptionControllers.upgradeSubscriptionPlan);
+router.post('/subscription/cancel', authenticateSeller, subscriptionControllers.cancelSubscriptionPlan);
+router.post('/subscription/upgrade', authenticateSeller, subscriptionValidators.upgradeSubscription, subscriptionControllers.upgradeSubscriptionPlan);
 
 // Subscription Plan Management
 router.post('/subscriptionPlans/add', authenticateAdmin, subscriptionValidators.add, subscriptionControllers.add);
-router.post('/subscriptionPlans/list', authenticateSeller, subscriptionValidators.list, subscriptionControllers.list);
+router.post('/subscriptionPlans/list', authenticate, subscriptionValidators.list, subscriptionControllers.list);
 router.put('/subscriptionPlans/:_id', authenticateAdmin, subscriptionValidators.update, subscriptionControllers.update);
 router.get('/subscriptionPlans/:_id', authenticate, subscriptionValidators.detail, subscriptionControllers.detail);
 router.delete('/subscriptionPlans/:_id', authenticateAdmin, subscriptionValidators.remove, subscriptionControllers.remove);
@@ -88,5 +88,9 @@ router.post('/subscriptionPlans/generateLink', authenticateSeller, subscriptionV
 // Transaction Management ||  Stripe Transaction webHook
 router.post('/transactions/webhook', subscriptionTransactionControllers.subscriptionWebhook);
 router.post('/transactions/list', authenticate, subscriptionTransactionValidators.transactionListValidator, subscriptionTransactionControllers.transactionList);
+
+// Landing Page MailChimp Api for Subscribed User
+router.post("/landing/updatelist", landingPageControllers.updateMailChimpListId);
+router.post("/landing/subscribe", landingPageValidators.subscribeUser, landingPageControllers.subscribeUser);
 
 module.exports = router;

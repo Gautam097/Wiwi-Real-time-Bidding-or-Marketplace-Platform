@@ -28,6 +28,11 @@ const settingSchema = mongoose.Schema({
         Twitter_Follow: { type: String, default: 'twitter.com/' },
         Linkedin_Follow: { type: String, default: 'linkdin.com/' },
     },
+    MailChimpKeys: {
+        ApiKey: { type: String, default: null },
+        Server: { type: String, default: null },
+        List_Id: { type: String, default: null },
+    },
     Payment_Settings: {
         Payment_Mode: { type: String, enum: ['Sandbox', 'Live'], default: 'Sandbox' },
         Sandbox: {

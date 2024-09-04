@@ -35,6 +35,11 @@ const updateSettings = (req, res, next) => {
                 SMS_Notification: Joi.boolean().optional(),
                 Email_Notification: Joi.boolean().optional(),
             }).optional(),
+            MailChimpKeys: Joi.object({
+                ApiKey: Joi.string().allow(null, "").optional(),
+                Server: Joi.string().allow(null, "").optional(),
+                List_Id: Joi.string().allow(null, "").optional(),
+            }).optional(),
             Social_Settings: Joi.object({
                 Facebook_Follow: Joi.string().allow(null),
                 Instagram_Follow: Joi.string().allow(null),

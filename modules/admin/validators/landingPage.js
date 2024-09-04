@@ -28,7 +28,7 @@ const add = (req, res, next) => {
                     logo: Joi.string().optional(),
                     links: Joi.string().uri().optional(),
                     name: Joi.string().optional(),
-                    _id : Joi.string().optional(),
+                    _id: Joi.string().optional(),
                 })).optional(),
             }).optional(),
             sectionSecond: Joi.object({
@@ -148,7 +148,7 @@ const update = (req, res, next) => {
                     logo: Joi.string().optional(),
                     links: Joi.string().uri().optional(),
                     name: Joi.string().optional(),
-                    _id : Joi.string().optional(),
+                    _id: Joi.string().optional(),
                 })).optional(),
             }).optional(),
             sectionSecond: Joi.object({
@@ -271,7 +271,7 @@ const getPageByName = (req, res, next) => {
     };
     try {
         logger.info(req.logAction, { REQUEST_BODY: req.body, PATH_PARAMS: req.params });
-        const schema = Joi.object().keys({
+        const schema = Joi.object({
             name: Joi.string().required(),
         });
 
@@ -287,11 +287,36 @@ const getPageByName = (req, res, next) => {
     }
 };
 
+const subscribeUser = (req, res, next) => {
+    req.logAction = {
+        uuid: req.uuid,
+        apiModule: "Landing page",
+        apiHandler: "subscribe user by MailChimp"
+    };
+    try {
+        logger.info(req.logAction, { REQUEST_BODY: req.body });
+        const schema = Joi.object().keys({
+            email: Joi.string().required().email(),
+        });
+
+        let validFields = validateSchema(req.body, schema);
+
+        if (validFields) {
+            return next();
+        };
+
+    } catch (error) {
+        logger.error(req.logAction, "For Subscription of Landing page validation Error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
+        return utils.sendErrorResponse({ message: __(error) }, res);
+    }
+}
+
 module.exports = {
     add,
     list,
     update,
     detail,
     remove,
-    getPageByName
+    getPageByName,
+    subscribeUser
 };

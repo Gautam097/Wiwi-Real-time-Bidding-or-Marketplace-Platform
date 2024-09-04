@@ -11,7 +11,7 @@ const transactionListValidator = (req, res, next) => {
     };
     try {
 
-        info(req.logAction, { REQUEST_BODY: req.body });
+        logger.info(req.logAction, { REQUEST_BODY: req.body });
         const schema = Joi.object().keys({
             search: Joi.string().allow(null, '').optional(),
             pageNo: Joi.number().required(),

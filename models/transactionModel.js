@@ -27,4 +27,4 @@ const transactionSchema = new mongoose.Schema(
     }
 );
 
-module.exports = mongoose.model("stripeTransaction", transactionSchema);
+module.exports = mongoose.model("transaction", transactionSchema);
