@@ -225,11 +225,11 @@ exports.subscriptionWebhook = async (req, res) => {
             default:
                 console.log(`Unhandled event type ${event.type}`, event?.data?.object);
         }
-        return sendSuccessResponse({ message: __("TRANSACTION_UPDATE_SUCCESS"), data: event }, res);
+        return utils.sendSuccessResponse({ message: __("TRANSACTION_UPDATE_SUCCESS"), data: event }, res);
     }
     catch (error) {
         console.log("webhook error", error);
-        return sendErrorResponse(error, res);
+        return utils.sendErrorResponse(error, res);
     }
 }
 
