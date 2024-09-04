@@ -10,9 +10,12 @@ module.exports = {
     },
     createOne: async (data) => {
         return await transactionModel.create(data);
-    },   
+    },
     updateById: async (id, data) => {
         return await transactionModel.findByIdAndUpdate(id, data, { new: true });
+    },
+    findAndCreate: async (find, data) => {
+        return await transactionModel.findOneAndUpdate(find, data, { new: true, upsert: true });
     },
     findAndUpdate: async (find, data) => {
         return await transactionModel.findOneAndUpdate(find, data, { new: true });

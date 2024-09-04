@@ -116,13 +116,13 @@ exports.subscriptionWebhook = async (req, res) => {
                 console.log("customerSubscriptionUpdated ====>", customerSubscriptionUpdated);
                 if (customerSubscriptionUpdated.cancel_at && customerSubscriptionUpdated.cancel_at_period_end) {
                     //subscription cancelled and cancelled at cancel_at 
-                    let transaction = await findOne({
+                    let transaction = await transactionService.findOne({
                         stripeSubscriptionId: customerSubscriptionUpdated.id
                     });
                     //update subscription
-                    await __findAndUpdate({
+                    await sellerSubscriptionService.findAndUpdate({
                         subscriptionPlanId: transaction?.subscriptionPlanId,
-                        headCoachId: transaction?.headCoachId,
+                        sellerId: transaction?.userId,
                         stripeSubscriptionId: customerSubscriptionUpdated.id
                     }, {
                         expiryAt: new Date(customerSubscriptionUpdated.cancel_at * 1000),
@@ -134,15 +134,15 @@ exports.subscriptionWebhook = async (req, res) => {
             case 'customer.subscription.deleted':
                 const customerSubscriptionDeleted = event.data.object;
                 console.log("customerSubscriptionDeleted ====>", customerSubscriptionDeleted);
-                let transactionDeleted = await findOne({
+                let transactionDeleted = await transactionService.findOne({
                     stripeSubscriptionId: customerSubscriptionDeleted.id
                 });
                 console.log("transactionDeleted ====>", transactionDeleted?._id);
                 if (transactionDeleted) {
                     //update subscription status
-                    await __findAndUpdate({
+                    await sellerSubscriptionService.findAndUpdate({
                         subscriptionPlanId: transactionDeleted?.subscriptionPlanId,
-                        headCoachId: transactionDeleted?.headCoachId,
+                        sellerId: transactionDeleted?.userId,
                         stripeSubscriptionId: transactionDeleted?.stripeSubscriptionId
                     }, {
                         status: "cancelled",
@@ -152,10 +152,11 @@ exports.subscriptionWebhook = async (req, res) => {
                 }
                 break;
             case 'customer.subscription.trial_will_end':
-                const customerSubscriptionTrialWillEnd = event.data.object;
-                // console.log("customerSubscriptionTrialWillEnd ====>", customerSubscriptionTrialWillEnd);
-                let transactionWillEnd = await findOne({
-                    stripeSubscriptionId: customerSubscriptionTrialWillEnd.id
+                const sellerSubscriptionTrialWillEnd = event.data.object;
+                console.log("Seller SubscriptionTrialWillEnd ====>", sellerSubscriptionTrialWillEnd);
+
+                let transactionWillEnd = await transactionService.findOne({
+                    stripeSubscriptionId: sellerSubscriptionTrialWillEnd.id
                 });
                 // console.log("transactionWillEnd ====>", transactionWillEnd?._id);
                 if (transactionWillEnd) {
@@ -163,45 +164,46 @@ exports.subscriptionWebhook = async (req, res) => {
                 }
                 break;
             case 'invoice.paid':
-                const customerInvoicePaid = event.data.object;
-                console.log("customerInvoicePaid ====>", customerInvoicePaid);
-                let headCoach = await _findOne({
-                    email: customerInvoicePaid?.customer_email,
-                    role: "HEADCOACH",
+                const sellerInvoicePaid = event.data.object;
+                console.log("customerInvoicePaid ====>", sellerInvoicePaid);
+                let seller = await userService.findOne({
+                    email: sellerInvoicePaid?.customer_email,
+                    role: "Seller",
                     status: "active"
                 });
-                console.log("headCoach ====>", headCoach?._id);
-                let coachSubscriptionPlan = await ___findOne({
-                    stripeSubscriptionId: customerInvoicePaid?.subscription,
-                    headCoachId: headCoach?._id,
+                console.log("find seller in invoice paid ====>", seller?._id);
+                let sellerSubscriptionPlan = await sellerSubscriptionService.findOne({
+                    stripeSubscriptionId: sellerInvoicePaid?.subscription,
+                    sellerId: seller?._id,
                 });
-                console.log("coachSubscriptionPlan ====>", coachSubscriptionPlan?._id);
-                let timePeriod = customerInvoicePaid?.lines?.data?.[0]?.period;
+                console.log("Seller subscription plan id in invoice ====>", sellerSubscriptionPlan?._id);
+                let timePeriod = sellerInvoicePaid?.lines?.data?.[0]?.period;
                 console.log("timePeriod ====>", timePeriod);
                 //create new transaction for invoice
-                console.log("amount_paid ====>", customerInvoicePaid?.amount_paid);
-                if (customerInvoicePaid?.amount_paid > 0) {
-                    await findAndCreate({
-                        stripeSubscriptionId: customerInvoicePaid.subscription,
+                console.log("amount_paid ====>", sellerInvoicePaid?.amount_paid);
+
+                if (sellerInvoicePaid?.amount_paid > 0) {
+                    await transactionService.findAndCreate({
+                        stripeSubscriptionId: sellerInvoicePaid.subscription,
                         startTime: new Date(timePeriod?.start * 1000),
                         endTime: new Date(timePeriod?.end * 1000)
                     }, {
                         $set: {
-                            headCoachId: headCoach?._id,
-                            subscriptionPlanId: coachSubscriptionPlan?.subscriptionPlanId,
+                            userId: seller?._id,
+                            subscriptionPlanId: sellerSubscriptionPlan?.subscriptionPlanId,
                             status: "success",
-                            stripeSubscriptionId: customerInvoicePaid?.subscription,
+                            stripeSubscriptionId: sellerInvoicePaid?.subscription,
                             transactionId: Crypto.randomUUID(),
-                            amount: customerInvoicePaid?.amount_paid / 100,
-                            currency: customerInvoicePaid?.currency,
-                            stripeInvoiceId: customerInvoicePaid.id,
+                            amountPay: sellerInvoicePaid?.amount_paid / 100,
+                            currency: sellerInvoicePaid?.currency,
+                            stripeInvoiceId: sellerInvoicePaid.id,
                             startTime: new Date(timePeriod?.start * 1000),
                             endTime: new Date(timePeriod?.end * 1000)
                         }
                     });
                     //update subscription expiry date
-                    await __findAndUpdate({
-                        _id: coachSubscriptionPlan._id
+                    await sellerSubscriptionService.findAndUpdate({
+                        _id: sellerSubscriptionPlan._id
                     }, {
                         expiryAt: new Date(timePeriod?.end * 1000)
                     });
@@ -210,7 +212,7 @@ exports.subscriptionWebhook = async (req, res) => {
                 //     //update start and end time in transaction
                 //     await findAndUpdate({
                 //         stripeSubscriptionId: customerInvoicePaid.subscription,
-                //         headCoachId: headCoach?._id,
+                //         sellerId: userId?._id,
                 //         amount: 0,
                 //     }, {
                 //         $set: {

@@ -168,6 +168,10 @@ exports.subscribeUser = async (req, res) => {
     } catch (error) {
         logger.error(req.logAction, " error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
         error.error_description = "Landing Page controller";
+        // Handle specific error when the user is already subscribed
+        if (error.response && error.response.body && error.response.body.title === "Member Exists") {
+            return utils.sendErrorResponse({ message: __("YOU_ARE_ALREADY_SUBSCRIBED") }, res);
+        }
         return utils.sendErrorResponse(error, res);
     }
 };
