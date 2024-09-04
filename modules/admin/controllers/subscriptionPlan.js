@@ -163,7 +163,7 @@ exports.generatePaymentLink = async (req, res) => {
             if (session && session.id && session.object === "checkout.session") {
                 let transactionData = {
                     transactionId: Crypto.randomUUID(),
-                    amountPay: session?.amount_total / 100,
+                    amountPay: plan?.price,
                     currency: session?.currency,
                     userId: req.seller._id,
                     stripeSessionId: session?.id,
