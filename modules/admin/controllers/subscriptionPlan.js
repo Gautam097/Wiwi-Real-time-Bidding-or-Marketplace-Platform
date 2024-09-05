@@ -166,6 +166,7 @@ exports.generatePaymentLink = async (req, res) => {
                     amountPay: plan?.price,
                     currency: session?.currency,
                     userId: req.seller._id,
+                    description: plan.description,
                     stripeSessionId: session?.id,
                     stripeSessionUrl: session?.url,
                     status: "pending",
