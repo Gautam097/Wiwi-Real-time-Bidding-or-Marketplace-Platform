@@ -26,32 +26,40 @@ exports.subscriptionWebhook = async (req, res) => {
                 const checkoutSessionCompleted = event.data.object;
                 console.log("webhook checkoutSessionCompleted ------->", checkoutSessionCompleted);
 
+                // Update transaction status based on the payment status
                 const transactionUpdate = await transactionService.findAndUpdate({
                     stripeSessionId: checkoutSessionCompleted?.id
                 }, {
                     $set: {
                         stripeSubscriptionId: checkoutSessionCompleted?.subscription,
-                        status: checkoutSessionCompleted?.payment_status == "paid" ? "success" : "failed"
+                        status: checkoutSessionCompleted?.payment_status === "paid" ? "success" : "failed"
                     }
                 });
-                console.log("Our transaction updated from subscription webHook ======>>>>>>", transactionUpdate);
+                console.log("Transaction updated from subscription webhook ======>>>>>>", transactionUpdate);
 
+                // Retrieve subscription plan details
                 const subscriptionPlan = await subscriptionPlanService.findOne({ _id: transactionUpdate.subscriptionPlanId });
-                console.log("subscription plan in webHooks ====>>>>", subscriptionPlan);
+                console.log("Subscription plan in webhook ====>>>>", subscriptionPlan);
 
+                // Prepare user update data
+                const userUpdateData = {
+                    freeTrailDays: subscriptionPlan?.trialCount,
+                    bidBalance: subscriptionPlan?.dayCount > 1
+                        ? subscriptionPlan?.totalBidOffer
+                        : subscriptionPlan?.bidOfferPerDay,
+                    isSubscribed: true
+                };
+
+                // Update user based on transaction
                 const userUpdate = await userService.findAndUpdate({
                     _id: transactionUpdate.userId,
                 }, {
-                    $set: {
-                        freeTrailDays: subscriptionPlan?.trialCount,
-                        bidBalance: subscriptionPlan?.totalBidOffer,
-                        isSubscribed: true,
-                    }
+                    $set: userUpdateData
                 });
-
-                console.log("user updated by subscription pay ========>>>>>", userUpdate)
+                console.log("User updated by subscription payment ========>>>>>", userUpdate);
 
                 break;
+
             case 'checkout.session.expired':
                 const checkoutSessionExpired = event.data.object;
                 console.log("checkoutSessionExpired ====>", checkoutSessionExpired);
