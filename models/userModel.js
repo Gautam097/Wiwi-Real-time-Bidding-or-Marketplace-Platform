@@ -32,7 +32,7 @@ let userSchema = mongoose.Schema(
         currentPlan: { type: mongoose.Schema.Types.ObjectId, ref: 'sellerSubscription', default: null },
         trialExpDate: { type: Date, default: null },
         isTrialTaken: { type: Boolean, enum: [true, false], default: false },
-        freeTrailDays: { type: Number, default: null },
+        freeTrailDays: { type: Number, default: 0 },
         bidBalance: { type: Number, default: 0 },
         isSubscribed: { type: Boolean, enum: [true, false], default: false }
 

@@ -3,6 +3,7 @@ const transactionService = require('../services/subscriptionTransaction.js');
 const utils = require('../../../utils/globals.js');
 const userService = require('../../users/services/user.js');
 const sellerSubscriptionService = require('../services/sellerSubscription.js');
+const subscriptionPlanService = require('../services/subscriptionPlan.js');
 const Crypto = require('crypto');
 const moment = require('moment');
 
@@ -34,6 +35,22 @@ exports.subscriptionWebhook = async (req, res) => {
                     }
                 });
                 console.log("Our transaction updated from subscription webHook ======>>>>>>", transactionUpdate);
+
+                const subscriptionPlan = await subscriptionPlanService.findOne({ _id: transactionUpdate.subscriptionPlanId });
+                console.log("subscription plan in webHooks ====>>>>", subscriptionPlan);
+
+                const userUpdate = await userService.findAndUpdate({
+                    _id: transactionUpdate.userId,
+                }, {
+                    $set: {
+                        freeTrailDays: subscriptionPlan?.trialCount,
+                        bidBalance: subscriptionPlan?.totalBidOffer,
+                        isSubscribed: true,
+                    }
+                });
+
+                console.log("user updated by subscription pay ========>>>>>", userUpdate)
+
                 break;
             case 'checkout.session.expired':
                 const checkoutSessionExpired = event.data.object;
