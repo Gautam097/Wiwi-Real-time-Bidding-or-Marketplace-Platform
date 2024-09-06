@@ -91,6 +91,20 @@ const editAdmin = (req, res, next) => {
             mobileNumber: Joi.string().optional(),
             status: Joi.string().optional(),
             role: Joi.string().optional(),
+            userAddress: Joi.object().keys({
+                _id: Joi.string().optional(), // Include this if you want to allow updating existing addresses
+                addressLine1: Joi.string().optional(),
+                addressLine2: Joi.string().optional(),
+                landmark: Joi.string().optional(),
+                city: Joi.string().optional(),
+                state: Joi.string().optional(),
+                pincode: Joi.string().optional(),
+                phoneNumber: Joi.string().optional(),
+                setDefaultAddress: Joi.boolean().optional(),
+                addressType: Joi.string().valid('Home', 'Work', 'Other').optional(),
+                remove: Joi.boolean().optional() // To handle address removal
+            }).optional(),
+            sellerSelectedCategories: Joi.array().items(Joi.string()).optional() // Validate category IDs
         });
         req.body._id = req.params._id;
         let validFields = validateSchema(req.body, schema);

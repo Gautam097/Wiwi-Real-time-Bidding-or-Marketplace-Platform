@@ -45,6 +45,18 @@ const register = (req, res, next) => {
             role: Joi.string().optional(),
             countryCode: Joi.string().optional(),
             firebaseToken: Joi.string().optional(),
+            userAddress: Joi.object().keys({
+                addressLine1: Joi.string().optional(),
+                addressLine2: Joi.string().optional(),
+                landmark: Joi.string().optional(),
+                city: Joi.string().optional(),
+                state: Joi.string().optional(),
+                pincode: Joi.string().optional(),
+                phoneNumber: Joi.string().optional(),
+                setDefaultAddress: Joi.boolean().optional(),
+                addressType: Joi.string().valid('Home', 'Work', 'Other').optional(),
+                remove: Joi.boolean().optional() // To handle address removal
+            }).optional(),
         });
         let validFields = validateSchema(req.body, schema);
         if (validFields) {
@@ -98,7 +110,7 @@ const editData = (req, res, next) => {
         const schema = Joi.object().keys({
             status: Joi.string().optional(),
             name: Joi.string().optional(),
-            email : Joi.string().optional(),
+            email: Joi.string().optional(),
             mobileNumber: Joi.string().optional(),
             countryCode: Joi.string().optional(),
             password: Joi.string().optional().custom(password),
@@ -119,20 +131,9 @@ const editData = (req, res, next) => {
                 state: Joi.string().optional(),
                 pincode: Joi.string().optional(),
                 phoneNumber: Joi.string().optional(),
-                setDefaultAddress : Joi.boolean().optional(),
+                setDefaultAddress: Joi.boolean().optional(),
                 addressType: Joi.string().valid('Home', 'Work', 'Other').optional(),
                 remove: Joi.boolean().optional() // To handle address removal
-            }).optional(),
-            bankAccount: Joi.object().keys({
-                _id: Joi.string().optional(), // Include this if you want to allow updating existing bank accounts
-                accountHolderName: Joi.string().optional(),
-                accountNumber: Joi.string().optional(),
-                bankName: Joi.string().optional(),
-                ifscCode: Joi.string().optional(),
-                branchName: Joi.string().optional(),
-                setDefaultBank: Joi.boolean().optional(),
-                accountType: Joi.string().valid('Savings', 'Current').optional(),
-                remove: Joi.boolean().optional() // To handle bank account removal
             }).optional(),
             sellerSelectedCategories: Joi.array().items(Joi.string()).optional() // Validate category IDs
         });
@@ -250,7 +251,7 @@ const verifyCode = (req, res, next) => {
         const schema = Joi.object().keys({
             OTP: Joi.string().required(),
             mobileNumber: Joi.string().required(),
-            firebaseToken : Joi.string().optional(),
+            firebaseToken: Joi.string().optional(),
 
         });
         let validFields = validateSchema(req.body, schema);

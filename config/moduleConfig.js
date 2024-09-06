@@ -29,6 +29,13 @@ const moduleConfig = [
         "routeName": "contact"
     },
     {
+        "type": "feedback",
+        "apiVersion": "v1",
+        "status": true,
+        "route": true,
+        "routeName": "feedback"
+    },
+    {
         "type": "notification",
         "apiVersion": "v1",
         "status": true,
@@ -42,13 +49,6 @@ const moduleConfig = [
         "route": true,
         "routeName": "order"
     },
-    // {
-    //     "type": "transaction",
-    //     "apiVersion": "v1",
-    //     "status": true,
-    //     "route": true,
-    //     "routeName": "transaction"
-    // },
     {
         "type": "products",
         "apiVersion": "v1",
@@ -62,6 +62,13 @@ const moduleConfig = [
         "status": true,
         "route": true,
         "routeName": "settings"
+    },
+    {
+        "type": "transaction",
+        "apiVersion": "v1",
+        "status": true,
+        "route": true,
+        "routeName": "transaction"
     },
     {
         "type": "users",

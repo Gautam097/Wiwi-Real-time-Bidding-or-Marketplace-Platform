@@ -156,6 +156,33 @@ exports.edit = async (req, res) => {
             delete data.salt;
         }
 
+        // Handle userAddress
+        if (data.userAddress) {
+            if (data.userAddress._id) {
+                if (data.userAddress.remove) {
+                    // Remove existing address
+                    await service.findAndUpdate(
+                        { _id: userExist._id },
+                        { $pull: { userAddress: { _id: data.userAddress._id } } }
+                    );
+                } else {
+                    // Update existing address
+                    await service.findAndUpdate(
+                        { _id: userExist._id, 'userAddress._id': data.userAddress._id },
+                        { $set: { 'userAddress.$': data.userAddress } }
+                    );
+                }
+            } else {
+                // Push new address
+                await service.findAndUpdate(
+                    { _id: userExist._id },
+                    { $push: { userAddress: data.userAddress } }
+                );
+            }
+            // Remove userAddress from data to avoid overriding the whole array
+            delete data.userAddress;
+        }
+
         // Handle sellerSelectedCategories
         if (data.sellerSelectedCategories) {
             // Replace existing sellerSelectedCategories with new ones

@@ -96,22 +96,63 @@ exports.edit = async (req, res) => {
     try {
         let data = req.body;
         let userExist = await service.findOne({ _id: req.params._id });
+
         if (!userExist) {
             return utils.sendErrorResponse({ message: __("ACCOUNT_DOES_NOT_EXIST"), data: {} }, res);
         }
+
         if (data.password) {
             delete data.password;
             delete data.salt;
         }
-        const admin = await service.findAndUpdate({ _id: userExist._id }, { $set: data });
-        return utils.sendSuccessResponse({ message: __("PROFILE_UPDATE_SUCCESS"), data: admin }, res);
-    }
-    catch (error) {
-        logger.error(req.logAction, "Admin edit error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
-        error.error_description = "Admin edit controller";
+
+        // Handle userAddress
+        if (data.userAddress) {
+            if (data.userAddress._id) {
+                if (data.userAddress.remove) {
+                    // Remove existing address
+                    await service.findAndUpdate(
+                        { _id: userExist._id },
+                        { $pull: { userAddress: { _id: data.userAddress._id } } }
+                    );
+                } else {
+                    // Update existing address
+                    await service.findAndUpdate(
+                        { _id: userExist._id, 'userAddress._id': data.userAddress._id },
+                        { $set: { 'userAddress.$': data.userAddress } }
+                    );
+                }
+            } else {
+                // Push new address
+                await service.findAndUpdate(
+                    { _id: userExist._id },
+                    { $push: { userAddress: data.userAddress } }
+                );
+            }
+            // Remove userAddress from data to avoid overriding the whole array
+            delete data.userAddress;
+        }
+
+        // Handle sellerSelectedCategories
+        if (data.sellerSelectedCategories) {
+            // Replace existing sellerSelectedCategories with new ones
+            await service.findAndUpdate(
+                { _id: userExist._id },
+                { $set: { sellerSelectedCategories: data.sellerSelectedCategories } }
+            );
+            // Remove sellerSelectedCategories from data to avoid overriding the whole array
+            delete data.sellerSelectedCategories;
+        }
+
+        const user = await service.findAndUpdate({ _id: userExist._id }, { $set: data });
+
+        return utils.sendSuccessResponse({ message: __("PROFILE_UPDATE_SUCCESS"), data: user }, res);
+    } catch (error) {
+        logger.error(req.logAction, "Admin Edit error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
+        error.error_description = "Admin Edit controller";
         utils.sendErrorResponse(error, res);
     }
-}
+};
 
 exports.login = async (req, res) => {
     try {

@@ -13,8 +13,7 @@ module.exports = {
     },
     createOne: async (data) => {
         return await transactionModel.create(data);
-    },
-    
+    },   
     updateById: async (id, data) => {
         return await transactionModel.findByIdAndUpdate(id, data, { new: true });
     },

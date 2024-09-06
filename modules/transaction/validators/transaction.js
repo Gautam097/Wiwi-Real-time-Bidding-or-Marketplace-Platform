@@ -3,7 +3,7 @@ const { validateSchema } = require('../../../validators/validator');
 const logger = require('../../../config/logger');
 const utils = require('../../../utils/globals');
 
-const transactionListValidator = (req, res, next) => {
+const transactionList = (req, res, next) => {
     req.logAction = {
         uuid: req.uuid,
         apiModule: "payment",
@@ -127,7 +127,7 @@ const proceedCheckout = (req, res, next) => {
 
 
 module.exports = {
-    transactionListValidator,
+    transactionList,
     detail,
     remove,
     proceedCheckout

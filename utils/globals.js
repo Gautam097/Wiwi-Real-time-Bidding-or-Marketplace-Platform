@@ -10,7 +10,7 @@ let sendErrorResponse = function (err, res) {
     return res.status(err.status_code || 200)
         .send({
             "status": "failure",
-            "status_code": err.status_code || 200,
+            "status_code": err.status_code || 500,
             message: err.message,
             error_description: err.error_description || '',
             data: err.data || {}

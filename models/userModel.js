@@ -12,6 +12,7 @@ let userSchema = mongoose.Schema(
         walletBalance: { type: Number, default: 0 },
         role: { type: String, enum: ['Buyer', 'Seller', 'Admin'], default: null },
         authToken: { type: String, default: null },
+        country: { type: String, default: null },
         userLocation: { type: { type: String, enum: ['Point'], default: "Point" }, coordinates: { type: [Number], default: [0, 0] } },
         status: { type: String, enum: ['inactive', 'active', 'blocked', 'deleted'], default: 'active' },
         OTP: { type: String, default: null },
@@ -21,6 +22,18 @@ let userSchema = mongoose.Schema(
         socketStatus: { type: String, enum: ["yes", "no"], default: "no" },
         firebaseToken: { type: String, default: null },
         apnsToken: { type: String, default: null },
+        userAddress: [{
+            addressLine1: { type: String, default: null },
+            addressLine2: { type: String, default: null },
+            landmark: { type: String, default: null },
+            city: { type: String, default: null },
+            state: { type: String, default: null },
+            pincode: { type: String, default: null },
+            phoneNumber: { type: String, default: null },
+            setDefaultAddress: { type: Boolean, default: false },
+            addressType: { type: String, enum: ['Home', 'Work', 'Other'], default: 'Home' },
+            country: { type: String, default: null },
+        }],
 
         // According to Project Requirement
         sellerSelectedCategories: [{ type: mongoose.Schema.Types.ObjectId, ref: 'category' }],

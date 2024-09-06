@@ -11,13 +11,14 @@ exports.transactionList = async (req, res) => {
 
     }
     catch (error) {
-
+        logger.error(req.logAction, "Transaction List Error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
+        error.error_description = "Transaction Controller";
+        return utils.sendErrorResponse(error, res);
     }
 }
 
 exports.proceedToCheckout = async (req, res) => {
     try {
-    
         let order = await orderService.findOne({ _id: req.params.orderId });
 
         if (!order) {
@@ -133,7 +134,8 @@ exports.webhookForPay = async (req, res) => {
                                     addr.country === shippingAddress.country
                                 );
 
-                                if (!addressExists) {stripeTransactionService
+                                if (!addressExists) {
+                                    stripeTransactionService
                                     // Add the new address to the user's address array
                                     const newAddress = {
                                         addressLine1: shippingAddress.line1,
