@@ -34,7 +34,7 @@ module.exports = {
         return await transactionModel.countDocuments(obj);
     },
     aggregateList: async (obj, sortByField, sortOrder, pageNo, pageSize) => {
-        return await wallet.aggregate([
+        return await transactionModel.aggregate([
             { $match: obj },
             {
                 $lookup: {

@@ -22,9 +22,10 @@ const feedbackSchema = mongoose.Schema({
         type: Boolean,
         default: false
     }, // Whether the feedback has been addressed
-    status : {
-        type: String, enum: ['active', 'deleted'], default: 'active' 
-    }
+    status: {
+        type: String, enum: ['active', 'deleted'], default: 'active'
+    },
+    likedFeature: { type: String, enum: ['add_product', 'chat_process', 'user_segmentation', 'Receiving_product', 'payment', 'Bids_system'] },
 },
     {
         versionKey: false,

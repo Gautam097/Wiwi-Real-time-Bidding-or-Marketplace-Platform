@@ -118,7 +118,7 @@ exports.buyerAcceptBids = async (req, res) => {
             quantity: product.quantity,
             currency: product.currency,
             currencySymbol: product.currencySymbol,
-            buyerAddress: buyer.userAddress,
+            buyerAddress: buyer?.userAddress,
             confirmedAt: Date.now()
         });
 

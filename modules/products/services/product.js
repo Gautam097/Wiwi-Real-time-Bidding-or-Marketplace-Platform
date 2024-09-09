@@ -1,5 +1,6 @@
 'use strict';
 const productModel = require('../../../models/productModel');
+const category = require('../../category/services/category');
 
 module.exports = {
     findOne: async (data) => {
@@ -69,8 +70,8 @@ module.exports = {
                     as: 'category'
                 }
             },
-            { $unwind: { path: "$category", preserveNullAndEmptyArrays: true } },
-            { $match: obj },
+            // { $unwind: { path: "$category", preserveNullAndEmptyArrays: true } },
+
             {
                 $lookup: {
                     from: 'users',
@@ -79,7 +80,7 @@ module.exports = {
                     as: 'buyer'
                 }
             },
-            { $unwind: { path: "$buyer", preserveNullAndEmptyArrays: true } },
+            // { $unwind: { path: "$buyer", preserveNullAndEmptyArrays: true } },
             {
                 $lookup: {
                     from: 'bids',
@@ -88,6 +89,17 @@ module.exports = {
                     as: 'bids'
                 }
             },
+            { $unwind: { path: "$bids", preserveNullAndEmptyArrays: true } },
+            {
+                $lookup: {
+                    from: 'users',  // Assuming the 'users' collection contains the bidder information
+                    localField: 'bids.bidder',
+                    foreignField: '_id',
+                    as: 'bids.bidder'
+                }
+            },
+            { $unwind: { path: "$bids.bidder", preserveNullAndEmptyArrays: true } },
+            { $match: obj },
             { $sort: { [sortByField]: sortOrder } },
             { $skip: (pageNo - 1) * pageSize },
             { $limit: pageSize },
@@ -95,12 +107,14 @@ module.exports = {
                 $project: {
                     _id: 1,
                     description: 1,
-                    details: 1,
+                    categoryId: 1,
+                    title: 1,
                     price: 1,
                     currency: 1,
                     currencySymbol: 1,
                     quantity: 1,
                     priceEachQuantity: 1,
+                    features: 1,
                     images: 1,
                     buyer: {
                         _id: 1,
@@ -113,13 +127,129 @@ module.exports = {
                     bids: {
                         _id: 1,
                         product: 1,
-                        bidder: 1,
                         status: 1,
                         bidAmount: 1,
-                        createdAt: 1
+                        createdAt: 1,
+                        nearByDistance: 1,
+                        bidder: {
+                            _id: 1,
+                            name: 1,
+                            profileImage: 1,
+                            userAddress: 1,
+                        },
+
                     }
                 }
             }
         ]);
     },
+    // aggregateList: async (obj, sortByField, sortOrder, pageNo, pageSize) => {
+    //     return await productModel.aggregate([
+    //         {
+    //             $lookup: {
+    //                 from: 'categories',
+    //                 localField: 'categoryId',
+    //                 foreignField: '_id',
+    //                 as: 'category'
+    //             }
+    //         },
+    //         { $unwind: { path: "$category", preserveNullAndEmptyArrays: true } },
+    //         {
+    //             $lookup: {
+    //                 from: 'users',
+    //                 localField: 'buyer',
+    //                 foreignField: '_id',
+    //                 as: 'buyer'
+    //             }
+    //         },
+    //         { $unwind: { path: "$buyer", preserveNullAndEmptyArrays: true } },
+
+    //         // Lookup bids
+    //         {
+    //             $lookup: {
+    //                 from: 'bids',
+    //                 localField: 'bids',
+    //                 foreignField: '_id',
+    //                 as: 'bids'
+    //             }
+    //         },
+
+    //         // Unwind bids to perform individual lookups for the bidder
+    //         { $unwind: { path: "$bids", preserveNullAndEmptyArrays: true } },
+
+    //         // Lookup bidder information within each bid
+    //         {
+    //             $lookup: {
+    //                 from: 'users',  // Assuming the 'users' collection contains the bidder information
+    //                 localField: 'bids.bidder',
+    //                 foreignField: '_id',
+    //                 as: 'bids.bidder'
+    //             }
+    //         },
+    //         { $unwind: { path: "$bids.bidder", preserveNullAndEmptyArrays: true } },
+
+    //         // Match the filtered object
+    //         { $match: obj },
+
+    //         // Re-group bids to restore them into an array after unwinding
+    //         {
+    //             $group: {
+    //                 _id: "$_id",
+    //                 title: { $first: "$title" },
+    //                 description: { $first: "$description" },
+    //                 categoryId: { $first: "$categoryId" },
+    //                 price: { $first: "$price" },
+    //                 currency: { $first: "$currency" },
+    //                 currencySymbol: { $first: "$currencySymbol" },
+    //                 quantity: { $first: "$quantity" },
+    //                 priceEachQuantity: { $first: "$priceEachQuantity" },
+    //                 images: { $first: "$images" },
+    //                 buyer: { $first: "$buyer" },
+    //                 bids: { $push: "$bids" }
+    //             }
+    //         },
+
+    //         // Sort, paginate, and limit results
+    //         { $sort: { [sortByField]: sortOrder } },
+    //         { $skip: (pageNo - 1) * pageSize },
+    //         { $limit: pageSize },
+
+    //         // Project the fields to return
+    //         {
+    //             $project: {
+    //                 _id: 1,
+    //                 title: 1,
+    //                 description: 1,
+    //                 price: 1,
+    //                 categoryId: 1,
+    //                 currency: 1,
+    //                 currencySymbol: 1,
+    //                 quantity: 1,
+    //                 priceEachQuantity: 1,
+    //                 features: 1,
+    //                 buyer: {
+    //                     _id: 1,
+    //                     name: 1
+    //                 },
+    //                 category: {
+    //                     _id: 1,
+    //                     name: 1,
+    //                 },
+    //                 bids: {
+    //                     _id: 1,
+    //                     product: 1,
+    //                     bidder: {
+    //                         _id: 1,
+    //                         name: 1,
+    //                         profileImage: 1,
+    //                         userAddress: 1,
+    //                     },
+    //                     status: 1,
+    //                     bidAmount: 1,
+    //                     createdAt: 1
+    //                 }
+    //             }
+    //         }
+    //     ]);
+    // }
 };

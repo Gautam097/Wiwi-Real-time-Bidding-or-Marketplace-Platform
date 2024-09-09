@@ -6,7 +6,7 @@ const utils = require('../../../utils/globals');
 const add = (req, res, next) => {
     req.logAction = {
         uuid: req.uuid,
-        apiModule: "category",
+        apiModule: "feedback",
         apiHandler: "add"
     };
     try {
@@ -25,7 +25,7 @@ const add = (req, res, next) => {
         };
     }
     catch (error) {
-        logger.error(req.logAction, "category add validation error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
+        logger.error(req.logAction, "Feedback add validation error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
         return utils.sendErrorResponse({ message: __(error) }, res);
     }
 };
@@ -33,7 +33,7 @@ const add = (req, res, next) => {
 const list = (req, res, next) => {
     req.logAction = {
         uuid: req.uuid,
-        apiModule: "category",
+        apiModule: "feedback",
         apiHandler: "list"
     };
     try {
@@ -55,7 +55,7 @@ const list = (req, res, next) => {
         };
 
     } catch (error) {
-        logger.error(req.logAction, "category List validation Error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
+        logger.error(req.logAction, "Feedback List validation Error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
         return utils.sendErrorResponse({ message: __(error) }, res);
     }
 };
@@ -63,7 +63,7 @@ const list = (req, res, next) => {
 const edit = (req, res, next) => {
     req.logAction = {
         uuid: req.uuid,
-        apiModule: "category",
+        apiModule: "feedback",
         apiHandler: "update"
     };
     try {
@@ -85,7 +85,7 @@ const edit = (req, res, next) => {
         };
 
     } catch (error) {
-        logger.error(req.logAction, "category validation Error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
+        logger.error(req.logAction, "Feedback Update validation Error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
         return utils.sendErrorResponse({ message: __(error) }, res);
     }
 };
@@ -93,7 +93,7 @@ const edit = (req, res, next) => {
 const detail = (req, res, next) => {
     req.logAction = {
         uuid: req.uuid,
-        apiModule: "category",
+        apiModule: "feedback",
         apiHandler: "details"
     };
     try {
@@ -109,7 +109,7 @@ const detail = (req, res, next) => {
         };
 
     } catch (error) {
-        logger.error(req.logAction, "category validation Error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
+        logger.error(req.logAction, "Feedback Details validation Error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
         return utils.sendErrorResponse({ message: __(error) }, res);
     }
 };
@@ -117,7 +117,7 @@ const detail = (req, res, next) => {
 const remove = (req, res, next) => {
     req.logAction = {
         uuid: req.uuid,
-        apiModule: "category",
+        apiModule: "feedback",
         apiHandler: "remove"
     };
     try {
@@ -133,7 +133,7 @@ const remove = (req, res, next) => {
         };
 
     } catch (error) {
-        logger.error(req.logAction, "category validation Error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
+        logger.error(req.logAction, "Feedback remove validation Error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
         return utils.sendErrorResponse({ message: __(error) }, res);
     }
 };

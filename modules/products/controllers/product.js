@@ -26,7 +26,6 @@ exports.add = async (req, res) => {
     }
 };
 
-
 exports.list = async (req, res) => {
     try {
         let data = req.body;

@@ -6,17 +6,6 @@ const logger = require('../../../config/logger');
 const STRIPE = require('../../../lib/stripe');
 const Crypto = require('crypto');
 
-exports.transactionList = async (req, res) => {
-    try {
-
-    }
-    catch (error) {
-        logger.error(req.logAction, "Transaction List Error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
-        error.error_description = "Transaction Controller";
-        return utils.sendErrorResponse(error, res);
-    }
-}
-
 exports.proceedToCheckout = async (req, res) => {
     try {
         let order = await orderService.findOne({ _id: req.params.orderId });
@@ -123,43 +112,6 @@ exports.webhookForPay = async (req, res) => {
 
                             console.log("our shipping which we want to push ==========>>>", shippingAddress);
 
-                            if (shippingAddress) {
-                                // Check if the address already exists
-                                const addressExists = user.userAddress.some(addr =>
-                                    addr.addressLine1 === shippingAddress.line1 &&
-                                    addr.addressLine2 === shippingAddress.line2 &&
-                                    addr.city === shippingAddress.city &&
-                                    addr.state === shippingAddress.state &&
-                                    addr.pincode === shippingAddress.postal_code &&
-                                    addr.country === shippingAddress.country
-                                );
-
-                                if (!addressExists) {
-                                    stripeTransactionService
-                                    // Add the new address to the user's address array
-                                    const newAddress = {
-                                        addressLine1: shippingAddress.line1,
-                                        addressLine2: shippingAddress.line2,
-                                        city: shippingAddress.city,
-                                        state: shippingAddress.state,
-                                        pincode: shippingAddress.postal_code,
-                                        country: shippingAddress.country,
-                                        setDefaultAddress: true,  // Optional: set this as the default address
-                                    };
-
-                                    // user.userAddress.push(newAddress);
-
-                                    // Update the user's address
-                                    await userService.findAndUpdate(
-                                        { _id: user._id },
-                                        { $push: { userAddress: newAddress } }
-                                    );
-
-                                    console.log("User's address updated with new shipping address.");
-                                } else {
-                                    console.log("Shipping address already exists in the user's address book.");
-                                }
-                            }
                         }
                     }
 

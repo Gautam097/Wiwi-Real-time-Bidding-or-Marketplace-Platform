@@ -16,15 +16,16 @@ const add = (req, res, next) => {
         const schema = Joi.object().keys({
             categoryId: Joi.string().custom(objectId, 'ObjectId validation').required(),
             buyer: Joi.string().custom(objectId, 'ObjectId validation').optional(),
+            title: Joi.string().optional().allow(null, ''),
             description: Joi.string().optional().allow(null, ''),
-            details: Joi.string().optional().allow(null, ''),
             price: Joi.number().required().min(0),
             currency: Joi.string().optional().default('USD'),
             currencySymbol: Joi.string().optional().default('$'),
             quantity: Joi.number().required().min(0),
+            priceEachQuantity: Joi.number().optional().min(0),
             images: Joi.array().items(Joi.string()).optional(),
-            bids: Joi.array().items(Joi.string().custom(objectId, 'ObjectId validation')).optional(),
-            additionalDetails : Joi.array().items(Joi.string()).optional(),
+            features: Joi.array().items(Joi.string()).optional(),
+            bids: Joi.array().items(Joi.string().custom(objectId, 'ObjectId validation')).optional()
         });
 
         let validFields = validateSchema(req.body, schema);
@@ -113,15 +114,16 @@ const update = (req, res, next) => {
             _id: Joi.string().required(),
             categoryId: Joi.string().custom(objectId, 'ObjectId validation').optional(),
             buyer: Joi.string().custom(objectId, 'ObjectId validation').optional(),
+            title: Joi.string().optional().allow(null, ''),
             description: Joi.string().optional().allow(null, ''),
-            details: Joi.string().optional().allow(null, ''),
             price: Joi.number().optional().min(0),
             currency: Joi.string().optional().default('USD').valid('USD', 'EUR', 'GBP', 'INR'),
             currencySymbol: Joi.string().optional().default('$'),
             quantity: Joi.number().optional().min(0),
+            priceEachQuantity: Joi.number().optional().min(0),
             images: Joi.array().items(Joi.string().uri()).optional(),
-            bids: Joi.array().items(Joi.string().custom(objectId, 'ObjectId validation')).optional(),
-            additionalDetails : Joi.array().items(Joi.string()).optional(),
+            features: Joi.array().items(Joi.string()).optional(),
+            bids: Joi.array().items(Joi.string().custom(objectId, 'ObjectId validation')).optional()
         });
         req.body._id = req.params._id;
 

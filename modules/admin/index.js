@@ -26,6 +26,9 @@ const subscriptionControllers = require('./controllers/subscriptionPlan');
 const subscriptionTransactionValidators = require('./validators/subscriptionTransaction');
 const subscriptionTransactionControllers = require('./controllers/subscriptionTransaction');
 
+const onboardingValidators = require('../admin/validators/onboardingPage');
+const onboardingControllers = require('../admin/controllers/onboardingPage');
+
 //admin
 router.post('/list', authenticateAdmin, adminValidators.list, adminController.list);
 router.post('/add', adminValidators.addAdmin, adminController.register);
@@ -92,5 +95,13 @@ router.post('/subscription/list', authenticate, subscriptionTransactionValidator
 // Landing Page MailChimp Api for Subscribed User
 router.post("/landing/updatelist", landingPageControllers.updateMailChimpListId);
 router.post("/landing/subscribe", landingPageValidators.subscribeUser, landingPageControllers.subscribeUser);
+
+// Onboarding pages Api
+router.post('/onboarding/add', authenticateAdmin, onboardingValidators.add, onboardingControllers.addOnboarding);
+router.post('/onboarding/list', onboardingValidators.list, onboardingControllers.list);
+router.put('/onboarding/edit/:_id', authenticateAdmin, onboardingValidators.update, onboardingControllers.updateOnboarding);
+router.delete('/onboarding/delete/:_id', authenticateAdmin, onboardingValidators.remove, onboardingControllers.removeOnboarding);
+router.delete('/onboarding/remove/:_id', authenticateAdmin, onboardingValidators.onboardingDelete, onboardingControllers.onboardingDelete);
+router.get('/onboarding/details/:_id', authenticate, onboardingValidators.detail, onboardingControllers.detailsOnboarding);
 
 module.exports = router;
