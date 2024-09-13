@@ -11,11 +11,11 @@ router.put('/update/:_id', authenticateBuyer, productValidators.update, productC
 router.delete('/remove/:_id', authenticate, productValidators.remove, productControllers.remove);
 router.get('/detail/:_id', authenticate, productValidators.detail, productControllers.detail);
 
-// I have to make product listing of specific user like if in app enter with role buyer then can only see product which he added and their current & past products
-router.post('/buyer-product-list', authenticateBuyer, productValidators.personalList, productControllers.personnelList);
+router.post('/buyer-product-list', authenticateBuyer, productValidators.BuyerOwnProductList, productControllers.BuyerOwnProductList);
+router.post('/buyerProduct-history', authenticateBuyer, productControllers.buyerOwnProductHistory);
+router.post('/listSelectedCategoryProduct', authenticateSeller, productControllers.selectedCategoryProduct);
 
-router.post('/current-past-products', authenticateBuyer, productControllers.currentAndPastProductListing);
-
-router.post ('/listSelectedCategoryProduct', authenticateSeller,productControllers.selectedCategoryProduct);
+router.post('/trackorders', authenticateBuyer, productValidators.trackYourOrder, productControllers.trackYourOrders);
+router.post('/historyProduct-details/:_id', authenticateBuyer, productValidators.historyProductDetails, productControllers.historyProductDetails);
 
 module.exports = router;

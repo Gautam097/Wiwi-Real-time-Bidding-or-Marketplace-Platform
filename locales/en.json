@@ -127,5 +127,12 @@
 	"ONBOARDING_PAGE_LIST_SUCCESS": "Onboarding Page lists",
 	"ONBOARDING_PAGE_UPDATE_SUCCESS": "Onboarding Page updated Successfully",
 	"ONBOARDING_PAGE_REMOVE_SUCCESS": "Onboarding Page Inactive",
-	"ONBOARDING_PAGE_DELETE_SUCCESS": "Onboarding Page Deleted Successfully"
+	"ONBOARDING_PAGE_DELETE_SUCCESS": "Onboarding Page Deleted Successfully",
+	"ORDER_DOES_NOT_EXIST": "ORDER_DOES_NOT_EXIST",
+	"TRACK_YOUR_ORDER": "TRACK_YOUR_ORDER",
+	"productAvailable is not allowed": "productAvailable is not allowed",
+	"productAvailable must be a string": "productAvailable must be a string",
+	"TRANSACTION_HISTORY_LIST_EMPTY": "TRANSACTION_HISTORY_LIST_EMPTY",
+	"country is not allowed": "country is not allowed",
+	"PRODUCT_HISTORY_DETAILS": "PRODUCT_HISTORY_DETAILS"
 }

@@ -14,6 +14,7 @@ const productSchema = mongoose.Schema(
         images: [{ type: String, default: null }],
         features: [{ type: String, default: [] }],
         bids: [{ type: mongoose.Schema.Types.ObjectId, ref: 'bid', default: [] }],
+        productAvailable: { type: Boolean, enum: [true, false], default: true },
         startingBid: { type: Number, default: 0 },
         latestBid: { type: Number, default: 0 }
     },

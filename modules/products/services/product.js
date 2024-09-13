@@ -1,12 +1,12 @@
 'use strict';
 const productModel = require('../../../models/productModel');
-const category = require('../../category/services/category');
+const utils = require('../../../utils/globals');
 
 module.exports = {
     findOne: async (data) => {
         return await productModel.findOne(data);
     },
-    findOneWithDetails: async (data, sortByField, sortOrder, pageNo, pageSize) => {
+    findOneWithDetails1: async (data, sortByField, sortOrder, pageNo, pageSize) => {
         return await productModel.findOne(data)
             .populate({
                 path: 'categoryId',
@@ -14,14 +14,14 @@ module.exports = {
             })
             .populate({
                 path: 'buyer',
-                select: 'name role profileImage',
+                select: 'name role profileImage userLocation',
             })
             .populate({
                 path: 'bids',
                 select: 'bidAmount currency currencySymbol status createdAt',
                 populate: {
                     path: "bidder",
-                    select: 'name role bidAmount profileImage'
+                    select: 'name role bidAmount profileImage userAddress userLocation'
                 },
                 options: {
                     sort: { [sortByField]: sortOrder },
@@ -29,6 +29,52 @@ module.exports = {
                     limit: pageSize
                 }
             });
+    },
+    findOneWithDetails: async (data, sortByField, sortOrder, pageNo, pageSize) => {
+        // First, find the product with the required fields
+        const product = await productModel.findOne(data)
+            .populate({
+                path: 'categoryId',
+                select: 'name' // Select only the 'name' field
+            })
+            .populate({
+                path: 'buyer',
+                select: 'name role profileImage userLocation'
+            })
+            .populate({
+                path: 'bids',
+                select: 'bidAmount currency currencySymbol status createdAt',
+                populate: {
+                    path: "bidder",
+                    select: 'name role bidAmount profileImage userAddress userLocation'
+                }
+            });
+
+        if (!product) {
+            throw new Error('Product not found');
+        }
+
+        // Get buyer's location coordinates
+        const buyerLocation = product.buyer.userLocation.coordinates;
+
+        // Iterate over bids to calculate distance for each bidder (seller)
+        const bidsWithDistance = product.bids.map((bid) => {
+            const sellerLocation = bid.bidder.userLocation.coordinates;
+
+            // Calculate distance using Haversine formula (in kilometers)
+            const distance = utils.calculateDistance(buyerLocation[1], buyerLocation[0], sellerLocation[1], sellerLocation[0]);
+
+            return {
+                ...bid.toObject(),
+                distance // Append calculated distance to each bid
+            };
+        });
+
+        // Return product details with bids and calculated distances
+        return {
+            ...product.toObject(),
+            bids: bidsWithDistance
+        };
     },
     find: async (data) => {
         return await productModel.find(data).populate('categoryId').populate('buyer').populate('bids');
@@ -60,8 +106,17 @@ module.exports = {
     removeData: async (data) => {
         return await productModel.findByIdAndDelete(data);
     },
+    aggregateListOwnProductBuyer: async (obj, sortByField, sortOrder, pageNo, pageSize) => {
+        return await productModel.aggregate([
+            { $match: obj },
+            { $sort: { [sortByField]: sortOrder } },
+            { $skip: (pageNo - 1) * pageSize },
+            { $limit: pageSize }
+        ]);
+    },
     aggregateList: async (obj, sortByField, sortOrder, pageNo, pageSize) => {
         return await productModel.aggregate([
+            { $match: obj },
             {
                 $lookup: {
                     from: 'categories',
@@ -70,8 +125,6 @@ module.exports = {
                     as: 'category'
                 }
             },
-            // { $unwind: { path: "$category", preserveNullAndEmptyArrays: true } },
-
             {
                 $lookup: {
                     from: 'users',
@@ -80,7 +133,6 @@ module.exports = {
                     as: 'buyer'
                 }
             },
-            // { $unwind: { path: "$buyer", preserveNullAndEmptyArrays: true } },
             {
                 $lookup: {
                     from: 'bids',
@@ -89,17 +141,16 @@ module.exports = {
                     as: 'bids'
                 }
             },
-            { $unwind: { path: "$bids", preserveNullAndEmptyArrays: true } },
-            {
-                $lookup: {
-                    from: 'users',  // Assuming the 'users' collection contains the bidder information
-                    localField: 'bids.bidder',
-                    foreignField: '_id',
-                    as: 'bids.bidder'
-                }
-            },
-            { $unwind: { path: "$bids.bidder", preserveNullAndEmptyArrays: true } },
-            { $match: obj },
+            // { $unwind: { path: "$bids", preserveNullAndEmptyArrays: true } },
+            // {
+            //     $lookup: {
+            //         from: 'users',  // Assuming the 'users' collection contains the bidder information
+            //         localField: 'bids.bidder',
+            //         foreignField: '_id',
+            //         as: 'bids.bidder'
+            //     }
+            // },
+            // { $unwind: { path: "$bids.bidder", preserveNullAndEmptyArrays: true } },
             { $sort: { [sortByField]: sortOrder } },
             { $skip: (pageNo - 1) * pageSize },
             { $limit: pageSize },
@@ -115,6 +166,7 @@ module.exports = {
                     quantity: 1,
                     priceEachQuantity: 1,
                     features: 1,
+                    productAvailable: 1,
                     images: 1,
                     buyer: {
                         _id: 1,
@@ -143,6 +195,105 @@ module.exports = {
             }
         ]);
     },
+    // aggregateListDistance : async (obj, sortByField, sortOrder, pageNo, pageSize) => {
+    //     return await productModel.aggregate([
+    //         // 1. geoNear must be the first stage
+    //         {
+    //             $geoNear: {
+    //                 near: obj.near,  // Provide the buyer's location in the `obj` parameter
+    //                 distanceField: "nearByDistance",  // Store the distance field
+    //                 spherical: true,  // Spherical distance calculations
+    //                 distanceMultiplier: 0.001,  // Convert to kilometers
+    //                 key: "buyer.userLocation",  // Buyer’s location field
+    //             }
+    //         },
+    //         // 2. Apply matching filter (e.g., categoryId or other conditions)
+    //         { $match: obj.matchCondition || {} },
+    
+    //         // 3. Perform lookups after geoNear
+    //         {
+    //             $lookup: {
+    //                 from: 'categories',
+    //                 localField: 'categoryId',
+    //                 foreignField: '_id',
+    //                 as: 'category'
+    //             }
+    //         },
+    //         {
+    //             $lookup: {
+    //                 from: 'users',
+    //                 localField: 'buyer',
+    //                 foreignField: '_id',
+    //                 as: 'buyer'
+    //             }
+    //         },
+    //         { $unwind: { path: '$buyer', preserveNullAndEmptyArrays: true } },
+    //         {
+    //             $lookup: {
+    //                 from: 'bids',
+    //                 localField: 'bids',
+    //                 foreignField: '_id',
+    //                 as: 'bids'
+    //             }
+    //         },
+    //         { $unwind: { path: '$bids', preserveNullAndEmptyArrays: true } },
+    //         {
+    //             $lookup: {
+    //                 from: 'users',
+    //                 localField: 'bids.bidder',
+    //                 foreignField: '_id',
+    //                 as: 'bids.bidder'
+    //             }
+    //         },
+    //         { $unwind: { path: '$bids.bidder', preserveNullAndEmptyArrays: true } },
+    
+    //         // Sorting, Pagination, and Final Output
+    //         { $sort: { [sortByField]: sortOrder } },
+    //         { $skip: (pageNo - 1) * pageSize },
+    //         { $limit: pageSize },
+    //         {
+    //             $project: {
+    //                 _id: 1,
+    //                 description: 1,
+    //                 categoryId: 1,
+    //                 title: 1,
+    //                 price: 1,
+    //                 currency: 1,
+    //                 currencySymbol: 1,
+    //                 quantity: 1,
+    //                 priceEachQuantity: 1,
+    //                 features: 1,
+    //                 productAvailable: 1,
+    //                 images: 1,
+    //                 nearByDistance: 1,  // Include calculated distance
+    //                 buyer: {
+    //                     _id: 1,
+    //                     name: 1,
+    //                     userLocation: 1
+    //                 },
+    //                 category: {
+    //                     _id: 1,
+    //                     name: 1,
+    //                 },
+    //                 bids: {
+    //                     _id: 1,
+    //                     product: 1,
+    //                     status: 1,
+    //                     bidAmount: 1,
+    //                     createdAt: 1,
+    //                     nearByDistance: 1,  // Optional if you want to calculate distance between bidders later
+    //                     bidder: {
+    //                         _id: 1,
+    //                         name: 1,
+    //                         profileImage: 1,
+    //                         userLocation: 1  // Include bidder's location
+    //                     }
+    //                 }
+    //             }
+    //         }
+    //     ]);
+    // },
+    
     // aggregateList: async (obj, sortByField, sortOrder, pageNo, pageSize) => {
     //     return await productModel.aggregate([
     //         {
@@ -252,4 +403,5 @@ module.exports = {
     //         }
     //     ]);
     // }
+    
 };

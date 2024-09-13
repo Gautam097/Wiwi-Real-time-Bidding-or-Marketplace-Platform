@@ -44,6 +44,14 @@ const register = (req, res, next) => {
             mobileNumber: Joi.string().required(),
             role: Joi.string().optional(),
             countryCode: Joi.string().optional(),
+            country: Joi.string().optional(),
+            userLocation: Joi.object().keys({
+                type: Joi.string().valid('Point').optional().default('Point'), // Geospatial type validation
+                coordinates: Joi.array().length(2).items( // Coordinates must have exactly 2 values
+                    Joi.number().min(-180).max(180).required(), // Longitude
+                    Joi.number().min(-90).max(90).required()    // Latitude
+                ).required()
+            }).optional(),
             firebaseToken: Joi.string().optional(),
             userAddress: Joi.object().keys({
                 addressLine1: Joi.string().optional(),
@@ -108,6 +116,7 @@ const editData = (req, res, next) => {
         logger.info(req.logAction, { REQUEST_BODY: req.body, REQUEST_PARAMS: req.params });
 
         const schema = Joi.object().keys({
+            _id: Joi.string().required(),
             status: Joi.string().optional(),
             name: Joi.string().optional(),
             email: Joi.string().optional(),
@@ -121,7 +130,14 @@ const editData = (req, res, next) => {
             socketStatus: Joi.string().optional(),
             firebaseToken: Joi.string().optional(),
             apnsToken: Joi.string().optional(),
-            _id: Joi.string().required(),
+            country: Joi.string().optional(),
+            userLocation: Joi.object().keys({
+                type: Joi.string().valid('Point').optional().default('Point'), // Geospatial type validation
+                coordinates: Joi.array().length(2).items( // Coordinates must have exactly 2 values
+                    Joi.number().min(-180).max(180).required(), // Longitude
+                    Joi.number().min(-90).max(90).required()    // Latitude
+                ).required()
+            }).optional(),
             userAddress: Joi.object().keys({
                 _id: Joi.string().optional(), // Include this if you want to allow updating existing addresses
                 addressLine1: Joi.string().optional(),

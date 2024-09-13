@@ -12,85 +12,86 @@ exports.sellerPlaceBids = async (req, res) => {
     try {
         let data = req.body;
 
+        // Check if the product exists
+        const product = await productService.findOne({ _id: data.productId });
+        if (!product) {
+            return utils.sendErrorResponse({ message: __("PRODUCT_DOES_NOT_EXIST"), data: {} }, res);
+        }
+
+        // Check if the seller exists
         const seller = await userService.findOne({ _id: req.seller._id });
         if (!seller) {
-            return utils.sendErrorResponse({ message: __("SELLER_NOT_FOUND") });
+            return utils.sendErrorResponse({ message: __("SELLER_NOT_FOUND") }, res);
         }
 
-        const bidAvail = seller?.bidBalance;
+        const bidAvail = seller?.bidBalance || 0; // Default to 0 if undefined
 
-        if (bidAvail > 0) {
-            // then he can place bids
-            const alreadyPlacedBids = await bidService.findOne({
-                bidder: req.seller._id,
-                product: data.productId,
-                status: 'sent',
-                bidAmount: data.bidAmount
-            });
-
-            if (alreadyPlacedBids) {
-                return utils.sendErrorResponse({ message: __("BID_ALREADY_PLACED"), data: {} }, res);
-            }
-
-            const product = await productService.findOne({ _id: data.productId });
-
-            if (!product) {
-                return utils.sendErrorResponse({ message: __("PRODUCT_DOES_NOT_EXIST"), data: {} }, res);
-            }
-
-            const bid = await bidService.createOne({
-                product: data.productId,
-                bidder: req.seller._id,
-                receiver: product.buyer,
-                bidAmount: data.bidAmount,
-            });
-
-            // whenever seller place bids to any product of buyer then we decrease his bidcount
-            const remainbids = (bidAvail - 1);
-            const bidsUpdated = await userService.findAndUpdate({ _id: req.seller._id }, {
-                $set: {
-                    bidBalance: remainbids,
-                }
-            })
-
-            console.log("bids updated in individual user =====>>>>>", bidsUpdated);
-
-            // Determine the new startingBid (minimum bidAmount)
-            const minBidAmount = Math.min(data.bidAmount, product.startingBid || data.bidAmount);
-
-            // Update the product's bids array, startingBid, and latestBid fields
-            const updatedProductBidders = await productService.findAndUpdate(
-                { _id: product._id },
-                {
-                    $push: { bids: bid._id },
-                    startingBid: minBidAmount,
-                    latestBid: data.bidAmount
-                }
-            );
-
-            // console.log("updated product bidder ==========================>", updatedProductBidders);
-
-            // Send notification to the buyer about the new bid
-            const buyer = await userService.findOne({ _id: product.buyer });
-            if (buyer && buyer.firebaseToken) {
-                // Send the notification
-                await sendBidReceivedNotification(buyer.firebaseToken, bid._id, product, data.bidAmount, product.buyer, req.seller._id);
-            }
-
-            return utils.sendSuccessResponse({ message: __("YOUR_BIDS_PLACED_SUCCESFULLY"), data: bid }, res);
-
-        } else {
-            // you have no bids available or buy our plan for bids
-            return utils.sendSuccessResponse({ message: __("YOU_HAVE_NO_MORE_BIDS_AVAILABLE"), data: {} }, res);
+        // Check if seller has bids available
+        if (bidAvail <= 0) {
+            return utils.sendErrorResponse({ message: __("YOU_HAVE_NO_MORE_BIDS_AVAILABLE"), data: {} }, res);
         }
 
-    }
-    catch (error) {
-        logger.error(req.logAction, "Category add error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
-        error.error_description = "Category controller";
+        // Check if the product is available for bids
+        if (!product?.productAvailable) {
+            return utils.sendErrorResponse({ message: __("PRODUCT_NO_MORE_AVAILABLE_FOR_BIDS"), data: {} }, res);
+        }
+
+        // Check if the bid has already been placed for this product by this seller
+        const alreadyPlacedBids = await bidService.findOne({
+            bidder: req.seller._id,
+            product: data.productId,
+            status: 'sent',
+            bidAmount: data.bidAmount
+        });
+
+        if (alreadyPlacedBids) {
+            return utils.sendErrorResponse({ message: __("BID_ALREADY_PLACED"), data: {} }, res);
+        }
+
+        // Place a new bid
+        const bid = await bidService.createOne({
+            product: data.productId,
+            bidder: req.seller._id,
+            receiver: product.buyer,
+            bidAmount: data.bidAmount,
+        });
+
+        // Decrease seller's available bids count
+        const remainBids = bidAvail - 1;
+        await userService.findAndUpdate(
+            { _id: req.seller._id },
+            { $set: { bidBalance: remainBids } }
+        );
+
+        console.log("Bids updated for seller:", remainBids);
+
+        // Determine the new starting bid (minimum of existing startingBid and new bid)
+        const minBidAmount = Math.min(data.bidAmount, product.startingBid || data.bidAmount);
+
+        // Update product with new bid, startingBid, and latestBid
+        await productService.findAndUpdate(
+            { _id: product._id },
+            {
+                $push: { bids: bid._id },
+                startingBid: minBidAmount,
+                latestBid: data.bidAmount
+            }
+        );
+
+        // Send notification to buyer about the new bid
+        const buyer = await userService.findOne({ _id: product.buyer });
+        if (buyer && buyer.firebaseToken) {
+            await sendBidReceivedNotification(buyer.firebaseToken, bid._id, product, data.bidAmount, product.buyer, req.seller._id);
+        }
+
+        // Success response for bid placed
+        return utils.sendSuccessResponse({ message: __("YOUR_BIDS_PLACED_SUCCESFULLY"), data: bid }, res);
+
+    } catch (error) {
+        logger.error(req.logAction, "Error placing bid", "ERROR: " + error.message, "STACK: " + error.stack);
         return utils.sendErrorResponse(error, res);
     }
-}
+};
 
 // API for Buyers to Accept Bids
 exports.buyerAcceptBids = async (req, res) => {
@@ -121,21 +122,26 @@ exports.buyerAcceptBids = async (req, res) => {
             buyerAddress: buyer?.userAddress,
             confirmedAt: Date.now()
         });
+        
+        if (order) {
+            // Update bid status to 'accepted' && orderId in bid
+            await bidService.findAndUpdate({ _id: bid._id }, { $set: { status: 'accepted', orderID: order._id } });
 
-        // Update bid status to 'accepted' && orderId in bid
-        await bidService.findAndUpdate({ _id: bid._id }, { $set: { status: 'accepted', orderID: order._id } });
+            // Update product's buyer
+            await productService.findAndUpdate({ _id: product._id }, { $set: { buyer: buyer._id, productAvailable: false } })
 
-        // Update product's buyer
-        await productService.findAndUpdate({ _id: product._id }, { $set: { buyer: buyer._id } })
+            // Fetch the seller's details to send the notification
+            const sellerUser = await userService.findOne({ _id: seller._id });
+            if (sellerUser && sellerUser.firebaseToken) {
+                // Send the notification to the seller
+                await sendBidAcceptedNotification(sellerUser.firebaseToken, bid._id, seller._id, buyer._id);
+            }
 
-        // Fetch the seller's details to send the notification
-        const sellerUser = await userService.findOne({ _id: seller._id });
-        if (sellerUser && sellerUser.firebaseToken) {
-            // Send the notification to the seller
-            await sendBidAcceptedNotification(sellerUser.firebaseToken, bid._id, seller._id, buyer._id);
+            return utils.sendSuccessResponse({ message: __("BID_ACCEPTED_AND_ORDER_CREATED"), data: order }, res);
         }
-
-        return utils.sendSuccessResponse({ message: __("BID_ACCEPTED_AND_ORDER_CREATED"), data: order }, res);
+        else {
+            return utils.sendErrorResponse({ message: __("ERROR_IN_ORDER_CREATE") });
+        }
     }
     catch (error) {
         logger.error(req.logAction, "Bid Accepting and order Created error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);

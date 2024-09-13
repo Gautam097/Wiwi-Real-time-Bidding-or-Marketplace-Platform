@@ -4,13 +4,15 @@ const service = require('../services/product');
 const orderService = require('../../order/services/order');
 const userService = require('../../users/services/user');
 const logger = require('../../../config/logger');
+const product = require('../services/product');
+const order = require('../../order/services/order');
 
 exports.add = async (req, res) => {
     try {
         let data = req.body;
 
         data.buyer = req.buyer._id;
-        
+
         // Calculate the price of one quantity and round it to two decimal places
         const priceofOneQuantity = (data.price / data.quantity).toFixed(2);
 
@@ -34,7 +36,9 @@ exports.list = async (req, res) => {
         const sortOrder = parseInt(data.order) || -1;
         const pageNo = parseInt(data.pageNo) || 1;
         let query = {};
-        
+
+        // Add condition to show only products where productAvailable is true
+        query.productAvailable = true;
 
         if (data.fieldName && data.fieldValue) {
             query[data.fieldName] = { $regex: data.fieldValue || '', $options: 'i' };
@@ -96,6 +100,9 @@ exports.selectedCategoryProduct = async (req, res) => {
             query.categoryId = { $in: sellerSelectedCategories };
         }
 
+        // Add condition to show only products where productAvailable is true
+        query.productAvailable = true;
+
         if (data.fieldName && data.fieldValue) {
             query[data.fieldName] = { $regex: data.fieldValue || '', $options: 'i' };
         }
@@ -129,7 +136,7 @@ exports.selectedCategoryProduct = async (req, res) => {
     }
 };
 
-exports.personnelList = async (req, res) => {
+exports.BuyerOwnProductList = async (req, res) => {
     try {
         let data = req.body;
         const pageSize = data.limit || 10;
@@ -140,6 +147,9 @@ exports.personnelList = async (req, res) => {
 
         // Ensure to filter products by the specific buyer's ID
         query.buyer = req.buyer._id;
+
+        // Add condition to show only products where productAvailable is true
+        query.productAvailable = true;
 
         if (data.fieldName && data.fieldValue) {
             query[data.fieldName] = { $regex: data.fieldValue || '', $options: 'i' };
@@ -158,13 +168,15 @@ exports.personnelList = async (req, res) => {
             query.status = data.status;
         }
 
-        const products = await service.aggregateList(query, sortByField, sortOrder, pageNo, pageSize);
+        let count = await service.countData(query);
+
+        const products = await service.aggregateListOwnProductBuyer(query, sortByField, sortOrder, pageNo, pageSize);
 
         if (products.length === 0) {
             return utils.sendSuccessResponse({ message: __("PRODUCT_LIST_EMPTY"), data: [], count: 0 }, res);
         }
 
-        return utils.sendSuccessResponse({ message: __("PRODUCT_LIST_SUCCESS"), data: products, count: products.length+1 }, res);
+        return utils.sendSuccessResponse({ message: __("PRODUCT_LIST_SUCCESS"), data: products, count: count }, res);
     } catch (error) {
         logger.error(req.logAction, "product list error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
         error.error_description = "product controller";
@@ -172,38 +184,70 @@ exports.personnelList = async (req, res) => {
     }
 };
 
-// I have to write a controller for past product and current Products 
-exports.currentAndPastProductListing = async (req, res) => {
+// exports.buyerOwnProductHistory = async (req, res) => {
+//     try {
+//         const buyerId = req.buyer._id;
+
+//         // Fetch all orders for the buyer
+//         const orders = await orderService.findWithProducts({ buyer: buyerId });
+
+//         // Separate orders into current and past
+//         const currentOrders = [];
+//         const pastOrders = [];
+
+//         orders.forEach(order => {
+//             if (['placed', 'confirmed', 'packed', 'shipped', 'inTransit'].includes(order.status)) {
+//                 currentOrders.push(order);
+//             } else if (order.status === 'delivered') {
+//                 pastOrders.push(order);
+//             }
+//         });
+
+//         // Extract products from orders
+//         const currentProducts = currentOrders.map(order => order.product);
+//         const pastProducts = pastOrders.map(order => order.product);
+
+//         // Send response
+//         return utils.sendSuccessResponse({
+//             message: __("PRODUCT_LIST_SUCCESS"),
+//             data: {
+//                 currentProducts,
+//                 pastProducts
+//             }
+//         }, res);
+
+//     } catch (error) {
+//         logger.error(req.logAction, "Past And Current Product list error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
+//         error.error_description = "Product controller";
+//         return utils.sendErrorResponse(error, res);
+//     }
+// };
+
+exports.buyerOwnProductHistory = async (req, res) => {
     try {
+        // in history I have to show that product which have order created but only status should be delivered , cancelled
         const buyerId = req.buyer._id;
 
         // Fetch all orders for the buyer
         const orders = await orderService.findWithProducts({ buyer: buyerId });
 
-        // Separate orders into current and past
-        const currentOrders = [];
+        console.log("our order are ============>>>>>", orders)
+
+        // Separate orders into past according to status
         const pastOrders = [];
 
         orders.forEach(order => {
-            if (['placed', 'confirmed', 'packed', 'shipped', 'inTransit'].includes(order.status)) {
-                currentOrders.push(order);
-            } else if (order.status === 'delivered') {
+            if (['delivered', 'cancelled'].includes(order.status)) {
                 pastOrders.push(order);
             }
         });
 
-        // Extract products from orders
-        const currentProducts = currentOrders.map(order => order.product);
-        const pastProducts = pastOrders.map(order => order.product);
+        // let count = await orderService.countData(orders);
 
-        // Send response
-        return utils.sendSuccessResponse({
-            message: __("PRODUCT_LIST_SUCCESS"),
-            data: {
-                currentProducts,
-                pastProducts
-            }
-        }, res);
+        // Extract products from orders
+        // const pastProducts = pastOrders.map(order => order.product);
+
+        return utils.sendSuccessResponse({ message: __("PRODUCT_LIST_SUCCESS"), data: pastOrders, count: pastOrders.length }, res);
 
     } catch (error) {
         logger.error(req.logAction, "Past And Current Product list error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
@@ -241,14 +285,14 @@ exports.detail = async (req, res) => {
         const sortOrder = parseInt(data.order) || -1;
         const pageNo = parseInt(data.pageNo) || 1;
 
-          // Fetch the product details along with sorted, paginated bids
-          let product = await service.findOneWithDetails(
-              { _id: req.params._id },
-              sortByField,
-              sortOrder,
-              pageNo,
-              pageSize
-          );
+        // Fetch the product details along with sorted, paginated bids
+        let product = await service.findOneWithDetails(
+            { _id: req.params._id },
+            sortByField,
+            sortOrder,
+            pageNo,
+            pageSize
+        );
 
         if (!product) {
             return utils.sendErrorResponse({ message: __("PRODUCT_DOES_NOT_EXIST"), data: {} }, res);
@@ -257,6 +301,36 @@ exports.detail = async (req, res) => {
     }
     catch (error) {
         logger.error(req.logAction, "Products detail error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
+        error.error_description = "Products controller";
+        return utils.sendErrorResponse(error, res);
+    }
+}
+
+exports.trackYourOrders = async (req, res) => {
+    try {
+        let data = req.body;
+
+        let order = await orderService.findOne({ product: data.product });
+        if (!order) {
+            return utils.sendErrorResponse({ message: __("ORDER_DOES_NOT_EXIST"), data: {} }, res);
+        }
+
+        let trackData = {
+            orderID: order.orderID,
+            title: order.title,
+            status: order.status,
+            placedAt: order.placedAt,
+            confirmedAt: order.confirmedAt,
+            packedAt: order.packedAt,
+            shippedAt: order.shippedAt,
+            deliveredAt: order.deliveredAt,
+            expectedDeliveryDate: order.expectedDeliveryDate,
+        }
+
+        return utils.sendSuccessResponse({ message: __("TRACK_YOUR_ORDER"), data: trackData }, res);
+    }
+    catch (error) {
+        logger.error(req.logAction, "Products Track order detail error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
         error.error_description = "Products controller";
         return utils.sendErrorResponse(error, res);
     }
@@ -273,6 +347,23 @@ exports.remove = async (req, res) => {
         await service.removeData({ "_id": req.params._id });
 
         return utils.sendSuccessResponse({ message: __("PRODUCT_REMOVE_SUCCESS"), data: {} }, res);
+    }
+    catch (error) {
+        logger.error(req.logAction, "Products remove error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
+        error.error_description = "Products controller";
+        return utils.sendErrorResponse(error, res);
+    }
+}
+
+exports.historyProductDetails = async (req, res) => {
+    try {
+        let producthistory = await orderService.findOneWithDetails({ product: req.params._id });
+
+        if (!producthistory) {
+            return utils.sendErrorResponse({ message: __("PRODUCT_DOES_NOT_EXIST"), data: {} }, res);
+        }
+
+        return utils.sendSuccessResponse({ message: __("PRODUCT_HISTORY_DETAILS"), data: producthistory }, res);
     }
     catch (error) {
         logger.error(req.logAction, "Products remove error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);

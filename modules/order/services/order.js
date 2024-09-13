@@ -20,8 +20,18 @@ module.exports = {
                     path: 'categoryId'
                 }
             })
-            .populate('buyer')
-            .populate("seller");
+            .populate({
+                path: 'buyer',
+                select: 'name role profileImage'
+            })
+            .populate({
+                path: 'seller',
+                select: 'name role profileImage'
+            })
+            .populate({
+                path: 'paymentMethod',
+                select: 'type logo name lastd4'
+            })
     },
     find: async (data) => {
         return await orderModel.find(data).populate("buyer").populate("seller").populate("product");
@@ -76,7 +86,7 @@ module.exports = {
                     foreignField: '_id',
                     as: 'seller'
                 }
-            },  
+            },
             {
                 $lookup: {
                     from: 'products',
@@ -135,7 +145,7 @@ module.exports = {
                     },
                     productCategory: {
                         name: 1,
-                        categoryImage : 1,
+                        categoryImage: 1,
                     }
                 }
             },

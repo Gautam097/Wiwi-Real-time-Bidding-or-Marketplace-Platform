@@ -5,7 +5,7 @@ const { authenticate, authenticateAdmin, authenticateBuyer } = require('../../mi
 const transactionValidators = require('./validators/transaction');
 const transactionControllers = require('./controllers/transaction');
 
-router.post('/ownTransaction-list', authenticate, transactionValidators.transactionList, transactionControllers.personnelTransactionList);
+router.post('/ownTransaction-list', authenticate, transactionValidators.transactionList, transactionControllers.buyerOwnTransactionList);
 router.post('/generateLink/:orderId', authenticateBuyer, transactionValidators.proceedCheckout, transactionControllers.proceedToCheckout);
 router.get('/detail/:_id', authenticate, transactionValidators.detail, transactionControllers.detail);
 

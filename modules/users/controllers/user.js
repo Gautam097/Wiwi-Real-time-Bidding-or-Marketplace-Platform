@@ -47,6 +47,12 @@ exports.register = async (req, res) => {
             data.salt = getHash.salt;
         }
 
+         // Check and assign userLocation (latitude, longitude)
+         if (!data.userLocation || !data.userLocation.coordinates) {
+            // Default userLocation if not provided
+            data.userLocation = { type: "Point", coordinates: [0, 0] };
+        }
+
         // Create the new user
         let user = await service.createOne(data);
 

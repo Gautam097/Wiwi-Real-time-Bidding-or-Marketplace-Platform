@@ -6,14 +6,14 @@ let userSchema = mongoose.Schema(
         email: { type: String, default: null },
         mobileNumber: { type: String, default: null },
         countryCode: { type: String, default: null },
+        country: { type: String, default: null },
         password: { type: String, default: null },
         salt: { type: String, default: null },
         profileImage: { type: String, default: null },
         walletBalance: { type: Number, default: 0 },
         role: { type: String, enum: ['Buyer', 'Seller', 'Admin'], default: null },
         authToken: { type: String, default: null },
-        country: { type: String, default: null },
-        userLocation: { type: { type: String, enum: ['Point'], default: "Point" }, coordinates: { type: [Number], default: [0, 0] } },
+        userLocation: { type: { type: String, enum: ['Point'], default: "Point" }, coordinates: { type: [Number], default: [0, 0] } }, // Array of numbers [longitude, latitude]
         status: { type: String, enum: ['inactive', 'active', 'blocked', 'deleted'], default: 'active' },
         OTP: { type: String, default: null },
         OTPExp: { type: Date, default: null },
@@ -31,8 +31,7 @@ let userSchema = mongoose.Schema(
             pincode: { type: String, default: null },
             phoneNumber: { type: String, default: null },
             setDefaultAddress: { type: Boolean, default: false },
-            addressType: { type: String, enum: ['Home', 'Work', 'Other'], default: 'Home' },
-            country: { type: String, default: null },
+            addressType: { type: String, enum: ['Home', 'Work', 'Other'], default: 'Home' }
         }],
 
         // According to Project Requirement
@@ -55,5 +54,7 @@ let userSchema = mongoose.Schema(
         timestamps: true
     }
 );
+
+userSchema.index({ userLocation: '2dsphere' });
 
 module.exports = mongoose.model("user", userSchema);

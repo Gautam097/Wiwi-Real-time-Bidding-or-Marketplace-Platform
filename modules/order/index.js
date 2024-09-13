@@ -11,4 +11,3 @@ router.post('/list', authenticateAdmin, orderValidators.list, orderControllers.l
 router.get('/details/:_id', authenticateAdmin, orderValidators.detail, orderControllers.detail);
 
 module.exports = router;
-

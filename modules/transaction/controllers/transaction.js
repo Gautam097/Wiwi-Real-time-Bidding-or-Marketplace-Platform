@@ -212,7 +212,7 @@ exports.webhookForPay = async (req, res) => {
     }
 }
 
-exports.personnelTransactionList = async (req, res) => {
+exports.buyerOwnTransactionList = async (req, res) => {
     try {
         let data = req.body;
         const pageSize = data.limit || 10;
