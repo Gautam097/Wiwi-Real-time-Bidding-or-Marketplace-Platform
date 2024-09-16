@@ -75,8 +75,7 @@ exports.webhookForPay = async (req, res) => {
                 }, {
                     $set: {
                         stripePaymentIntentId: checkoutSessionCompleted?.payment_intent, // Payment Intent ID instead of subscription if you have one time pay for full time access because their is no any subscription for recurring payment.
-                        status: checkoutSessionCompleted?.payment_status === "paid" ? "success" : "failed",
-                        stripeChargeId: chargeId, // I am Saving this for future refunds
+                        status: checkoutSessionCompleted?.payment_status === "paid" ? "success" : "failed"
                     }
                 });
 
@@ -197,8 +196,11 @@ exports.webhookForPay = async (req, res) => {
                 const chargeId = paymentIntent.charges.data[0].id;
                 console.log(`PaymentIntent succeeded with chargeId: ${chargeId}`);
 
+                let charge = paymentIntent.latest_charge;
+                console.log("our charge by second method =========>>>", charge);
+
                 await transactionService.findAndUpdate({
-                    stripeSessionId: paymentIntent.id
+                    stripePaymentIntentId: paymentIntent.id
                 }, {
                     $set: {
                         stripeChargeId: chargeId
