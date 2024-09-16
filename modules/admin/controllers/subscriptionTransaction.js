@@ -224,6 +224,7 @@ exports.subscriptionWebhook = async (req, res) => {
                             amountPay: sellerInvoicePaid?.amount_paid / 100,
                             currency: sellerInvoicePaid?.currency,
                             stripeInvoiceId: sellerInvoicePaid.id,
+                            stripeChargeId: sellerInvoicePaid.charge,
                             startTime: new Date(timePeriod?.start * 1000),
                             endTime: new Date(timePeriod?.end * 1000)
                         }
