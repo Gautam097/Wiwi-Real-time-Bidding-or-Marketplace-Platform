@@ -21,7 +21,7 @@ exports.proceedToCheckout = async (req, res) => {
             successUrl: `https://wiwi-admin.suffescom.dev/`,
             cancelUrl: `https://www.google.com/`,
             amount: order.amount,
-            productName: order.product.categoryId.name,
+            productName: order?.product?.categoryId?.name,
             productDescription: order.product.description,
             email: req.buyer.email,
             userId: req.buyer._id
@@ -70,7 +70,7 @@ exports.webhookForPay = async (req, res) => {
                 console.log("Checkout Session Completed event data: ", JSON.stringify(checkoutSessionCompleted, null, 2));
 
                 // Retrieve the payment intent
-                const paymentIntent = await getPaymentIntentChargeId(checkoutSessionCompleted.payment_intent);
+                // const paymentIntent = await getPaymentIntentChargeId(checkoutSessionCompleted.payment_intent);
 
                 if (paymentIntent && paymentIntent.charges && paymentIntent.charges.data.length > 0) {
                     const chargeId = paymentIntent.charges.data[0].id;
@@ -194,6 +194,23 @@ exports.webhookForPay = async (req, res) => {
                         status: 'failed'
                     }
                 });
+                break;
+
+            case 'payment_intent.succeeded':
+                const paymentIntent = event.data.object;
+                console.log("payment intent for charges ===========>>>>>", paymentIntent);
+
+                // You can also capture the chargeId here
+                const chargeId = paymentIntent.charges.data[0].id;
+                console.log(`PaymentIntent succeeded with chargeId: ${chargeId}`);
+
+                await stripeTransactionService.findAndUpdate({
+                    stripeSessionId: paymentIntent.payment_intent
+                }, {
+                    $set: {
+                        stripeChargeId: chargeId
+                    }
+                })
                 break;
 
             case 'payment_intent.payment_failed':
