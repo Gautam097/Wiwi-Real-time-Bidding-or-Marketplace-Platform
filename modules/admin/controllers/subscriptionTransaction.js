@@ -6,7 +6,7 @@ const sellerSubscriptionService = require('../services/sellerSubscription.js');
 const subscriptionPlanService = require('../services/subscriptionPlan.js');
 const Crypto = require('crypto');
 const moment = require('moment');
-const { getPaymentIntentChargeId } = require('../../../lib/stripe.js');
+const { getPaymentIntentChargeId, getSubscriptionChargeId } = require('../../../lib/stripe.js');
 
 exports.subscriptionWebhook = async (req, res) => {
     try {
