@@ -192,6 +192,14 @@ exports.subscriptionWebhook = async (req, res) => {
                 break;
             case 'invoice.paid':
                 const sellerInvoicePaid = event.data.object;
+                const invoiceId = invoice.id;
+
+                // Retrieve the chargeId for the invoice
+                const chargeId = await getSubscriptionChargeId(invoiceId)
+                    .catch(err => {
+                        console.error("Error fetching chargeId: ", err);
+                    });
+
                 console.log("customerInvoicePaid ====>", sellerInvoicePaid);
                 let seller = await userService.findOne({
                     email: sellerInvoicePaid?.customer_email,
@@ -224,7 +232,7 @@ exports.subscriptionWebhook = async (req, res) => {
                             amountPay: sellerInvoicePaid?.amount_paid / 100,
                             currency: sellerInvoicePaid?.currency,
                             stripeInvoiceId: sellerInvoicePaid.id,
-                            stripeChargeId: sellerInvoicePaid.charge,
+                            stripeChargeId: chargeId || null,
                             startTime: new Date(timePeriod?.start * 1000),
                             endTime: new Date(timePeriod?.end * 1000)
                         }
