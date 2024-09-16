@@ -96,6 +96,7 @@ exports.sellerPlaceBids = async (req, res) => {
 // API for Buyers to Accept Bids
 exports.buyerAcceptBids = async (req, res) => {
     try {
+        let data = req.body;
         const bid = await bidService.findOneWithPopulateThree({ _id: req.params._id }); //populate('product bidder receiver');
 
         console.log("our populated bid is ===========>>>>", bid);
@@ -115,14 +116,14 @@ exports.buyerAcceptBids = async (req, res) => {
             product: product._id,
             buyer: buyer._id,
             seller: seller._id,
-            amount: bid.bidAmount,
+            amount: bid.bidAmount || data.amount,
             quantity: product.quantity,
             currency: product.currency,
             currencySymbol: product.currencySymbol,
             buyerAddress: buyer?.userAddress,
             confirmedAt: Date.now()
         });
-        
+
         if (order) {
             // Update bid status to 'accepted' && orderId in bid
             await bidService.findAndUpdate({ _id: bid._id }, { $set: { status: 'accepted', orderID: order._id } });

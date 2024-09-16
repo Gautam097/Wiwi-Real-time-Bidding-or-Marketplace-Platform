@@ -14,6 +14,7 @@ const transactionSchema = new mongoose.Schema(
         stripeInvoiceId: { type: String, default: null },
         stripeSessionId: { type: String, default: null },
         stripeSessionUrl: { type: String, default: null },
+        stripeChargeId: { type: String, default: null },
         startTime: { type: Date, default: null },
         endTime: { type: Date, default: null },
         status: {

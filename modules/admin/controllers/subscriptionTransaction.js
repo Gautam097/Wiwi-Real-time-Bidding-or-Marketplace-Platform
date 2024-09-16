@@ -26,12 +26,23 @@ exports.subscriptionWebhook = async (req, res) => {
                 const checkoutSessionCompleted = event.data.object;
                 console.log("webhook checkoutSessionCompleted ------->", checkoutSessionCompleted);
 
-                // Update transaction status based on the payment status
+
+                // Step 1: Retrieve the PaymentIntent from the checkout session
+                const paymentIntentId = checkoutSessionCompleted?.payment_intent;
+
+                // Step 2: Retrieve the PaymentIntent to get the charge ID
+                const paymentIntent = await stripe.paymentIntents.retrieve(paymentIntentId);
+                const chargeId = paymentIntent?.charges?.data[0]?.id; // Get the first charge ID
+                
+                console.log("PaymentIntent chargeId ------->", chargeId);
+
+                // Step 3: Update transaction status and stripeChargeId based on the payment status
                 const transactionUpdate = await transactionService.findAndUpdate({
                     stripeSessionId: checkoutSessionCompleted?.id
                 }, {
                     $set: {
                         stripeSubscriptionId: checkoutSessionCompleted?.subscription,
+                        stripeChargeId: chargeId,  // Update stripeChargeId
                         status: checkoutSessionCompleted?.payment_status === "paid" ? "success" : "failed"
                     }
                 });

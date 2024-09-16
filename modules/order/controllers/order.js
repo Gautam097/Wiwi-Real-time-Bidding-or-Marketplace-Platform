@@ -4,6 +4,7 @@ const service = require('../services/order');
 const logger = require('../../../config/logger');
 const settingService = require('../../settings/services/setting');
 const userService = require('../../users/services/user');
+const productService = require('../../products/services/product');
 
 exports.edit = async (req, res) => {
     try {
@@ -156,6 +157,36 @@ exports.detail = async (req, res) => {
     }
     catch (error) {
         logger.error(req.logAction, "Orders detail error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
+        error.error_description = "Orders controller";
+        return utils.sendErrorResponse(error, res);
+    }
+}
+
+// the question is if buyer cancel the order then how can we return payment of buyer
+exports.cancelOrders = async (req, res) => {
+    try {
+        let order = await service.findOne({ _id: req.params._id });
+
+        if (!order) {
+            return utils.sendErrorResponse({ message: __("ORDER_DOES_NOT_EXIST"), data: {} }, res);
+        }
+
+        await service.findAndUpdate({ _id: order._id }, {
+            $set: {
+                status: 'cancelled',
+                cancelledAt: new Date(),
+            }
+        });
+
+        await productService.findAndUpdate({ _id: order?.product }, {
+            $set: {
+                productAvailable: true,
+            }
+        })
+
+    }
+    catch (error) {
+        logger.error(req.logAction, "Orders Cancel error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
         error.error_description = "Orders controller";
         return utils.sendErrorResponse(error, res);
     }

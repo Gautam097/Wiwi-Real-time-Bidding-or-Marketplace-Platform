@@ -33,7 +33,6 @@ exports.proceedToCheckout = async (req, res) => {
             let stripePayForOrderData = {
                 userId: req.buyer._id,
                 orderId: req.params.orderId,
-                email: req.buyer.email,
                 transactionId: Crypto.randomUUID(),
                 amountPay: session.amount_total / 100,
                 currency: session.currency,
@@ -222,7 +221,7 @@ exports.buyerOwnTransactionList = async (req, res) => {
         let query = {};
 
         // Ensure to filter TransactionHistory by the specific User's ID
-        query.user = req.user._id;
+        query.userId = req.buyer._id;
 
         if (data.fieldName && data.fieldValue) {
             query[data.fieldName] = { $regex: data.fieldValue || '', $options: 'i' };

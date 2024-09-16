@@ -80,7 +80,7 @@ const updateStatus = (req, res, next) => {
             _id: Joi.string().required(),
             buyerAddress: Joi.string().optional(),
             status: Joi.string().optional(),
-            deliveredAt : Joi.string().optional(),
+            deliveredAt: Joi.string().optional(),
         });
         req.body._id = req.params._id;
         let validFields = validateSchema(req.body, schema);
@@ -119,9 +119,34 @@ const detail = (req, res, next) => {
     }
 };
 
+const cancelOrder = (req, res, next) => {
+    req.logAction = {
+        uuid: req.uuid,
+        apiModule: "order",
+        apiHandler: "Cancel Orders"
+    };
+    try {
+        logger.info(req.logAction, { REQUEST_BODY: req.body, PATH_PARAMS: req.params });
+        const schema = Joi.object().keys({
+            _id: Joi.string().required(),
+        });
+
+        let validFields = validateSchema(req.params, schema);
+
+        if (validFields) {
+            return next();
+        };
+
+    } catch (error) {
+        logger.error(req.logAction, "Cancel Order validation Error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
+        return utils.sendErrorResponse({ message: __(error) }, res);
+    }
+}
+
 module.exports = {
     list,
     detail,
     update,
-    updateStatus
-};
+    updateStatus,
+    cancelOrder
+};  

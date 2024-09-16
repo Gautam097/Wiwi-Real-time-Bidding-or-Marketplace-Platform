@@ -18,6 +18,7 @@ const orderSchema = mongoose.Schema(
         packedAt: { type: Date, default: null },
         shippedAt: { type: Date, default: null },
         deliveredAt: { type: Date, default: null },
+        cancelledAt: { type: Date, default: null },
         expectedDeliveryDate: { type: Date, default: null }, // optional
         paymentMethod: { type: mongoose.Schema.Types.ObjectId, ref: 'paymentOption', default: null }
     },
