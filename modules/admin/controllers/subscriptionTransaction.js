@@ -23,39 +23,21 @@ exports.subscriptionWebhook = async (req, res) => {
                     amountPay: amountPaid
                 })
                 break;
+
             case 'checkout.session.completed':
                 const checkoutSessionCompleted = event.data.object;
                 console.log("webhook checkoutSessionCompleted ------->", checkoutSessionCompleted);
 
-
-
-                const paymentIntentId = checkoutSessionCompleted?.payment_intent;
-
-                if (!paymentIntentId) {
-                    console.error('No payment_intent found in the checkout session');
-                    return;
-                }
-
-                // Call the function to get the chargeId
-                const chargeId = await getPaymentIntentChargeId(paymentIntentId)
-                    .catch(err => {
-                        console.error("Error fetching chargeId: ", err);
-                    });
-
-                if (chargeId) {
-                    console.log("PaymentIntent chargeId ------->", chargeId);
-
-                    const transactionUpdate = await transactionService.findAndUpdate({
-                        stripeSessionId: checkoutSessionCompleted?.id
-                    }, {
-                        $set: {
-                            stripeSubscriptionId: checkoutSessionCompleted?.subscription,
-                            stripeChargeId: chargeId,  // Update stripeChargeId
-                            status: checkoutSessionCompleted?.payment_status === "paid" ? "success" : "failed"
-                        }
-                    });
-                    console.log("Transaction updated from subscription webhook ======>>>>>>", transactionUpdate);
-                }
+                // Update transaction status based on the payment status
+                const transactionUpdate = await transactionService.findAndUpdate({
+                    stripeSessionId: checkoutSessionCompleted?.id
+                }, {
+                    $set: {
+                        stripeSubscriptionId: checkoutSessionCompleted?.subscription,
+                        status: checkoutSessionCompleted?.payment_status === "paid" ? "success" : "failed"
+                    }
+                });
+                console.log("Transaction updated from subscription webhook ======>>>>>>", transactionUpdate);
 
                 // Retrieve subscription plan details
                 const subscriptionPlan = await subscriptionPlanService.findOne({ _id: transactionUpdate.subscriptionPlanId });
