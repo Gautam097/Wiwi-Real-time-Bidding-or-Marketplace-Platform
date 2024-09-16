@@ -6,7 +6,7 @@ const sellerSubscriptionService = require('../services/sellerSubscription.js');
 const subscriptionPlanService = require('../services/subscriptionPlan.js');
 const Crypto = require('crypto');
 const moment = require('moment');
-const stripe = require('stripe');
+const { getPaymentIntentChargeId } = require('../../../lib/stripe.js');
 
 exports.subscriptionWebhook = async (req, res) => {
     try {
@@ -28,26 +28,34 @@ exports.subscriptionWebhook = async (req, res) => {
                 console.log("webhook checkoutSessionCompleted ------->", checkoutSessionCompleted);
 
 
-                // Step 1: Retrieve the PaymentIntent from the checkout session
+
                 const paymentIntentId = checkoutSessionCompleted?.payment_intent;
 
-                // Step 2: Retrieve the PaymentIntent to get the charge ID
-                const paymentIntent = await stripe.paymentIntents.retrieve(paymentIntentId);
-                const chargeId = paymentIntent?.charges?.data[0]?.id; // Get the first charge ID
-                
-                console.log("PaymentIntent chargeId ------->", chargeId);
+                if (!paymentIntentId) {
+                    console.error('No payment_intent found in the checkout session');
+                    return;
+                }
 
-                // Step 3: Update transaction status and stripeChargeId based on the payment status
-                const transactionUpdate = await transactionService.findAndUpdate({
-                    stripeSessionId: checkoutSessionCompleted?.id
-                }, {
-                    $set: {
-                        stripeSubscriptionId: checkoutSessionCompleted?.subscription,
-                        stripeChargeId: chargeId,  // Update stripeChargeId
-                        status: checkoutSessionCompleted?.payment_status === "paid" ? "success" : "failed"
-                    }
-                });
-                console.log("Transaction updated from subscription webhook ======>>>>>>", transactionUpdate);
+                // Call the function to get the chargeId
+                const chargeId = await getPaymentIntentChargeId(paymentIntentId)
+                    .catch(err => {
+                        console.error("Error fetching chargeId: ", err);
+                    });
+
+                if (chargeId) {
+                    console.log("PaymentIntent chargeId ------->", chargeId);
+
+                    const transactionUpdate = await transactionService.findAndUpdate({
+                        stripeSessionId: checkoutSessionCompleted?.id
+                    }, {
+                        $set: {
+                            stripeSubscriptionId: checkoutSessionCompleted?.subscription,
+                            stripeChargeId: chargeId,  // Update stripeChargeId
+                            status: checkoutSessionCompleted?.payment_status === "paid" ? "success" : "failed"
+                        }
+                    });
+                    console.log("Transaction updated from subscription webhook ======>>>>>>", transactionUpdate);
+                }
 
                 // Retrieve subscription plan details
                 const subscriptionPlan = await subscriptionPlanService.findOne({ _id: transactionUpdate.subscriptionPlanId });
