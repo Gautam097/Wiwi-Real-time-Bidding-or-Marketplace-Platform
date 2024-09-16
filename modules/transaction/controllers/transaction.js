@@ -198,7 +198,7 @@ exports.webhookForPay = async (req, res) => {
                 console.log(`PaymentIntent succeeded with chargeId: ${chargeId}`);
 
                 await transactionService.findAndUpdate({
-                    stripeSessionId: paymentIntent.payment_intent
+                    stripeSessionId: paymentIntent.id
                 }, {
                     $set: {
                         stripeChargeId: chargeId
