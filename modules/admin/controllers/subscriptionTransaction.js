@@ -199,6 +199,7 @@ exports.subscriptionWebhook = async (req, res) => {
                     .catch(err => {
                         console.error("Error fetching chargeId: ", err);
                     });
+                console.log("our charge Id ==========>>>>$$$$$$$", chargeId);
 
                 console.log("customerInvoicePaid ====>", sellerInvoicePaid);
                 let seller = await userService.findOne({

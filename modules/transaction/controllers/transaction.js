@@ -4,6 +4,7 @@ const transactionService = require('../services/transaction');
 const orderService = require('../../order/services/order');
 const logger = require('../../../config/logger');
 const STRIPE = require('../../../lib/stripe');
+const { getPaymentIntentChargeId } = require('../../../lib/stripe');
 const Crypto = require('crypto');
 
 exports.proceedToCheckout = async (req, res) => {
@@ -68,15 +69,23 @@ exports.webhookForPay = async (req, res) => {
                 // Log the entire event data
                 console.log("Checkout Session Completed event data: ", JSON.stringify(checkoutSessionCompleted, null, 2));
 
-                // Update the subscription in the subscription service
-                await transactionService.findAndUpdate({
-                    stripeSessionId: checkoutSessionCompleted?.id
-                }, {
-                    $set: {
-                        stripePaymentIntentId: checkoutSessionCompleted?.payment_intent, // Payment Intent ID instead of subscription if you have one time pay for full time access because their is no any subscription for recurring payment.
-                        status: checkoutSessionCompleted?.payment_status === "paid" ? "success" : "failed"
-                    }
-                });
+                // Retrieve the payment intent
+                const paymentIntent = await getPaymentIntentChargeId(checkoutSessionCompleted.payment_intent);
+
+                if (paymentIntent && paymentIntent.charges && paymentIntent.charges.data.length > 0) {
+                    const chargeId = paymentIntent.charges.data[0].id;
+
+                    // Update the subscription in the subscription service
+                    await transactionService.findAndUpdate({
+                        stripeSessionId: checkoutSessionCompleted?.id
+                    }, {
+                        $set: {
+                            stripePaymentIntentId: checkoutSessionCompleted?.payment_intent, // Payment Intent ID instead of subscription if you have one time pay for full time access because their is no any subscription for recurring payment.
+                            status: checkoutSessionCompleted?.payment_status === "paid" ? "success" : "failed",
+                            stripeChargeId: chargeId, // I am Saving this for future refunds
+                        }
+                    });
+                }
 
                 // Fetch the Order based on the stripeSessionId or customer ID
                 const orderRecord = await transactionService.findOne({
