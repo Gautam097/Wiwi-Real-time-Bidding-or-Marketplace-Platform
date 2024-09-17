@@ -62,28 +62,7 @@ exports.webhookForPay = async (req, res) => {
     try {
         let event = req.body;
         // console.log("webhook call for the event ==================>>>", event);
-
-        let transactionUpdated;
         switch (event.type) {
-            case 'charge.succeeded':
-                const chargeSucceed = event.data.object;
-
-                const chargeId = event.data.object.id;
-
-                const rrrrr = await transactionService.findAndUpdate({ stripeSessionId: chargeSucceed.id },
-                    {
-                        $set: {
-                            stripePaymentIntentId: chargeSucceed.payment_intent,
-                        }
-                    });
-                console.log("rrrrrrrr ============>>>",rrrrr);
-
-                const rrrrr2 = await transactionService.findAndUpdate({stripePaymentIntentId : rrrrr.stripePaymentIntentId}, {$set : {
-                    stripeChargeId : chargeId
-                }});
-                console.log("rrrrrrrr2 ===========>>>>>", rrrrr2);
-
-                break;
 
             case 'checkout.session.completed':
                 const checkoutSessionCompleted = event.data.object;
@@ -92,15 +71,15 @@ exports.webhookForPay = async (req, res) => {
                 // console.log("Checkout Session Completed event data: ", JSON.stringify(checkoutSessionCompleted, null, 2));
 
                 // Update the subscription in the subscription service
-                transactionUpdated = await transactionService.findAndUpdate({
+                await transactionService.findAndUpdate({
                     stripeSessionId: checkoutSessionCompleted?.id
                 }, {
                     $set: {
-                        stripePaymentIntentId: checkoutSessionCompleted?.payment_intent, // Payment Intent ID instead of subscription if you have one time pay for full time access because their is no any subscription for recurring payment.
-                        status: checkoutSessionCompleted?.payment_status === "paid" ? "success" : "failed"
+                        stripePaymentIntentId: checkoutSessionCompleted?.payment_intent,
+                        status: checkoutSessionCompleted?.payment_status === "paid" ? "success" : "failed",
+                        transactionType: 'orderPay'
                     }
                 });
-                console.log("transaction updated in chekcout session completed ===>>", transactionUpdated);
 
                 // Fetch the Order based on the stripeSessionId or customer ID
                 const orderRecord = await transactionService.findOne({
@@ -110,37 +89,31 @@ exports.webhookForPay = async (req, res) => {
 
                 if (orderRecord && orderRecord.orderId) {
                     // Update the user model with the subscription details
-                    const orderUpdated = await orderService.findAndUpdate({
+                    await orderService.findAndUpdate({
                         _id: orderRecord.orderId
                     }, {
                         $set: {
-                            buyerAddress: checkoutSessionCompleted?.shipping_details?.address,
+                            // buyerAddress: checkoutSessionCompleted?.shipping_details?.address,
                             confirmedAt: Date.now(),
-                            status: 'confirmed',
-                            transactionType: 'orderPay'
+                            status: 'confirmed'
                         }
                     });
-
-                    console.log("Order updated ===========>>>>>>", orderUpdated);
-
-                    // // Now update the user's address
-                    // if (orderRecord && orderRecord.userId) {
-                    //     console.log("our orderUpdated buyerId==========>>>", orderRecord.userId);
-                    //     // Fetch the user
-                    //     const user = await userService.findOne({ _id: orderRecord.userId });
-
-                    //     console.log("user in webhooks for orderupdate.buyer ===>>>>", user);
-
-                    //     if (user) {
-                    //         const shippingAddress = checkoutSessionCompleted?.shipping_details?.address;
-
-                    //         console.log("our shipping which we want to push ==========>>>", shippingAddress);
-
-                    //     }
-                    // }
-
                 }
+                break;
 
+            case 'charge.succeeded':
+                const chargeSucceeded = event.data.object;
+                console.log(`Charge succeeded for charge ID: ${chargeSucceeded.id}`);
+
+                // Update the transaction with the stripeChargeId
+                await transactionService.findAndUpdate({
+                    stripePaymentIntentId: chargeSucceeded.payment_intent
+                }, {
+                    $set: {
+                        stripeChargeId: chargeSucceeded.id,
+                        status: 'success'
+                    }
+                });
                 break;
 
             case 'checkout.session.expired':
@@ -168,37 +141,6 @@ exports.webhookForPay = async (req, res) => {
                 });
                 break;
 
-            case 'invoice.paid':
-                const invoicePaid = event.data.object;
-                console.log("Webhook invoicePaid:", invoicePaid);
-
-                const subscription = await transactionService.findOne({
-                    stripeInvoiceId: invoicePaid.id
-                });
-
-                if (subscription) {
-                    const subscriptionData = {
-                        userId: subscription.userId,
-                        email: subscription.email,
-                        amountPay: invoicePaid.amount_paid / 100,
-                        transactionId: crypto.randomUUID(),
-                        description: 'Pay for Bought Product',
-                        currency: invoicePaid.currency,
-                        currencySymbol: '$',
-                        stripeSessionId: subscription.stripeSessionId,
-                        stripeSessionUrl: subscription.url,
-                        stripeInvoiceId: invoicePaid.id,
-                        status: 'success'
-                    };
-
-                    await transactionService.findAndUpdate({
-                        stripeInvoiceId: invoicePaid.id
-                    }, {
-                        $set: subscriptionData
-                    });
-                }
-                break;
-
             case 'charge.failed':
                 const chargeFailed = event.data.object;
                 console.log(`Charge failed: ${chargeFailed.id}, Reason: ${chargeFailed.failure_message}`);
@@ -211,31 +153,6 @@ exports.webhookForPay = async (req, res) => {
                     }
                 });
                 break;
-
-
-
-
-            // case 'payment_intent.succeeded':
-            //     const paymentIntent = event.data.object;
-            //     console.log("payment intent for charges ===========>>>>>", paymentIntent);
-
-            //     // You can also capture the chargeId here
-            //     const chargeId = paymentIntent.charges.data[0].id;
-            //     console.log(`PaymentIntent succeeded with chargeId: ${chargeId}`);
-
-            //     console.log("paymentIntent.succeeded is working fine 5234978239847982374892374897");
-
-            //     let charge = paymentIntent.latest_charge;
-            //     console.log("our charge by second method =========>>>", charge);
-
-            //     await transactionService.findAndUpdate({
-            //         stripePaymentIntentId: paymentIntent.id
-            //     }, {
-            //         $set: {
-            //             stripeChargeId: chargeId
-            //         }
-            //     })
-            //     break;
 
             case 'payment_intent.payment_failed':
                 const paymentIntentFailed = event.data.object;
