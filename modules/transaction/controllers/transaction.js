@@ -68,10 +68,10 @@ exports.webhookForPay = async (req, res) => {
                 const checkoutSessionCompleted = event.data.object;
 
                 // Log the entire event data
-                console.log("Checkout Session Completed event data: ", JSON.stringify(checkoutSessionCompleted, null, 2));
+                // console.log("Checkout Session Completed event data: ", JSON.stringify(checkoutSessionCompleted, null, 2));
 
                 // Update the subscription in the subscription service
-                const transactionUpdated = await transactionService.findAndUpdate({
+                await transactionService.findAndUpdate({
                     stripeSessionId: checkoutSessionCompleted?.id
                 }, {
                     $set: {
@@ -79,20 +79,6 @@ exports.webhookForPay = async (req, res) => {
                         status: checkoutSessionCompleted?.payment_status === "paid" ? "success" : "failed"
                     }
                 });
-
-                let chargeIds = checkoutSessionCompleted?.payment_intent?.latest_charge;
-
-                console.log("our chargeIds from checkoutCompleted ======>>> ",chargeIds);
-
-                if (transactionUpdated) {
-                    await transactionService.findAndUpdate({
-                        stripePaymentIntentId: paymentIntent.id
-                    }, {
-                        $set: {
-                            stripeChargeId: chargeIds
-                        }
-                    })
-                }
 
                 // Fetch the Order based on the stripeSessionId or customer ID
                 const orderRecord = await transactionService.findOne({
@@ -203,27 +189,39 @@ exports.webhookForPay = async (req, res) => {
                 });
                 break;
 
-            case 'payment_intent.succeeded':
-                const paymentIntent = event.data.object;
-                console.log("payment intent for charges ===========>>>>>", paymentIntent);
+            case 'charge.succeeded' : 
+            const chargeSucceed = event.data.object;
 
-                // You can also capture the chargeId here
-                const chargeId = paymentIntent.charges.data[0].id;
-                console.log(`PaymentIntent succeeded with chargeId: ${chargeId}`);
+            console.log("our charge succeeded from webhooks =======>>>>>",chargeSucceed);
 
-                console.log("paymentIntent.succeeded is working fine 5234978239847982374892374897");
+            await transactionService.findAndUpdate({stripePaymentIntentId : chargeSucceed.payment_intent},{$set:{
+                stripeChargeId : chargeSucceed.id,
+            }});
 
-                let charge = paymentIntent.latest_charge;
-                console.log("our charge by second method =========>>>", charge);
+            break;
 
-                await transactionService.findAndUpdate({
-                    stripePaymentIntentId: paymentIntent.id
-                }, {
-                    $set: {
-                        stripeChargeId: chargeId
-                    }
-                })
-                break;
+
+            // case 'payment_intent.succeeded':
+            //     const paymentIntent = event.data.object;
+            //     console.log("payment intent for charges ===========>>>>>", paymentIntent);
+
+            //     // You can also capture the chargeId here
+            //     const chargeId = paymentIntent.charges.data[0].id;
+            //     console.log(`PaymentIntent succeeded with chargeId: ${chargeId}`);
+
+            //     console.log("paymentIntent.succeeded is working fine 5234978239847982374892374897");
+
+            //     let charge = paymentIntent.latest_charge;
+            //     console.log("our charge by second method =========>>>", charge);
+
+            //     await transactionService.findAndUpdate({
+            //         stripePaymentIntentId: paymentIntent.id
+            //     }, {
+            //         $set: {
+            //             stripeChargeId: chargeId
+            //         }
+            //     })
+            //     break;
 
             case 'payment_intent.payment_failed':
                 const paymentIntentFailed = event.data.object;
