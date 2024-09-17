@@ -95,7 +95,7 @@ exports.webhookForPay = async (req, res) => {
                             buyerAddress: checkoutSessionCompleted?.shipping_details?.address,
                             confirmedAt: Date.now(),
                             status: 'confirmed',
-                            transactionType : 'orderPay'
+                            transactionType: 'orderPay'
                         }
                     });
 
@@ -190,24 +190,31 @@ exports.webhookForPay = async (req, res) => {
                 });
                 break;
 
-            case 'charge.succeeded' : 
-            const chargeSucceed = event.data.object;
+            case 'charge.succeeded':
+                const chargeSucceed = event.data.object;
 
-            const chargeId = event.data.object.id;
+                const chargeId = event.data.object.id;
 
-            console.log("our charge succeeded from webhooks =======>>>>>",chargeSucceed);
-            console.log("our payment_intent id from charge succeeded =========>>>", chargeSucceed.payment_intent);
-            console.log("our charge id from chargesucceed ========>>>>",chargeSucceed.id);
+                console.log("our charge succeeded from webhooks =======>>>>>", chargeSucceed);
+                console.log("our payment_intent id from charge succeeded =========>>>", chargeSucceed.payment_intent);
+                console.log("our charge id from chargesucceed ========>>>>", chargeSucceed.id);
 
-            console.log("our chargeid from 4th number =======>>>> ", chargeId);
+                console.log("our chargeid from 4th number =======>>>> ", chargeId);
 
-            const rrrrr = await transactionService.findAndUpdate({stripePaymentIntentId : chargeSucceed.payment_intent},{$set:{
-                stripeChargeId : chargeId,
-            }});
+                const record = await transactionService.findOne({ stripePaymentIntentId: chargeSucceed.payment_intent });
 
-            console.log("our rrrrrr =====>>>",rrrrr);
+                    console.log("transactionService record",record)
 
-            break;
+                const rrrrr = await transactionService.findAndUpdate({ stripePaymentIntentId: chargeSucceed.payment_intent },
+                    {
+                        $set: {
+                            stripeChargeId: chargeId,
+                        }
+                    });
+
+                console.log("our rrrrrr =====>>>", rrrrr);
+
+                break;
 
 
             // case 'payment_intent.succeeded':
