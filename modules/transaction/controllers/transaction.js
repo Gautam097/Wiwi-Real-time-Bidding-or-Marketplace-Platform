@@ -42,6 +42,7 @@ exports.proceedToCheckout = async (req, res) => {
                 description: order.product.description || 'pay for product buy',
                 stripeSessionId: session.id,
                 stripeSessionUrl: session.url,
+                customerEmail: session.customer_email,
                 status: "pending"
             };
             // console.log("stripePayForOrderData =====>", stripePayForOrderData);
@@ -62,7 +63,8 @@ exports.proceedToCheckout = async (req, res) => {
 exports.webhookForPay = async (req, res) => {
     try {
         let event = req.body;
-        // console.log("webhook call for the event ==================>>>", event);
+        console.log("webhook call for the event ==================>>>", event);
+
         switch (event.type) {
 
             case 'checkout.session.completed':
@@ -71,17 +73,12 @@ exports.webhookForPay = async (req, res) => {
                 // Log the entire event data
                 // console.log("Checkout Session Completed event data: ", JSON.stringify(checkoutSessionCompleted, null, 2));
 
-                const chargeId = checkoutSessionCompleted.payment_intent.charges.data[0]?.id;
-               
-                console.log("our chargeId are ==============>>>>>>", chargeId);
-
                 // Update the subscription in the subscription service
                 await transactionService.findAndUpdate({
                     stripeSessionId: checkoutSessionCompleted?.id
                 }, {
                     $set: {
                         stripePaymentIntentId: checkoutSessionCompleted?.payment_intent,
-                        stripeChargeId: chargeId,
                         status: checkoutSessionCompleted?.payment_status === "paid" ? "success" : "failed",
                         transactionType: 'orderPay'
                     }
@@ -113,28 +110,13 @@ exports.webhookForPay = async (req, res) => {
 
                 // Update the transaction with the stripeChargeId
                 await transactionService.findAndUpdate({
-                    stripePaymentIntentId: chargeSucceeded.payment_intent
+                    customerEmail: chargeSucceeded.email
                 }, {
                     $set: {
-                        stripeChargeId: chargeSucceeded.id,
-                        status: 'success'
+                        stripeChargeId: chargeSucceeded.id
                     }
                 });
                 break;
-
-            // case 'payment_intent.succeeded':
-            //     const paymentIntentSucceeded = event.data.object;
-            //     const chargeSucceededId = paymentIntentSucceeded.charges.data[0]?.id;
-
-            //     await transactionService.findAndUpdate({
-            //         stripePaymentIntentId: paymentIntentSucceeded.id
-            //     }, {
-            //         $set: {
-            //             stripeChargeId: chargeSucceededId,
-            //             status: 'success'
-            //         }
-            //     });
-            //     break;
 
             case 'checkout.session.expired':
                 const checkoutSessionExpired = event.data.object;
