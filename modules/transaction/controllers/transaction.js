@@ -106,16 +106,19 @@ exports.webhookForPay = async (req, res) => {
 
             case 'charge.succeeded':
                 const chargeSucceeded = event.data.object;
-                console.log(`Charge succeeded for charge ID: ${chargeSucceeded.id}`);
+                console.log(`Charge succeeded for charge ID: ${chargeSucceeded}`);
 
                 // Update the transaction with the stripeChargeId
-                await transactionService.findAndUpdate({
-                    customerEmail: chargeSucceeded.email
+                const chargeUpdated = await transactionService.findAndUpdate({
+                    customerEmail: chargeSucceeded.data[0]?.email
                 }, {
                     $set: {
                         stripeChargeId: chargeSucceeded.id
                     }
                 });
+
+                console.log("charge updated ====================>>>>>>>", chargeUpdated);
+
                 break;
 
             case 'checkout.session.expired':
