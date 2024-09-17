@@ -31,4 +31,6 @@ const transactionSchema = new mongoose.Schema(
     }
 );
 
+transactionSchema.index({ userId: 1, subscriptionPlanId: 1, stripePaymentIntentId: 1, stripeInvoiceId: 1 });
+
 module.exports = mongoose.model("transaction", transactionSchema);

@@ -34,7 +34,8 @@ exports.subscriptionWebhook = async (req, res) => {
                 }, {
                     $set: {
                         stripeSubscriptionId: checkoutSessionCompleted?.subscription,
-                        status: checkoutSessionCompleted?.payment_status === "paid" ? "success" : "failed"
+                        status: checkoutSessionCompleted?.payment_status === "paid" ? "success" : "failed",
+                        transactionType: 'subscription',
                     }
                 });
                 console.log("Transaction updated from subscription webhook ======>>>>>>", transactionUpdate);
