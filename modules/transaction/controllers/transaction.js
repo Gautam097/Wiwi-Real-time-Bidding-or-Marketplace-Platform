@@ -71,7 +71,7 @@ exports.webhookForPay = async (req, res) => {
                 // console.log("Checkout Session Completed event data: ", JSON.stringify(checkoutSessionCompleted, null, 2));
 
                 // Update the subscription in the subscription service
-                await transactionService.findAndUpdate({
+                const transactionUpdated = await transactionService.findAndUpdate({
                     stripeSessionId: checkoutSessionCompleted?.id
                 }, {
                     $set: {
@@ -79,6 +79,7 @@ exports.webhookForPay = async (req, res) => {
                         status: checkoutSessionCompleted?.payment_status === "paid" ? "success" : "failed"
                     }
                 });
+                console.log("transaction updated in chekcout session completed ===>>",transactionUpdated);
 
                 // Fetch the Order based on the stripeSessionId or customer ID
                 const orderRecord = await transactionService.findOne({
@@ -201,7 +202,8 @@ exports.webhookForPay = async (req, res) => {
 
                 console.log("our chargeid from 4th number =======>>>> ", chargeId);
 
-                const record = await transactionService.findOne({ stripePaymentIntentId: chargeSucceed.payment_intent });
+                const record = await transactionService.findOne({ stripePaymentIntentId: transactionUpdated.stripePaymentIntentId });
+                
 
                     console.log("transactionService record",record)
 
