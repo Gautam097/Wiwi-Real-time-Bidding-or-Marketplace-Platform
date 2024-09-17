@@ -71,9 +71,8 @@ exports.webhookForPay = async (req, res) => {
                 // Log the entire event data
                 // console.log("Checkout Session Completed event data: ", JSON.stringify(checkoutSessionCompleted, null, 2));
 
-                // const chargeId = paymentIntent.charges.data[0]?.id;
-                const chargeId = await getPaymentIntentChargeId(checkoutSessionCompleted?.payment_intent);
-
+                const chargeId = checkoutSessionCompleted.payment_intent.charges.data[0]?.id;
+               
                 console.log("our chargeId are ==============>>>>>>", chargeId);
 
                 // Update the subscription in the subscription service
@@ -123,19 +122,19 @@ exports.webhookForPay = async (req, res) => {
                 });
                 break;
 
-            case 'payment_intent.succeeded':
-                const paymentIntentSucceeded = event.data.object;
-                const chargeSucceededId = paymentIntentSucceeded.charges.data[0]?.id;
+            // case 'payment_intent.succeeded':
+            //     const paymentIntentSucceeded = event.data.object;
+            //     const chargeSucceededId = paymentIntentSucceeded.charges.data[0]?.id;
 
-                await transactionService.findAndUpdate({
-                    stripePaymentIntentId: paymentIntentSucceeded.id
-                }, {
-                    $set: {
-                        stripeChargeId: chargeSucceededId,
-                        status: 'success'
-                    }
-                });
-                break;
+            //     await transactionService.findAndUpdate({
+            //         stripePaymentIntentId: paymentIntentSucceeded.id
+            //     }, {
+            //         $set: {
+            //             stripeChargeId: chargeSucceededId,
+            //             status: 'success'
+            //         }
+            //     });
+            //     break;
 
             case 'checkout.session.expired':
                 const checkoutSessionExpired = event.data.object;
