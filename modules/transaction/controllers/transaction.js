@@ -63,6 +63,7 @@ exports.webhookForPay = async (req, res) => {
         let event = req.body;
         // console.log("webhook call for the event ==================>>>", event);
 
+        let transactionUpdated ;
         switch (event.type) {
             case 'checkout.session.completed':
                 const checkoutSessionCompleted = event.data.object;
@@ -71,7 +72,7 @@ exports.webhookForPay = async (req, res) => {
                 // console.log("Checkout Session Completed event data: ", JSON.stringify(checkoutSessionCompleted, null, 2));
 
                 // Update the subscription in the subscription service
-                const transactionUpdated = await transactionService.findAndUpdate({
+                transactionUpdated = await transactionService.findAndUpdate({
                     stripeSessionId: checkoutSessionCompleted?.id
                 }, {
                     $set: {
