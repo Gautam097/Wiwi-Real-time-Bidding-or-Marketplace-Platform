@@ -192,11 +192,17 @@ exports.webhookForPay = async (req, res) => {
             case 'charge.succeeded' : 
             const chargeSucceed = event.data.object;
 
-            console.log("our charge succeeded from webhooks =======>>>>>",chargeSucceed);
+            const chargeId = event.data.object.id;
 
-            await transactionService.findAndUpdate({stripePaymentIntentId : chargeSucceed.payment_intent},{$set:{
-                stripeChargeId : chargeSucceed.id,
+            console.log("our charge succeeded from webhooks =======>>>>>",chargeSucceed);
+            console.log("our payment_intent id from charge succeeded =========>>>", chargeSucceed.payment_intent);
+            console.log("our charge id from chargesucceed ========>>>>",chargeSucceed.id);
+
+            const rrrrr = await transactionService.findAndUpdate({stripePaymentIntentId : chargeSucceed.payment_intent},{$set:{
+                stripeChargeId : chargeId,
             }});
+
+            console.log("our rrrrrr =====>>>",rrrrr);
 
             break;
 
