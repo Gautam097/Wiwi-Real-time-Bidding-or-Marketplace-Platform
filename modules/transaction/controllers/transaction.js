@@ -70,12 +70,20 @@ exports.webhookForPay = async (req, res) => {
                 // Log the entire event data
                 // console.log("Checkout Session Completed event data: ", JSON.stringify(checkoutSessionCompleted, null, 2));
 
+                // Expand the payment intent to include charge details
+                const paymentIntent = await STRIPE.paymentIntents.retrieve(checkoutSessionCompleted.payment_intent, {
+                    expand: ['charges.data.balance_transaction']
+                });
+
+                const chargeId = paymentIntent.charges.data[0]?.id;
+
                 // Update the subscription in the subscription service
                 await transactionService.findAndUpdate({
                     stripeSessionId: checkoutSessionCompleted?.id
                 }, {
                     $set: {
                         stripePaymentIntentId: checkoutSessionCompleted?.payment_intent,
+                        stripeChargeId: chargeId,
                         status: checkoutSessionCompleted?.payment_status === "paid" ? "success" : "failed",
                         transactionType: 'orderPay'
                     }
@@ -111,6 +119,20 @@ exports.webhookForPay = async (req, res) => {
                 }, {
                     $set: {
                         stripeChargeId: chargeSucceeded.id,
+                        status: 'success'
+                    }
+                });
+                break;
+
+            case 'payment_intent.succeeded':
+                const paymentIntentSucceeded = event.data.object;
+                const chargeSucceededId = paymentIntentSucceeded.charges.data[0]?.id;
+
+                await transactionService.findAndUpdate({
+                    stripePaymentIntentId: paymentIntentSucceeded.id
+                }, {
+                    $set: {
+                        stripeChargeId: chargeSucceededId,
                         status: 'success'
                     }
                 });
