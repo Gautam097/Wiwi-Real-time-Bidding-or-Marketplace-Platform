@@ -18,6 +18,7 @@ const transactionSchema = new mongoose.Schema(
         stripePaymentIntentId: { type: String, default: null },
         startTime: { type: Date, default: null },
         endTime: { type: Date, default: null },
+        transactionType: { type: String, enum: ['subscription', 'orderPay', 'null'], default: 'null' },
         status: {
             type: String,
             enum: ['paid', 'success', 'failed', 'pending'],

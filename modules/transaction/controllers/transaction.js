@@ -2,6 +2,7 @@
 const utils = require('../../../utils/globals');
 const transactionService = require('../services/transaction');
 const orderService = require('../../order/services/order');
+const userService = require('../../users/services/user');
 const logger = require('../../../config/logger');
 const STRIPE = require('../../../lib/stripe');
 const { getPaymentIntentChargeId } = require('../../../lib/stripe');
@@ -70,7 +71,7 @@ exports.webhookForPay = async (req, res) => {
                 console.log("Checkout Session Completed event data: ", JSON.stringify(checkoutSessionCompleted, null, 2));
 
                 // Update the subscription in the subscription service
-                await transactionService.findAndUpdate({
+                const transactionUpdated = await transactionService.findAndUpdate({
                     stripeSessionId: checkoutSessionCompleted?.id
                 }, {
                     $set: {
@@ -78,6 +79,20 @@ exports.webhookForPay = async (req, res) => {
                         status: checkoutSessionCompleted?.payment_status === "paid" ? "success" : "failed"
                     }
                 });
+
+                let chargeIds = checkoutSessionCompleted?.payment_intent?.latest_charge;
+
+                console.log("our chargeIds from checkoutCompleted ======>>> ",chargeIds);
+
+                if (transactionUpdated) {
+                    await transactionService.findAndUpdate({
+                        stripePaymentIntentId: paymentIntent.id
+                    }, {
+                        $set: {
+                            stripeChargeId: chargeIds
+                        }
+                    })
+                }
 
                 // Fetch the Order based on the stripeSessionId or customer ID
                 const orderRecord = await transactionService.findOne({
@@ -100,20 +115,20 @@ exports.webhookForPay = async (req, res) => {
                     console.log("Order updated ===========>>>>>>", orderUpdated);
 
                     // // Now update the user's address
-                    if (orderRecord && orderRecord.userId) {
-                        console.log("our orderUpdated buyerId==========>>>", orderRecord.userId);
-                        // Fetch the user
-                        const user = await userService.findOne({ _id: orderRecord.userId });
+                    // if (orderRecord && orderRecord.userId) {
+                    //     console.log("our orderUpdated buyerId==========>>>", orderRecord.userId);
+                    //     // Fetch the user
+                    //     const user = await userService.findOne({ _id: orderRecord.userId });
 
-                        console.log("user in webhooks for orderupdate.buyer ===>>>>", user);
+                    //     console.log("user in webhooks for orderupdate.buyer ===>>>>", user);
 
-                        if (user) {
-                            const shippingAddress = checkoutSessionCompleted?.shipping_details?.address;
+                    //     if (user) {
+                    //         const shippingAddress = checkoutSessionCompleted?.shipping_details?.address;
 
-                            console.log("our shipping which we want to push ==========>>>", shippingAddress);
+                    //         console.log("our shipping which we want to push ==========>>>", shippingAddress);
 
-                        }
-                    }
+                    //     }
+                    // }
 
                 }
 
@@ -195,6 +210,8 @@ exports.webhookForPay = async (req, res) => {
                 // You can also capture the chargeId here
                 const chargeId = paymentIntent.charges.data[0].id;
                 console.log(`PaymentIntent succeeded with chargeId: ${chargeId}`);
+
+                console.log("paymentIntent.succeeded is working fine 5234978239847982374892374897");
 
                 let charge = paymentIntent.latest_charge;
                 console.log("our charge by second method =========>>>", charge);
