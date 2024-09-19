@@ -152,9 +152,9 @@ exports.cancelOrders = async (req, res) => {
         let adminEmail = await settingService.findOne();
         let buyer = await userService.findOne({ _id: order.buyer });
 
-        console.log("admin Email from Setting ", adminEmail?.Admin_Email_Address);
+        console.log("admin Email from Setting ", adminEmail?.App_Settings?.Admin_Email_Address);
         console.log("Buyer Email Address ===============>>>", buyer?.email);
-        
+
         if (!order) {
             return utils.sendErrorResponse({ message: __("ORDER_DOES_NOT_EXIST"), data: {} }, res);
         }
