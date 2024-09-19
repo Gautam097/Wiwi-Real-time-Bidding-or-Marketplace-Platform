@@ -190,9 +190,11 @@ exports.cancelOrders = async (req, res) => {
         // Uncomment this block to send email to the Admin
         const emailSend = await sendEmailBoth(adminEmail?.Admin_Email_Address, subject, null, htmlBody);
 
+        console.log("email send to the admin ===========>>>", emailSend);
         // Uncomment this block to send email to the Buyer
-        await sendEmailBoth(buyer.email, subject, null, htmlBody);
+        const emailtoBuyer = await sendEmailBoth(buyer?.email, subject, null, htmlBody);
 
+        console.log("email send to the buyer ========>>>>", emailtoBuyer);
         if (emailSend) {
             return utils.sendSuccessResponse({ message: __("ORDER_CANCELLED_SUCCESSFULLY"), data: {} }, res);
         } else {
