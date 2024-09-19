@@ -5,10 +5,11 @@ const logger = require('../../../config/logger');
 const settingService = require('../../settings/services/setting');
 const userService = require('../../users/services/user');
 const productService = require('../../products/services/product');
-const { createRefund } = require('../../../lib/stripe');
 const { sendEmailBoth } = require('../../../lib/ses');
 const { readFileSync } = require('fs');
 const path = require('path');
+const { createRefund } = require('../../../lib/stripe');
+const walletService = require('../../transaction/services/wallet');
 
 exports.edit = async (req, res) => {
     try {
@@ -144,16 +145,12 @@ exports.detail = async (req, res) => {
     }
 }
 
-// the question is if buyer cancel the order then how can we return payment of buyer
 exports.cancelOrders = async (req, res) => {
     try {
         let data = req.body;
         let order = await service.findOne({ _id: req.params._id });
         let adminEmail = await settingService.findOne();
         let buyer = await userService.findOne({ _id: order.buyer });
-
-        console.log("admin Email from Setting ", adminEmail?.App_Settings?.Admin_Email_Address);
-        console.log("Buyer Email Address ===============>>>", buyer?.email);
 
         if (!order) {
             return utils.sendErrorResponse({ message: __("ORDER_DOES_NOT_EXIST"), data: {} }, res);
@@ -186,20 +183,33 @@ exports.cancelOrders = async (req, res) => {
         const htmlBody = utils.replacePlaceholders(htmlTemplate, placeholders);
         const subject = `Order Cancellation for Order ID ${order?.orderID}`;
 
-        // we  have to send email to both buyer and admin regarding cancel order and have to create charge for refund throught stripe
         // Uncomment this block to send email to the Admin
         const emailSend = await sendEmailBoth(adminEmail?.App_Settings?.Admin_Email_Address, subject, null, htmlBody);
 
-        console.log("email send to the admin ===========>>>", emailSend);
         // Uncomment this block to send email to the Buyer
-        const emailtoBuyer = await sendEmailBoth(buyer?.email, subject, null, htmlBody);
+        await sendEmailBoth(buyer?.email, subject, null, htmlBody);
 
-        console.log("email send to the buyer ========>>>>", emailtoBuyer);
         if (emailSend) {
+            // I have to create charge for refund through stripe
+            const walletRefund = await walletService.createOne({
+                userId: req.buyer._id,
+                order: order?._id,
+                transactionId: order?.transactionId,
+                amount: order?.amount,
+                currency: order?.currency,
+                currencySymbol: order?.currencySymbol,
+                details: order?.details,
+                type: 'REFUND',
+                status: 'PENDING',
+            });
+
+            console.log("wallet created data ======>>>>", walletRefund);
+
             return utils.sendSuccessResponse({ message: __("ORDER_CANCELLED_SUCCESSFULLY"), data: {} }, res);
         } else {
             return utils.sendErrorResponse({ message: __("SOMETHING_WENT_WRONG_TRY_AGAIN"), data: {} }, res);
         }
+
 
     }
     catch (error) {

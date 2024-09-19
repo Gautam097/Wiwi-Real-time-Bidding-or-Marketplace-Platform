@@ -1,6 +1,6 @@
 // const { SSMClient, GetParameterCommand } = require("@aws-sdk/client-ssm");
 
-const AWS = require('aws-sdk');
+const AWS = require("@aws-sdk/client-ssm");
 
 // No need to manually configure credentials; the SDK will use the role's credentials
 const ssm = new AWS.SSM({ region: 'us-east-2' }); // Replace with your region

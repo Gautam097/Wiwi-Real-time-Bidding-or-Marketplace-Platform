@@ -9,7 +9,7 @@ const walletTransactionSchema = new mongoose.Schema(
         currency: { type: String, default: 'USD' },
         currencySymbol: { type: String, default: '$' },
         details: { type: String, default: null },
-        type: { type: String, enum: ['deposit', 'withdrawal', 'expenditure', 'earning', 'refund'], required: true },
+        type: { type: String, enum: ['DEPOSIT', 'WITHDRAWAL', 'EXPENDITURE', 'EARNING', 'REFUND'], required: true },
         prevBalance: { type: Number, default: 0 },
         newBalance: { type: Number, default: 0 },
         refundId: { type: String, default: null },
