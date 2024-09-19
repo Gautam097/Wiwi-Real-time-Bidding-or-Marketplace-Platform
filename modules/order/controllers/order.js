@@ -188,7 +188,7 @@ exports.cancelOrders = async (req, res) => {
 
         // we  have to send email to both buyer and admin regarding cancel order and have to create charge for refund throught stripe
         // Uncomment this block to send email to the Admin
-        const emailSend = await sendEmailBoth(adminEmail?.Admin_Email_Address, subject, null, htmlBody);
+        const emailSend = await sendEmailBoth(adminEmail?.App_Settings?.Admin_Email_Address, subject, null, htmlBody);
 
         console.log("email send to the admin ===========>>>", emailSend);
         // Uncomment this block to send email to the Buyer
