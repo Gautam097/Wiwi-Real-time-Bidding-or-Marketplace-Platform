@@ -1,9 +1,7 @@
-// const { SSMClient, GetParameterCommand } = require("@aws-sdk/client-ssm");
+const { SSMClient, GetParameterCommand } = require('@aws-sdk/client-ssm'); // Import the SSM client
 
-const AWS = require("@aws-sdk/client-ssm");
-
-// No need to manually configure credentials; the SDK will use the role's credentials
-const ssm = new AWS.SSM({ region: 'us-east-2' }); // Replace with your region
+// Create an SSM client instance
+const client = new SSMClient({ region: 'us-east-2' }); // Replace with your region
 
 module.exports.getSSMParameter = async (parameterName) => {
     const params = {
@@ -12,10 +10,11 @@ module.exports.getSSMParameter = async (parameterName) => {
     };
 
     try {
-        const data = await ssm.getParameter(params).promise();
+        const command = new GetParameterCommand(params); // Create the command
+        const data = await client.send(command); // Send the command using the client
         console.log('Parameter Value:', data.Parameter.Value);
         return data.Parameter.Value;
     } catch (err) {
         console.error('Error getting SSM parameter:', err);
     }
-}
+};
