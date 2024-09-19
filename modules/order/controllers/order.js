@@ -5,6 +5,10 @@ const logger = require('../../../config/logger');
 const settingService = require('../../settings/services/setting');
 const userService = require('../../users/services/user');
 const productService = require('../../products/services/product');
+const { createRefund } = require('../../../lib/stripe');
+const { sendEmailBoth } = require('../../../lib/ses');
+const { readFileSync } = require('fs');
+const path = require('path');
 
 exports.edit = async (req, res) => {
     try {
@@ -57,36 +61,14 @@ exports.editStatusByBuyer = async (req, res) => {
             if (data.status === "delivered") {
                 updateFields.deliveredAt = new Date();
 
-                let adminComm = await settingService.findOne();
-                let commissionRate = adminComm.App_Settings.Admin_Commission;
-
-                // Here I am Calculating the commission amount
-                let commissionAmount = (orderExist.amount * commissionRate) / 100;
-                // console.log("our commission Amount for admin is ==========>>",commissionAmount);
-
-                let sellerEarnings = orderExist.amount - commissionAmount;
-
-                let commissionCreated = await adminEarningService.createOne({
-                    buyer: orderExist.buyer,
-                    seller: orderExist.seller,
-                    order: orderExist._id,
-                    amount: commissionAmount,
-                    currency: orderExist.currency,
-                    currencySymbol: orderExist.currencySymbol
-                });
-
-                // console.log("our admin commission created ===========>>>", commissionCreated);
-                // console.log("our seller Earning are =================>>>>", sellerEarnings);
 
                 const sellerBalance = await userService.findOne({ _id: orderExist.seller });
 
-                // console.log("our seller are =========>>>", sellerBalance);
+                let sellerEarning = sellerBalance.walletBalance + orderExist.amount;
 
-                let totalEarnOfSeller = sellerBalance.walletBalance + sellerEarnings;
+                const updatedSellerBalance = await userService.findAndUpdate({ _id: orderExist.seller }, { $set: { walletBalance: sellerEarning } });
 
-                const updatedSellerBalance = await userService.findAndUpdate({ _id: orderExist.seller }, { $set: { walletBalance: totalEarnOfSeller } });
-
-                // console.log("updated Seller balnced successfully ==========>>>",updatedSellerBalance);
+                console.log("seller Wallet balance updated successfully =====>>>", updatedSellerBalance);
 
             }
         }
@@ -165,10 +147,19 @@ exports.detail = async (req, res) => {
 // the question is if buyer cancel the order then how can we return payment of buyer
 exports.cancelOrders = async (req, res) => {
     try {
+        let data = req.body;
         let order = await service.findOne({ _id: req.params._id });
+        let adminEmail = await settingService.findOne();
+        let buyer = await userService.findOne({ _id: order.buyer });
 
+        console.log("admin Email from Setting ", adminEmail?.Admin_Email_Address);
+        console.log("Buyer Email Address ===============>>>", buyer?.email);
+        
         if (!order) {
             return utils.sendErrorResponse({ message: __("ORDER_DOES_NOT_EXIST"), data: {} }, res);
+        }
+        if (order.status === 'delivered') {
+            return utils.sendErrorResponse({ message: __("YOUR_ORDER_ARE_DELIVERED_ALREADY"), data: {} }, res);
         }
 
         await service.findAndUpdate({ _id: order._id }, {
@@ -183,6 +174,30 @@ exports.cancelOrders = async (req, res) => {
                 productAvailable: true,
             }
         })
+
+        const templatePath = path.join(__dirname, '../../../template', 'cancelOrder.html');
+        const htmlTemplate = readFileSync(templatePath, 'utf-8');
+        const placeholders = {
+            name: buyer?.name,
+            product_name: order?.product.title,
+            order_id: order?.orderID,
+            cancel_reason: data?.cancelReason || `Order could not be fulfilled due to unforeseen circumstances.`,
+        };
+        const htmlBody = utils.replacePlaceholders(htmlTemplate, placeholders);
+        const subject = `Order Cancellation for Order ID ${order?.orderID}`;
+
+        // we  have to send email to both buyer and admin regarding cancel order and have to create charge for refund throught stripe
+        // Uncomment this block to send email to the Admin
+        const emailSend = await sendEmailBoth(adminEmail?.Admin_Email_Address, subject, null, htmlBody);
+
+        // Uncomment this block to send email to the Buyer
+        await sendEmailBoth(buyer.email, subject, null, htmlBody);
+
+        if (emailSend) {
+            return utils.sendSuccessResponse({ message: __("ORDER_CANCELLED_SUCCESSFULLY"), data: {} }, res);
+        } else {
+            return utils.sendErrorResponse({ message: __("SOMETHING_WENT_WRONG_TRY_AGAIN"), data: {} }, res);
+        }
 
     }
     catch (error) {

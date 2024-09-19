@@ -22,7 +22,7 @@ const transactionSchema = new mongoose.Schema(
         transactionType: { type: String, enum: ['subscription', 'orderPay', 'null'], default: 'null' },
         status: {
             type: String,
-            enum: ['paid', 'success', 'failed', 'pending'],
+            enum: ['paid', 'success', 'failed', 'pending', 'refunded'],
             default: 'failed'
         },
     },

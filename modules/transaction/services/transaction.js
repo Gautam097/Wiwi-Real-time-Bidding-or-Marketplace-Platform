@@ -13,12 +13,17 @@ module.exports = {
     },
     createOne: async (data) => {
         return await transactionModel.create(data);
-    },   
+    },
     updateById: async (id, data) => {
         return await transactionModel.findByIdAndUpdate(id, data, { new: true });
     },
     findAndUpdate: async (find, data) => {
         return await transactionModel.findOneAndUpdate(find, data, { new: true });
+    },
+    findAndUpdateLatest: async (find, data) => {
+        return await transactionModel.findOneAndUpdate(find, data, {
+            new: true
+        }).sort({ createdAt: -1 });  // Sort by createdAt field in descending order
     },
     getData: async (current_page, row_per_page, obj = {}) => {
         const documentToSkip = row_per_page * (((current_page > 0 && current_page) || 1) - 1);

@@ -5,9 +5,7 @@ const orderService = require('../../order/services/order');
 const userService = require('../../users/services/user');
 const logger = require('../../../config/logger');
 const STRIPE = require('../../../lib/stripe');
-const { getPaymentIntentChargeId } = require('../../../lib/stripe');
 const Crypto = require('crypto');
-
 
 exports.proceedToCheckout = async (req, res) => {
     try {
@@ -41,6 +39,7 @@ exports.proceedToCheckout = async (req, res) => {
                 currency: session.currency,
                 description: order.product.description || 'pay for product buy',
                 stripeSessionId: session.id,
+                transactionType: 'orderPay',
                 stripeSessionUrl: session.url,
                 customerEmail: session.customer_email,
                 status: "pending"
@@ -79,8 +78,7 @@ exports.webhookForPay = async (req, res) => {
                 }, {
                     $set: {
                         stripePaymentIntentId: checkoutSessionCompleted?.payment_intent,
-                        status: checkoutSessionCompleted?.payment_status === "paid" ? "success" : "failed",
-                        transactionType: 'orderPay'
+                        status: checkoutSessionCompleted?.payment_status === "paid" ? "success" : "failed"
                     }
                 });
 
@@ -109,15 +107,13 @@ exports.webhookForPay = async (req, res) => {
                 console.log(`Charge succeeded for charge ID: ${chargeSucceeded.billing_details}`);
 
                 // Update the transaction with the stripeChargeId
-                const chargeUpdated = await transactionService.findAndUpdate({
+                await transactionService.findAndUpdateLatest({
                     customerEmail: chargeSucceeded.billing_details.email
                 }, {
                     $set: {
                         stripeChargeId: chargeSucceeded.id
                     }
                 });
-
-                console.log("charge updated ====================>>>>>>>", chargeUpdated);
 
                 break;
 
@@ -171,6 +167,30 @@ exports.webhookForPay = async (req, res) => {
                     }
                 });
                 break;
+
+            case 'charge.refunded': {
+                const refundData = event.data.object;
+
+                // Get charge ID from the refund object
+                const chargeId = refundData.charge;
+
+                // Update transaction or order status to refunded
+                await transactionService.findAndUpdate(
+                    { stripeChargeId: chargeId },
+                    { status: 'refunded' }
+                );
+
+                console.log(`Refund processed for charge ID: ${chargeId}`);
+                break;
+            }
+
+            // You can handle other refund-related events here
+            case 'charge.refund.updated':
+                const refundUpdated = event.data.object;
+                // Here I should update walletTransaction model status
+                console.log('Refund updated:', event.data.object);
+                break;
+
 
             default:
                 console.log(`Unhandled event type ${event.type}`, event?.data?.object);

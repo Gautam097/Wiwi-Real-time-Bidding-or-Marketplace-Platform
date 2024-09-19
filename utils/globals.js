@@ -220,6 +220,15 @@ function deg2rad(deg) {
     return deg * (Math.PI / 180);
 }
 
+// Function to replace placeholders in the template
+const replacePlaceholders = (template, placeholders) => {
+    try {
+        return template.replace(/{{(\w+)}}/g, (_, key) => placeholders[key] || '');
+    }
+    catch (err) {
+        console.log("replacePlaceholders err", err);
+    }
+};
 
 module.exports = {
     sendErrorResponse,
@@ -247,5 +256,6 @@ module.exports = {
     generateUUID,
     getCurrencySymbol,
     generateTransactionId,
-    calculateDistance
+    calculateDistance,
+    replacePlaceholders
 }

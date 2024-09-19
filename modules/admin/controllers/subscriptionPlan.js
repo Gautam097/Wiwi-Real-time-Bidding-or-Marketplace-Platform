@@ -171,6 +171,7 @@ exports.generatePaymentLink = async (req, res) => {
                     stripeSessionUrl: session?.url,
                     status: "pending",
                     subscriptionPlanId: plan._id,
+                    transactionType: 'subscription',
                     stripeSubscriptionId: null,
                     startTime: new Date(moment().format('YYYY-MM-DD')),
                     endTime: plan.trialCount > 0
