@@ -100,7 +100,8 @@ exports.updateWithDrawalRequest = async (req, res) => {
             }
 
         } else if (transactionData.type === 'REFUND') {
-            const transaction = await transactionService.findOne({ orderId: transactionData.order });
+
+            const transaction = await transactionService.findOne({ transactionId: transactionData.transactionId });
 
             if (!transaction) {
                 return utils.sendErrorResponse({ message: __("TRANSACTION_NOT_FOUND") }, res);
