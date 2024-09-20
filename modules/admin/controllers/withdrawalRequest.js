@@ -2,7 +2,11 @@
 const utils = require('../../../utils/globals');
 const withdrawalService = require('../services/withdrawalRequest');
 const userService = require('../../users/services/user');
+const orderService = require('../../order/services/order');
 const logger = require('../../../config/logger');
+const { createRefund } = require('../../../lib/stripe');
+const orderService = require('../../order/services/order');
+const transactionService = require('../../transaction/services/transaction');
 
 exports.createWithdrawalRequest = async (req, res) => {
     try {
@@ -33,9 +37,9 @@ exports.createWithdrawalRequest = async (req, res) => {
             status: 'PENDING',
         });
 
-        updateUserWallet = await userService.findAndUpdate({_id: req.seller._id}, {
-            $set : {
-                walletBalance : newBalance,
+        updateUserWallet = await userService.findAndUpdate({ _id: req.seller._id }, {
+            $set: {
+                walletBalance: newBalance,
             }
         })
 
@@ -53,10 +57,10 @@ exports.createWithdrawalRequest = async (req, res) => {
 
 exports.updateWithDrawalRequest = async (req, res) => {
     try {
-        const { status } = req.body;
+        const data = req.body;
 
         // Check if the status is valid
-        if (!['APPROVED', 'REJECTED'].includes(status)) {
+        if (!['APPROVED', 'REJECTED'].includes(data.status)) {
             return utils.sendErrorResponse({ message: __("INVALID_STATUS"), data: {} }, res);
         }
 
@@ -67,43 +71,69 @@ exports.updateWithDrawalRequest = async (req, res) => {
             return utils.sendErrorResponse({ message: __("WITHDRAWAL_REQUEST_NOT_FOUND"), data: {} }, res);
         }
 
-        // Prepare the update object
-        const updateObj = { status };
-        if (status === 'APPROVED') {
-            updateObj.type = 'deposit';
-        } else if (status === 'REJECTED') {
-            updateObj.type = 'withdrawal';
-        }
+        if (transactionData.type === 'WITHDRAWAL') {
+            // Prepare the update object
+            const updateObj = { status: data.status };  // Use data.status
 
-        // Update the transaction status
-        const updatedTransaction = await withdrawalService.findAndUpdate(
-            { _id: transactionData._id },
-            { $set: updateObj }
-        );
+            if (data.status === 'APPROVED') {
+                updateObj.type = 'deposit';  // Change type to deposit for approved withdrawals
+            } else if (data.status === 'REJECTED') {
+                updateObj.type = 'withdrawal';
+            }
 
-        if (updatedTransaction && status === 'REJECTED') {
-            const withdrawAmount = updatedTransaction.amount;
-
-            // Fetch the user dataseller
-            const userData = await userService.findOne({ _id: updatedTransaction.user });
-            const userCurrentBalance = userData.walletBalance;
-
-            const updatedBalance = userCurrentBalance + withdrawAmount;
-
-            // Update the user's wallet balance
-            await userService.findAndUpdate(
-                { _id: updatedTransaction.user },
-                { $set: { walletBalance: updatedBalance } }
+            // Update the transaction status
+            const updatedTransaction = await withdrawalService.findAndUpdate(
+                { _id: transactionData._id },
+                { $set: updateObj }
             );
+
+            if (updatedTransaction && data.status === 'REJECTED') {  // Corrected to use data.status
+                const withdrawAmount = updatedTransaction.amount;
+
+                // Fetch the user data
+                const userData = await userService.findOne({ _id: updatedTransaction.user });
+                const userCurrentBalance = userData.walletBalance;
+
+                const updatedBalance = userCurrentBalance + withdrawAmount;
+
+                // Update the user's wallet balance
+                await userService.findAndUpdate(
+                    { _id: updatedTransaction.user },
+                    { $set: { walletBalance: updatedBalance } }
+                );
+            }
+
+        } else if (transactionData.type === 'REFUND') {
+            const transaction = await transactionService.findOne({ orderId: transactionData.order });
+
+            if (!transaction) {
+                return utils.sendErrorResponse({ message: __("TRANSACTION_NOT_FOUND") }, res);
+            }
+
+            // Set up refund data
+            const refundData = {
+                chargeId: transaction.stripeChargeId,  // Corrected to chargeId
+                amount: transaction.amountPay,  // Use transaction amount
+                reason: data.reason || 'Order not fulfilled due to some inconvenience',  // Default reason if none provided
+            };
+
+            // Call the createRefund function
+            const refundCreation = await createRefund(refundData);
+
+            if (refundCreation) {
+                return utils.sendSuccessResponse({ message: __("REFUND_APPROVED_SUCCESSFULLY"), data: refundCreation }, res);
+            }
         }
 
-        const successMessage = statusellers === 'APPROVED'
+        // Final success message for withdrawal status update
+        const successMessage = data.status === 'APPROVED'
             ? __("WITHDRAWAL_REQUEST_APPROVED_SUCCESSFULLY")
             : __("WITHDRAWAL_REQUEST_REJECTED_SUCCESSFULLY");
 
         return utils.sendSuccessResponse({ message: successMessage, data: updatedTransaction }, res);
+
     } catch (error) {
-        logger.error(req.logAction, "Withdrawal Request Update error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
+        logger.error(req.logAction, "Withdrawal Request Update error", "ERROR: " + error.message, "STACK: " + error.stack);
         error.error_description = "Wallet Transaction controller";
         return utils.sendErrorResponse(error, res);
     }

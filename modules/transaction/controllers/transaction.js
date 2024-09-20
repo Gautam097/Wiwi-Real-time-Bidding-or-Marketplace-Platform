@@ -3,9 +3,11 @@ const utils = require('../../../utils/globals');
 const transactionService = require('../services/transaction');
 const orderService = require('../../order/services/order');
 const userService = require('../../users/services/user');
+const walletService = require('../../transaction/services/wallet');
 const logger = require('../../../config/logger');
 const STRIPE = require('../../../lib/stripe');
 const Crypto = require('crypto');
+const { refund } = require('paypal-rest-sdk');
 
 exports.proceedToCheckout = async (req, res) => {
     try {
@@ -171,14 +173,18 @@ exports.webhookForPay = async (req, res) => {
             case 'charge.refunded': {
                 const refundData = event.data.object;
 
+                console.log("refunded data from event charge.refunded =====>>>", refundData);
+
                 // Get charge ID from the refund object
                 const chargeId = refundData.charge;
 
                 // Update transaction or order status to refunded
-                await transactionService.findAndUpdate(
+                const chargeCreated = await transactionService.findAndUpdate(
                     { stripeChargeId: chargeId },
                     { status: 'refunded' }
                 );
+
+                console.log("chargeCreated ======>>>", chargeCreated);
 
                 console.log(`Refund processed for charge ID: ${chargeId}`);
                 break;
@@ -188,10 +194,20 @@ exports.webhookForPay = async (req, res) => {
             case 'charge.refund.updated':
                 const refundUpdated = event.data.object;
                 // Here I should update walletTransaction model status
-                console.log('Refund updated:', event.data.object);
+                console.log('Refund updated data =====>>>>>', refundUpdated);
+                const transactionUpdate = await transactionService.findAndUpdate({ stripeChargeId: refundUpdated.charge }, { status: 'refunded' });
+
+                console.log("Transaction updated in Charge refund updated ========>>>>", transactionUpdate);
+
+                const walletStatus = await walletService.findAndUpdate({ order: transactionUpdate.orderId }, {
+                    $set: {
+                        status: 'APPROVED'
+                    }
+                });
+
+                console.log("Wallet Status Updated ============>>>>", walletStatus);
+
                 break;
-
-
             default:
                 console.log(`Unhandled event type ${event.type}`, event?.data?.object);
         }

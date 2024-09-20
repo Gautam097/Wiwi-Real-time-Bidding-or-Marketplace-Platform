@@ -5,10 +5,10 @@ const logger = require('../../../config/logger');
 const settingService = require('../../settings/services/setting');
 const userService = require('../../users/services/user');
 const productService = require('../../products/services/product');
+const transactionService = require('../../transaction/services/transaction');
 const { sendEmailBoth } = require('../../../lib/ses');
 const { readFileSync } = require('fs');
 const path = require('path');
-const { createRefund } = require('../../../lib/stripe');
 const walletService = require('../../transaction/services/wallet');
 
 exports.edit = async (req, res) => {
@@ -155,6 +155,9 @@ exports.cancelOrders = async (req, res) => {
         if (!order) {
             return utils.sendErrorResponse({ message: __("ORDER_DOES_NOT_EXIST"), data: {} }, res);
         }
+
+        let transaction = await transactionService.findOne({ orderId: order._id });
+
         if (order.status === 'delivered') {
             return utils.sendErrorResponse({ message: __("YOUR_ORDER_ARE_DELIVERED_ALREADY"), data: {} }, res);
         }
@@ -194,7 +197,7 @@ exports.cancelOrders = async (req, res) => {
             const walletRefund = await walletService.createOne({
                 userId: req.buyer._id,
                 order: order?._id,
-                transactionId: order?.transactionId,
+                transactionId: transaction?.transactionId,
                 amount: order?.amount,
                 currency: order?.currency,
                 currencySymbol: order?.currencySymbol,
