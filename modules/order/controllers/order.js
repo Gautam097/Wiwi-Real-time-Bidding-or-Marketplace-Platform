@@ -148,7 +148,6 @@ exports.cancelOrders = async (req, res) => {
         let data = req.body;
         let order = await service.findOne({ _id: req.params._id });
         let adminEmail = await settingService.findOne();
-        let buyer = await userService.findOne({ _id: order.buyer });
 
         if (!order) {
             return utils.sendErrorResponse({ message: __("ORDER_DOES_NOT_EXIST"), data: {} }, res);
@@ -176,7 +175,7 @@ exports.cancelOrders = async (req, res) => {
         const templatePath = path.join(__dirname, '../../../template', 'cancelOrder.html');
         const htmlTemplate = readFileSync(templatePath, 'utf-8');
         const placeholders = {
-            name: buyer?.name,
+            name: req.buyer?.name,
             product_name: order?.product.title,
             order_id: order?.orderID,
             cancel_reason: data?.cancelReason || `Order could not be fulfilled due to unforeseen circumstances.`,
@@ -188,7 +187,7 @@ exports.cancelOrders = async (req, res) => {
         const emailSend = await sendEmailBoth(adminEmail?.App_Settings?.Admin_Email_Address, subject, null, htmlBody);
 
         // Uncomment this block to send email to the Buyer
-        await sendEmailBoth(buyer?.email, subject, null, htmlBody);
+        await sendEmailBoth(req.buyer?.email, subject, null, htmlBody);
 
         if (emailSend) {
             // I have to create charge for refund through stripe
