@@ -11,7 +11,7 @@ const { readFileSync } = require('fs');
 const path = require('path');
 const walletService = require('../../transaction/services/wallet');
 
-exports.edit = async (req, res) => {
+exports.editStatusBySeller = async (req, res) => {
     try {
         const data = req.body;
         const orderExist = await service.findOne({ _id: req.params._id });
@@ -58,20 +58,18 @@ exports.editStatusByBuyer = async (req, res) => {
 
         const updateFields = { ...data };  // Copy all fields from request body
 
-        if (data.status) {
-            if (data.status === "delivered") {
-                updateFields.deliveredAt = new Date();
+        if (data.status === "delivered") {
 
+            updateFields.deliveredAt = new Date();
 
-                const sellerBalance = await userService.findOne({ _id: orderExist.seller });
+            const sellerBalance = await userService.findOne({ _id: orderExist.seller });
 
-                let sellerEarning = sellerBalance.walletBalance + orderExist.amount;
+            let sellerEarning = sellerBalance.walletBalance + orderExist.amount;
 
-                const updatedSellerBalance = await userService.findAndUpdate({ _id: orderExist.seller }, { $set: { walletBalance: sellerEarning } });
+            const updatedSellerBalance = await userService.findAndUpdate({ _id: orderExist.seller }, { $set: { walletBalance: sellerEarning } });
 
-                console.log("seller Wallet balance updated successfully =====>>>", updatedSellerBalance);
+            console.log("seller Wallet balance updated successfully =====>>>", updatedSellerBalance);
 
-            }
         }
 
         const updatedOrder = await service.findAndUpdate({ _id: orderExist._id }, { $set: updateFields });

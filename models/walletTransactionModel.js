@@ -9,11 +9,13 @@ const walletTransactionSchema = new mongoose.Schema(
         currency: { type: String, default: 'USD' },
         currencySymbol: { type: String, default: '$' },
         details: { type: String, default: null },
-        type: { type: String, enum: ['DEPOSIT', 'WITHDRAWAL', 'EXPENDITURE', 'EARNING', 'REFUND'], required: true },
+        type: { type: String, enum: ['DEPOSITED', 'WITHDRAWAL', 'EXPENDITURE', 'EARNING', 'REFUND', 'WITHDRAWAL_REJECTED'], required: true },
         prevBalance: { type: Number, default: 0 },
         newBalance: { type: Number, default: 0 },
-        refundId: { type: String, default: null },
+        StripeChargeId: { type: String },
+        StripeRefundId: { type: String, default: null },
         status: { type: String, enum: ['PENDING', 'COMPLETED', 'FAILED', 'APPROVED', 'REJECTED'], required: true },
+        StripeRefundStatus: { type: String, enum: ['succeeded', 'failed', 'InProgress'], default: 'InProgress' }
     },
     {
         versionKey: false,

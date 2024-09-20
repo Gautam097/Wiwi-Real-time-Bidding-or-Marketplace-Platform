@@ -5,7 +5,7 @@ const { authenticateAdmin, authenticateSeller, authenticateBuyer } = require('..
 const orderValidators = require('./validators/order');
 const orderControllers = require('./controllers/order');
 
-router.post('/updateOrderStatusBySeller/:_id', authenticateSeller, orderValidators.update, orderControllers.edit);
+router.post('/updateOrderStatusBySeller/:_id', authenticateSeller, orderValidators.update, orderControllers.editStatusBySeller);
 router.post('/updateOrderStatusByBuyer/:_id', authenticateBuyer, orderValidators.updateStatus, orderControllers.editStatusByBuyer);
 router.post('/list', authenticateAdmin, orderValidators.list, orderControllers.list);
 router.get('/details/:_id', authenticateAdmin, orderValidators.detail, orderControllers.detail);

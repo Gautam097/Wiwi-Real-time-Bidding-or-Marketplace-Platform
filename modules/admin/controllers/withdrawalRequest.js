@@ -4,7 +4,6 @@ const withdrawalService = require('../services/withdrawalRequest');
 const userService = require('../../users/services/user');
 const logger = require('../../../config/logger');
 const { createRefund } = require('../../../lib/stripe');
-const orderService = require('../../order/services/order');
 const transactionService = require('../../transaction/services/transaction');
 
 exports.createWithdrawalRequest = async (req, res) => {
@@ -36,13 +35,11 @@ exports.createWithdrawalRequest = async (req, res) => {
             status: 'PENDING',
         });
 
-        updateUserWallet = await userService.findAndUpdate({ _id: req.seller._id }, {
+        await userService.findAndUpdate({ _id: req.seller._id }, {
             $set: {
                 walletBalance: newBalance,
             }
         })
-
-        console.log("user wallet is also updated when withdrawal request is created ============>>>>>", updateUserWallet);
 
         return utils.sendSuccessResponse({ message: __("WITHDRAWAL_REQUEST_CREATED"), data: transaction }, res);
 
@@ -59,9 +56,9 @@ exports.updateWithDrawalRequest = async (req, res) => {
         const data = req.body;
 
         // Check if the status is valid
-        if (!['APPROVED', 'REJECTED'].includes(data.status)) {
-            return utils.sendErrorResponse({ message: __("INVALID_STATUS"), data: {} }, res);
-        }
+        // if (!['APPROVED', 'REJECTED'].includes(data.status)) {
+        //     return utils.sendErrorResponse({ message: __("INVALID_STATUS"), data: {} }, res);
+        // }
 
         // Fetch the transaction data
         const transactionData = await withdrawalService.findOne({ _id: req.params._id });
@@ -75,9 +72,9 @@ exports.updateWithDrawalRequest = async (req, res) => {
             const updateObj = { status: data.status };  // Use data.status
 
             if (data.status === 'APPROVED') {
-                updateObj.type = 'deposit';  // Change type to deposit for approved withdrawals
+                updateObj.type = 'DEPOSITED';  // Change type to deposit for approved withdrawals
             } else if (data.status === 'REJECTED') {
-                updateObj.type = 'withdrawal';
+                updateObj.type = 'WITHDRAWAL_REJECTED';
             }
 
             // Update the transaction status

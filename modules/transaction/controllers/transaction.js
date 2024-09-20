@@ -175,18 +175,15 @@ exports.webhookForPay = async (req, res) => {
 
                 console.log("refunded data from event charge.refunded =====>>>", refundData);
 
-                // Get charge ID from the refund object
-                const chargeId = refundData.charge;
-
                 // Update transaction or order status to refunded
-                const chargeCreated = await transactionService.findAndUpdate(
-                    { stripeChargeId: chargeId },
+                orderUpdated = await transactionService.findAndUpdate(
+                    { stripeChargeId: refundData.id },
                     { status: 'refunded' }
                 );
 
-                console.log("chargeCreated ======>>>", chargeCreated);
+                await walletService.findAndUpdate({ order: orderUpdated.orderId }, { StripeChargeId: refundData.id });
 
-                console.log(`Refund processed for charge ID: ${chargeId}`);
+                console.log(`Refund processed for charge ID: ${refundData.id}`);
                 break;
             }
 
@@ -195,19 +192,38 @@ exports.webhookForPay = async (req, res) => {
                 const refundUpdated = event.data.object;
                 // Here I should update walletTransaction model status
                 console.log('Refund updated data =====>>>>>', refundUpdated);
+                console.log('Refund.updated charge ========>>>>', refundUpdated.charge);
                 const transactionUpdate = await transactionService.findAndUpdate({ stripeChargeId: refundUpdated.charge }, { status: 'refunded' });
 
                 console.log("Transaction updated in Charge refund updated ========>>>>", transactionUpdate);
 
                 const walletStatus = await walletService.findAndUpdate({ order: transactionUpdate.orderId }, {
                     $set: {
-                        status: 'APPROVED'
+                        status: 'APPROVED',
+                        StripeRefundId: refundUpdated.id,
+                        StripeRefundStatus: refundUpdated.status,
                     }
                 });
 
                 console.log("Wallet Status Updated ============>>>>", walletStatus);
 
                 break;
+
+            case 'refund.failed':
+                const refundFailed = event.data.object;
+                console.log('refund.failed data comes ======>>>>', refundFailed);
+
+                const walletUpdated = await walletService.findAndUpdate({ StripeChargeId: refundFailed.id }, {
+                    status: 'FAILED',
+                    StripeRefundStatus: 'failed',
+                })
+
+                const updateOrder = await transactionService.findAndUpdate({ stripeChargeId: refundFailed.id }, {
+                    status: 'failed'
+                })
+
+                break;
+
             default:
                 console.log(`Unhandled event type ${event.type}`, event?.data?.object);
         }
