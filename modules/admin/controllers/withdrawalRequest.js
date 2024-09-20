@@ -113,7 +113,7 @@ exports.updateWithDrawalRequest = async (req, res) => {
             const refundData = {
                 chargeId: transaction.stripeChargeId,  // Corrected to chargeId
                 amount: transaction.amountPay,  // Use transaction amount
-                reason: data.reason || 'Order not fulfilled due to some inconvenience',  // Default reason if none provided
+                // reason: data.reason || 'please refund my money I dont like this product',  // Default reason if none provided
             };
 
             // Call the createRefund function
