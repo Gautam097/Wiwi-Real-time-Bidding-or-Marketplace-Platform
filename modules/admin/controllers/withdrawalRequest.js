@@ -2,7 +2,6 @@
 const utils = require('../../../utils/globals');
 const withdrawalService = require('../services/withdrawalRequest');
 const userService = require('../../users/services/user');
-const orderService = require('../../order/services/order');
 const logger = require('../../../config/logger');
 const { createRefund } = require('../../../lib/stripe');
 const orderService = require('../../order/services/order');
