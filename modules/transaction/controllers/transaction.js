@@ -176,12 +176,12 @@ exports.webhookForPay = async (req, res) => {
                 console.log("refunded data from event charge.refunded =====>>>", refundData);
 
                 // Update transaction or order status to refunded
-                orderUpdated = await transactionService.findAndUpdate(
+                const orderUpdated = await transactionService.findAndUpdate(
                     { stripeChargeId: refundData.id },
                     { status: 'refunded' }
                 );
 
-                await walletService.findAndUpdate({ order: orderUpdated.orderId }, { StripeChargeId: refundData.id });
+                await walletService.findAndUpdate({ transactionId: orderUpdated.transactionId }, { StripeChargeId: refundData.id });
 
                 console.log(`Refund processed for charge ID: ${refundData.id}`);
                 break;
@@ -197,7 +197,7 @@ exports.webhookForPay = async (req, res) => {
 
                 console.log("Transaction updated in Charge refund updated ========>>>>", transactionUpdate);
 
-                const walletStatus = await walletService.findAndUpdate({ order: transactionUpdate.orderId }, {
+                const walletStatus = await walletService.findAndUpdate({ transactionId: transactionUpdate.transactionId }, {
                     $set: {
                         status: 'APPROVED',
                         StripeRefundId: refundUpdated.id,
