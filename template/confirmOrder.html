@@ -1,0 +1,111 @@
+<html>
+
+<head></head>
+
+<body
+   style="background-color:#e2e1e0;font-family: Open Sans, sans-serif;font-size:100%;font-weight:400;line-height:1.4;color:#000;">
+   <table
+      style="max-width:750px;width:100%;background-color:#fff;padding:20px 20px;-webkit-border-radius:3px;-moz-border-radius:3px;border-radius: 8px;-webkit-box-shadow:0 1px 3px rgba(0,0,0,.12),0 1px 2px rgba(0,0,0,.24);-moz-box-shadow:0 1px 3px rgba(0,0,0,.12),0 1px 2px rgba(0,0,0,.24);box-shadow:0 1px 3px rgba(0,0,0,.12),0 1px 2px rgba(0,0,0,.24);border: solid 9px #FF9800;margin: 0 auto;">
+      <thead>
+         <tr>
+            <th style="text-align: left;max-width: 20%;width: 20%;">
+               <img src="https://wiwi-backend.s3.us-east-2.amazonaws.com/logo.png"
+                  srcset="https://wiwi-backend.s3.us-east-2.amazonaws.com/logo.png" style="max-height: 50px;"
+                  alt="Product Logo">
+            </th>
+            <th style="text-align: center;max-width: 60%;width: 60%;">
+               <h2 style="margin: 0px;color: #c57934;font-size: 22px;">Payment Confirmation</h2>
+            </th>
+            <th style="text-align:right;font-weight:400;white-space: nowrap;max-width: 20%;width: 20%;">
+               <p style="margin: 0;font-size: 15px;font-weight: 500;">Date: <span>{{DateofConfirmation}}</span></p>
+            </th>
+         </tr>
+         <tr>
+            <th colspan="3" class="text-align: center;">
+               <p style="color: #1b3c8d;font-size: 15px;">**Payment confirmation of OrderID : {{orderId}} **</p>
+            </th>
+         </tr>
+      </thead>
+      <tbody>
+         <tr>
+            <td colspan="3">
+               <table style="width: 100%;margin-top: 20px;">
+                  <tbody>
+                     <tr>
+                        <td style="padding: 10px 0;">
+                           <h2 style="font-size: 14px;margin: 0;color: #767676;">Order No.: <span
+                                 style="color: #000;font-size: 14px;margin-left: 10px;">{{orderId}}</span></h2>
+                        </td>
+                     </tr>
+                     <tr>
+                        <td style="padding: 10px 0;">
+                           <h2 style="font-size: 14px;margin: 0;color: #767676;">Product Name: <span
+                                 style="color: #000;font-size: 14px;margin-left: 10px;">{{productName}}</span></h2>
+                        </td>
+                     </tr>
+                     <tr>
+                        <td style="padding: 10px 0;">
+                           <h2 style="font-size: 14px;margin: 0;color: #767676;">Amount: <span
+                                 style="color: #000;font-size: 14px;margin-left: 10px;">${{amount}}</span></h2>
+                        </td>
+                     </tr>
+                     <tr>
+                        <td style="padding: 10px 0;">
+                           <h2 style="font-size: 14px;margin: 0;color: #767676;">Quantity: <span
+                                 style="color: #000;font-size: 14px;margin-left: 10px;">{{quantity}}</span></h2>
+                        </td>
+                     </tr>
+                     <tr>
+                        <td style="padding: 10px 0;">
+                           <h2 style="font-size: 14px;margin: 0;color: #767676;">Status: <span
+                                 style="color: #000;font-size: 14px;margin-left: 10px;">{{status}}</span></h2>
+                        </td>
+                     </tr>
+                     <tr>
+                        <td style="padding: 10px 0;">
+                           <h2 style="font-size: 14px;margin: 0;color: #767676;">User Address: <span
+                                 style="color: #000;font-size: 12px;margin-left: 10px;">{{userAddress}}</span></h2>
+                        </td>
+                     </tr>
+                     <tr>
+                        <td style="padding: 10px 0;">
+                           <h2 style="font-size: 14px;margin: 0;color: #767676;">Placed At: <span
+                                 style="color: #000;font-size: 14px;margin-left: 10px;">{{placedAt}}</span></h2>
+                        </td>
+                     </tr>
+                     <tr>
+                        <td colspan="3" style="padding: 10px 0;">
+                           <h5 style="font-size: 14px;color: #000;">
+                              Dear {{sellerName}}, thank you for selling <strong>{{productName}}</strong> to our
+                              customer. Your order has been confirmed. You will receive the payment of ${{amount}}
+                              shortly.
+                           </h5>
+                        </td>
+                     </tr>
+
+                     <tr>
+                        <td style="padding: 20px;text-align: center;">
+                           <div
+                              style="border: 1px solid #cd6f0d;max-width: 85%;margin: 0 auto;padding:10px;border-radius: 3px;">
+                              <h4 style="margin: 0;font-size: 14px;color: #1c1919;">For any questions or concerns,
+                                 please contact us at</h4>
+                              <h4 style="margin: 0;font-size: 14px;color: #1c1919;padding: 10px 0;">
+                                 <span style="color: #0ab0ef;font-size: 14px;">support@company.com</span> or call us at
+                                 <span style="color: #0800ff;font-size: 14px;font-weight: 500;">123-456-7890</span>
+                              </h4>
+                           </div>
+                        </td>
+                     </tr>
+                  </tbody>
+               </table>
+            </td>
+         </tr>
+      </tbody>
+   </table>
+
+
+
+
+</body>
+
+</html>

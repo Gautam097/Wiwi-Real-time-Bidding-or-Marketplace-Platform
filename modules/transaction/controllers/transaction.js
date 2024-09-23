@@ -7,7 +7,7 @@ const walletService = require('../../transaction/services/wallet');
 const logger = require('../../../config/logger');
 const STRIPE = require('../../../lib/stripe');
 const Crypto = require('crypto');
-const { refund } = require('paypal-rest-sdk');
+const { sendEmailBoth } = require('../../../lib/ses')
 
 exports.proceedToCheckout = async (req, res) => {
     try {
@@ -92,7 +92,7 @@ exports.webhookForPay = async (req, res) => {
 
                 if (orderRecord && orderRecord.orderId) {
                     // Update the user model with the subscription details
-                    await orderService.findAndUpdate({
+                    const orderConfirm = await orderService.findAndUpdate({
                         _id: orderRecord.orderId
                     }, {
                         $set: {
@@ -101,6 +101,35 @@ exports.webhookForPay = async (req, res) => {
                             status: 'confirmed'
                         }
                     });
+
+                    if (orderConfirm) {
+
+                        const seller = await userService.findOne({ _id: orderConfirm?.seller });
+
+                        // Sending mail to the seller regarding payment Confirmation
+                        const templatePath = path.join(__dirname, '../../../template', 'confirmOrder.html');
+                        const htmlTemplate = readFileSync(templatePath, 'utf-8');
+                        const placeholders = {
+                            orderId: orderConfirm.orderID,
+                            sellerName: seller?.name,
+                            productName: orderConfirm?.product.title,
+                            amount: orderConfirm.amount,
+                            status: orderConfirm.status,
+                            userAddress: orderConfirm.buyerAddress,
+                            placedAt: orderConfirm.placedAt,
+                            quantity: orderConfirm.quantity,
+                            DateofConfirmation: orderConfirm.confirmedAt,
+                        };
+                        const htmlBody = utils.replacePlaceholders(htmlTemplate, placeholders);
+                        const subject = `Order Confirmation for Order ID ${order?.orderID}`;
+
+                        // Uncomment this block to send email to the Admin
+                        const emailSend = await sendEmailBoth(seller?.email, subject, null, htmlBody);
+
+                        console.log("Email sending to the seller are done ==========>>>>", emailSend);
+
+                    }
+
                 }
                 break;
 
@@ -211,14 +240,13 @@ exports.webhookForPay = async (req, res) => {
 
             case 'refund.failed':
                 const refundFailed = event.data.object;
-                console.log('refund.failed data comes ======>>>>', refundFailed);
 
-                const walletUpdated = await walletService.findAndUpdate({ StripeChargeId: refundFailed.id }, {
+                await walletService.findAndUpdate({ StripeChargeId: refundFailed.id }, {
                     status: 'FAILED',
                     StripeRefundStatus: 'failed',
                 })
 
-                const updateOrder = await transactionService.findAndUpdate({ stripeChargeId: refundFailed.id }, {
+                await transactionService.findAndUpdate({ stripeChargeId: refundFailed.id }, {
                     status: 'failed'
                 })
 
