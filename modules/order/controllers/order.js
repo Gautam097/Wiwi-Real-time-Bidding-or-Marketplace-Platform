@@ -45,44 +45,122 @@ exports.editStatusBySeller = async (req, res) => {
     }
 };
 
+// exports.editStatusByBuyer = async (req, res) => {
+//     try {
+//         const data = req.body;
+//         const orderExist = await service.findOne({ _id: req.params._id });
+
+//         // console.log("our existed order is =============>>>> ", orderExist);
+
+//         if (!orderExist) {
+//             return utils.sendErrorResponse({ message: __("ORDER_DOES_NOT_EXIST"), data: {} }, res);
+//         }
+
+//         const transactionData = await transactionService.findOne({ orderId: orderExist._id });
+
+//         const updateFields = { ...data };  // Copy all fields from request body
+
+//         if (data.status === "delivered") {
+
+//             updateFields.deliveredAt = new Date();
+
+//             const sellerBalance = await userService.findOne({ _id: orderExist.seller });
+
+//             let sellerEarning = sellerBalance.walletBalance + orderExist.amount;
+
+//             const updatedSellerBalance = await userService.findAndUpdate({ _id: orderExist.seller }, { $set: { walletBalance: sellerEarning } });
+//             console.log("seller Wallet balance updated successfully =====>>>", updatedSellerBalance);
+
+//             // Here I have to create a wallet data for retrieve earning on the daily, weekly, monthly, year .
+//             const walletData = await walletService.createOne({
+//                 userId: orderExist.seller,
+//                 order: orderExist._id,
+//                 transactionId: transactionData.transactionId,
+//                 amount: orderExist.amount,
+//                 currency: orderExist.currency,
+//                 currencySymbol: orderExist.currencySymbol,
+//                 type: 'EARNING',
+//                 prevBalance: sellerBalance.walletBalance,
+//                 newBalance: sellerEarning,
+//                 status: 'COMPLETED'
+//             });
+
+//             console.log("When buyer update status to delivered for order  wallet data created ====>>", walletData);
+//         }
+
+//         const updatedOrder = await service.findAndUpdate({ _id: orderExist._id }, { $set: updateFields });
+
+//         return utils.sendSuccessResponse({ message: __("ORDER_STATUS_UPDATED_SUCCESS"), data: updatedOrder }, res);
+
+//     } catch (error) {
+//         logger.error(req.logAction, "Order Status Edit error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
+//         error.error_description = "Order controller";
+//         return utils.sendErrorResponse(error, res);
+//     }
+// };
+
 exports.editStatusByBuyer = async (req, res) => {
     try {
         const data = req.body;
-        const orderExist = await service.findOne({ _id: req.params._id });
 
-        // console.log("our existed order is =============>>>> ", orderExist);
+        // Fetch the order by ID
+        const orderExist = await service.findOne({ _id: req.params._id });
 
         if (!orderExist) {
             return utils.sendErrorResponse({ message: __("ORDER_DOES_NOT_EXIST"), data: {} }, res);
         }
 
-        const updateFields = { ...data };  // Copy all fields from request body
+        // Fetch the related transaction
+        const transactionData = await transactionService.findOne({ orderId: orderExist._id });
+
+        // Prepare the update fields for the order
+        const updateFields = {};
+        if (data.status) updateFields.status = data.status;
 
         if (data.status === "delivered") {
-
+            // Set deliveredAt field if the status is "delivered"
             updateFields.deliveredAt = new Date();
 
+            // Fetch the seller's current wallet balance
             const sellerBalance = await userService.findOne({ _id: orderExist.seller });
 
-            let sellerEarning = sellerBalance.walletBalance + orderExist.amount;
+            // Ensure floating-point precision
+            const sellerEarning = parseFloat((sellerBalance.walletBalance + orderExist.amount).toFixed(2));
 
-            const updatedSellerBalance = await userService.findAndUpdate({ _id: orderExist.seller }, { $set: { walletBalance: sellerEarning } });
+            // Update seller's wallet balance
+            await userService.findAndUpdate(
+                { _id: orderExist.seller },
+                { $set: { walletBalance: sellerEarning } }
+            );
 
-            console.log("seller Wallet balance updated successfully =====>>>", updatedSellerBalance);
-
+            // Create wallet data entry for seller's earnings
+            await walletService.createOne({
+                userId: orderExist.seller,
+                order: orderExist._id,
+                transactionId: transactionData?.transactionId,
+                amount: orderExist.amount,
+                currency: orderExist.currency,
+                currencySymbol: orderExist.currencySymbol,
+                type: 'EARNING',
+                prevBalance: sellerBalance.walletBalance,
+                newBalance: sellerEarning,
+                status: 'COMPLETED'
+            });
         }
 
+        // Update the order with the new fields (like status, deliveredAt, etc.)
         const updatedOrder = await service.findAndUpdate({ _id: orderExist._id }, { $set: updateFields });
 
+        // Return a success response
         return utils.sendSuccessResponse({ message: __("ORDER_STATUS_UPDATED_SUCCESS"), data: updatedOrder }, res);
 
     } catch (error) {
-        logger.error(req.logAction, "Order Status Edit error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
+        // Log the error with action, message, and stack trace
+        logger.error(req.logAction, "Order Status Edit error", "ERROR: " + error.message, "STACK: " + error.stack);
         error.error_description = "Order controller";
         return utils.sendErrorResponse(error, res);
     }
 };
-
 
 exports.list = async (req, res) => {
     try {

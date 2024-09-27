@@ -1,14 +1,18 @@
 const mongoose = require('mongoose');
 
-const chatSchema = mongoose.Schema({
-    buyer: { type: mongoose.Schema.Types.ObjectId, ref: 'user' },
-    seller: { type: mongoose.Schema.Types.ObjectId, ref: 'user' },
-    product: { type: mongoose.Schema.Types.ObjectId, ref: 'product' },
-    status: { type: String, enum: ['active', 'complete'], default: 'active' },
-    lastMessage: { type: String, default: null },
-}, {
-    versionKey: false,
-    timestamps: true
-});
+const chatSchema = mongoose.Schema(
+    {
+        buyerId: { type: mongoose.Schema.Types.ObjectId, ref: 'user' },
+        sellerId: { type: mongoose.Schema.Types.ObjectId, ref: 'user' },
+        productId: { type: mongoose.Schema.Types.ObjectId, ref: 'product' },
+        status: { type: String, enum: ['active', 'inactive'], default: 'active' },
+        lastMessage: { type: String, default: null },
+        buyerUnreadCount: { type: Number, default: 0 },
+        sellerUnreadCount: { type: Number, default: 0 },
+    },
+    {
+        versionKey: false,
+        timestamps: true
+    });
 
 module.exports = mongoose.model('chat', chatSchema);

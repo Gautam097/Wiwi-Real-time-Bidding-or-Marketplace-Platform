@@ -28,10 +28,10 @@ module.exports = {
                 path: 'seller',
                 select: 'name role profileImage'
             })
-            .populate({
-                path: 'paymentMethod',
-                select: 'type logo name lastd4'
-            })
+            // .populate({
+            //     path: 'paymentMethod',
+            //     select: 'type logo name lastd4'
+            // })
     },
     find: async (data) => {
         return await orderModel.find(data).populate("buyer").populate("seller").populate("product");

@@ -5,7 +5,7 @@ const { authenticate, authenticateBuyer, authenticateSeller } = require('../../m
 const productValidators = require('./validators/product');
 const productControllers = require('./controllers/product');
 
-router.post('/list', authenticate, productValidators.list, productControllers.list);
+router.post('/seller-product-list', authenticate, productValidators.list, productControllers.list); // listing all products in seller side & and admin side also 
 router.post('/add', authenticateBuyer, productValidators.add, productControllers.add);
 router.put('/update/:_id', authenticateBuyer, productValidators.update, productControllers.update);
 router.delete('/remove/:_id', authenticate, productValidators.remove, productControllers.remove);

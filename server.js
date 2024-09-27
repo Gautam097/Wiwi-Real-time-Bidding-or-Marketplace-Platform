@@ -1,13 +1,13 @@
 const logger = require('./config/logger');
 const app = require('./app');
-
-//const httpServer = http.createServer(app);
+const { setupSocket } = require('./sockets/messageSocket');
 
 let server = app.listen(global.env.PORT, () => {
   logger.info({ apiModule: "server", apiHandler: "server.js" }, `Listening to port ${global.env.PORT}`);
-
+  setupSocket(server, app);
 });
-require('./sockets/socket')(server, app);
+
+// require('./sockets/socket')(server, app);
 
 // Exit handler
 const exitHandler = () => {

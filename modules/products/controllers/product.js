@@ -4,8 +4,6 @@ const service = require('../services/product');
 const orderService = require('../../order/services/order');
 const userService = require('../../users/services/user');
 const logger = require('../../../config/logger');
-const product = require('../services/product');
-const order = require('../../order/services/order');
 
 exports.add = async (req, res) => {
     try {

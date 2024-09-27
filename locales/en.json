@@ -134,5 +134,9 @@
 	"productAvailable must be a string": "productAvailable must be a string",
 	"TRANSACTION_HISTORY_LIST_EMPTY": "TRANSACTION_HISTORY_LIST_EMPTY",
 	"country is not allowed": "country is not allowed",
-	"PRODUCT_HISTORY_DETAILS": "PRODUCT_HISTORY_DETAILS"
+	"PRODUCT_HISTORY_DETAILS": "PRODUCT_HISTORY_DETAILS",
+	"SELLER_EARNING_DATA_SUCCESS": "SELLER_EARNING_DATA_SUCCESS",
+	"CHAT_LIST_SUCCESS": "CHAT_LIST_SUCCESS",
+	"chatId is required": "chatId is required",
+	"CHAT_MESSAGES_LIST_SUCCESS": "CHAT_MESSAGES_LIST_SUCCESS"
 }

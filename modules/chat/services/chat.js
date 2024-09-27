@@ -3,7 +3,7 @@ const chatModel = require('../../../models/chatModel');
 
 module.exports = {
     findOne: async (data) => {
-        return await chatModel.findOne(data);
+        return await chatModel.findOne(data)
     },
     find: async (data) => {
         return await chatModel.find(data);

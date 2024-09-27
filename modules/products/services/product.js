@@ -39,7 +39,7 @@ module.exports = {
             })
             .populate({
                 path: 'buyer',
-                select: 'name role profileImage userLocation'
+                select: 'name role profileImage userLocation socketId socketStatus  firebaseToken'
             })
             .populate({
                 path: 'bids',

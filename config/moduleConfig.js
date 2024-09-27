@@ -22,6 +22,13 @@ const moduleConfig = [
         "routeName": "category"
     },
     {
+        "type": "chat",
+        "apiVersion": "v1",
+        "status": true,
+        "route": true,
+        "routeName": "chat"
+    },
+    {
         "type": "contactUs",
         "apiVersion": "v1",
         "status": true,

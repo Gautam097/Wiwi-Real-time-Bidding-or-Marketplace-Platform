@@ -56,7 +56,7 @@ exports.proceedToCheckout = async (req, res) => {
 
     } catch (error) {
         logger.error(req.logAction, "Payment Link Generated error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
-        error.error_description = "Stripe Transaction Controller";
+        error.error_description = "Transaction Controller";
         return utils.sendErrorResponse(error, res);
     }
 };
@@ -292,40 +292,33 @@ exports.buyerOwnTransactionList = async (req, res) => {
             query.status = data.status;
         }
 
-        // Filter by type
-        if (data.type) {
-            query.type = data.type;
-        } else if (!data.type && !data.search) {
-            query.type = { $in: ['deposit', 'expenditure', 'earning'] };
-        }
-
         const transactionHistory = await transactionService.aggregateList(query, sortByField, sortOrder, pageNo, pageSize);
 
         if (transactionHistory.length === 0) {
             return utils.sendSuccessResponse({ message: __("TRANSACTION_HISTORY_LIST_EMPTY"), data: [], count: 0 }, res);
         }
 
-        return utils.sendSuccessResponse({ message: __("TRANSACTION_HISTORY_LIST_SUCCESS"), data: transactionHistory, count: transactionHistory.length + 1 }, res);
+        return utils.sendSuccessResponse({ message: __("TRANSACTION_HISTORY_LIST_SUCCESS"), data: transactionHistory, count: transactionHistory.length }, res);
     } catch (error) {
         logger.error(req.logAction, "Transaction History list error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
-        error.error_description = "Wallet Transaction Histroy controller";
+        error.error_description = "Transaction Histroy controller";
         return utils.sendErrorResponse(error, res);
     }
 };
 
 exports.detail = async (req, res) => {
     try {
-        let walletTransaction = await transactionService.findOne({ _id: req.params._id });
+        let transaction = await transactionService.findOne({ _id: req.params._id });
 
-        if (!walletTransaction) {
+        if (!transaction) {
             return utils.sendErrorResponse({ message: __("TRANSACTION_DOES_NOT_EXIST"), data: {} }, res);
         }
 
-        return utils.sendSuccessResponse({ message: __("TRANSACTION_DETAILS_SUCCESS"), data: walletTransaction }, res);
+        return utils.sendSuccessResponse({ message: __("TRANSACTION_DETAILS_SUCCESS"), data: transaction }, res);
     }
     catch (error) {
         logger.error(req.logAction, "Transactions detail error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
-        error.error_description = "Wallet Transactions controller";
+        error.error_description = "Transactions controller";
         return utils.sendErrorResponse(error, res);
     }
 }

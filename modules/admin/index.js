@@ -17,9 +17,6 @@ const landingPageControllers = require('./controllers/landingPage');
 const languageValidators = require('./validators/language');
 const languageController = require('./controllers/language');
 
-const withDrawalValidators = require('./validators/withdrawalRequest');
-const withDrawalControllers = require('./controllers/withdrawalRequest');
-
 const subscriptionValidators = require('./validators/subscriptionPlan');
 const subscriptionControllers = require('./controllers/subscriptionPlan');
 
@@ -70,11 +67,6 @@ router.put('/language/:_id', authenticateAdmin, languageValidators.update, langu
 router.get('/language/details/:_id', authenticate, languageValidators.detail, languageController.getById);
 router.delete('/language/:_id', authenticateAdmin, languageValidators.remove, languageController.remove);
 router.get('/language/codes', authenticate, languageController.getLanguagesCode);
-
-// Manage withDrawal Request
-router.post('/create-withdraw', authenticateSeller, withDrawalValidators.withDrawRequest, withDrawalControllers.createWithdrawalRequest);
-router.put('/update-withdraw/:_id', authenticateAdmin, withDrawalValidators.updateWithDrawRequest, withDrawalControllers.updateWithDrawalRequest);
-router.post('/withdrawalList', authenticateAdmin, withDrawalValidators.list, withDrawalControllers.withDrawRequestList);
 
 // upgrade by Admin
 router.post('/subscription/cancel', authenticateSeller, subscriptionControllers.cancelSubscriptionPlan);

@@ -1,0 +1,90 @@
+'use strict'
+const utils = require('../../../utils/globals');
+const chatService = require('../services/chat');
+const chatMessageService = require('../services/chatMessage');
+const logger = require('../../../config/logger');
+
+exports.chatList = async (req, res) => {
+    try {
+        let data = req.body;
+
+        var pageSize = parseInt(data.limit) || 10;
+        var sortByField = data.orderBy || "createdAt";
+        var sortOrder = parseInt(data.order) || -1;
+        var pageNo = parseInt(data.pageNo) || 1;
+
+        let obj = {};
+
+        if (data.fieldName && data.fieldValue) {
+            obj[data.fieldName] = { $regex: data.fieldValue || '', $options: 'i' };
+        }
+
+        if (data.search) {
+            let searchQuery = data.search.trim();
+            obj['$or'] = [
+                { 'seller.name': { $regex: searchQuery, $options: 'i' } },
+                { 'buyer.name': { $regex: searchQuery, $options: 'i' } },
+            ];
+        }
+        if (req.seller) {
+            obj.sellerId = req.seller._id
+        }
+        else if (req.buyer) {
+            obj.buyerId = req.buyer._id
+        }
+        let count = await chatService.countData(obj);
+        let responseList = await chatService.aggregateList(obj, sortByField, sortOrder, pageNo, pageSize);
+
+        if (responseList.length === 0) {
+            return utils.sendSuccessResponse({ message: __("CHAT_LIST_EMPTY"), data: [], count: 0 }, res);
+        }
+        return utils.sendSuccessResponse({ message: __("CHAT_LIST_SUCCESS"), data: responseList, count: count }, res);
+    } catch (error) {
+        logger.error(req.logAction, "Chat list error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
+        error.error_description = "Chat controller";
+        return utils.sendErrorResponse(error, res);
+    }
+}
+
+exports.chatMessagesList = async (req, res) => {
+    try {
+        let data = req.body;
+
+        var pageSize = parseInt(data.limit) || 10;
+        var sortByField = data.orderBy || "createdAt";
+        var sortOrder = parseInt(data.order) || -1;
+        var pageNo = parseInt(data.pageNo) || 1;
+
+        let obj = {};
+
+        if (data.fieldName && data.fieldValue) {
+            obj[data.fieldName] = { $regex: data.fieldValue || '', $options: 'i' };
+        }
+
+        if (data.search) {
+            let searchQuery = data.search.trim();
+            obj['$or'] = [
+                { 'message': { $regex: searchQuery, $options: 'i' } },
+                { 'seller.name': { $regex: searchQuery, $options: 'i' } },
+                { 'buyer.name': { $regex: searchQuery, $options: 'i' } }
+            ];
+        }
+
+        if (data.chatId) {
+            obj.chatId = data.chatId;
+        }
+
+        let count = await chatMessageService.countData(obj);
+        let aggregateList = await chatMessageService.aggregateList(obj, sortByField, sortOrder, pageNo, pageSize);
+
+        if (aggregateList.length === 0) {
+            return utils.sendSuccessResponse({ message: __("CHAT_MESSAGES_LIST_EMPTY"), data: [], count: 0 }, res);
+        }
+
+        return utils.sendSuccessResponse({ message: __("CHAT_MESSAGES_LIST_SUCCESS"), data: aggregateList, count: count }, res);
+    } catch (error) {
+        logger.error(req.logAction, "Chat Message list error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
+        error.error_description = "Chat controller";
+        return sendErrorResponse(error, res);
+    }
+}

@@ -1,0 +1,509 @@
+const { userSocket } = require('./userSocket.js');
+const { Server } = require('socket.io');
+const chatMessageServices = require('../modules/chat/services/chatMessage');
+const ChatService = require('../modules/chat/services/chat');
+const productService = require('../modules/products/services/product.js');
+const bidService = require('../modules/bids/services/bids.js');
+const orderService = require('../modules/order/services/order.js');
+const userService = require('../modules/users/services/user.js');
+const { sendChatNotification } = require('../modules/notification/services/notificationServices');
+const { __ } = require('i18n');
+
+module.exports.setupSocket = async (server, app) => {
+    var io = new Server(server, { cors: { origin: '*', } });
+    app.set('socketio', io);
+
+    io.on('connection', function (socket) {
+        socket.setMaxListeners(1000000);
+        console.log("Gautam socket connected Successfully", socket.id);
+        userSocket(socket);
+
+        socket.on("sendMessagePrevious", async (data, acknowledgement) => {
+
+            // if (!data.sellerId || !data.buyerId || !data.message || !data.productId || !data.sentBy ) {
+            //     return acknowledgement({ message: __("PLEASE_FILL_ALL_REQUIRED_FIELD") });
+            // }
+
+            let chatExists = null;
+            if (data.chatId) {
+                chatExists = await ChatService.findOne({ _id: data.chatId });
+            }
+            else {
+                chatExists = await ChatService.findOne({
+                    buyerId: data.buyerId,
+                    sellerId: data.sellerId,
+                    productId: data.productId,
+                    status: "active"
+                });
+            }
+            let messageResponse = null;
+            if (chatExists) {
+                let key = null;
+                if (data.sentBy === "buyer") {
+                    key = "sellerUnreadCount";
+                }
+                else if (data.sentBy === "seller") {
+                    key = "buyerUnreadCount";
+                }
+                let messageData = {
+                    message: data.message,
+                    buyerId: data.buyerId,
+                    sellerId: data.sellerId,
+                    type: 'text',
+                    chatId: chatExists?._id,
+                    sentBy: data.sentBy,
+                    createdAt: new Date()
+                }
+                let message = await chatMessageServices.createOne(messageData);
+
+                messageResponse = await chatMessageServices.findOne({ _id: message._id });
+
+                await ChatService.updateById({
+                    _id: chatExists._id
+                }, {
+                    $set: {
+                        lastMessage: data.message,
+                    },
+                    $inc: {
+                        [key]: 1
+                    }
+                });
+                acknowledgement(messageResponse);
+            }
+            else {
+                data.buyerId = data.buyerId,
+                    data.sellerId = data.sellerId,
+                    data.status = "active";
+                data.lastMessage = data.message;
+                data.productId = data.productId;
+
+                if (data.sentBy === "seller") {
+                    data.buyerUnreadCount = 1;
+                    data.sellerUnreadCount = 0;
+                }
+                else if (data.sentBy === "buyer") {
+                    data.sellerUnreadCount = 1;
+                    data.buyerUnreadCount = 0;
+                }
+
+                chatExists = await ChatService.createOne(data);
+
+                let messageData = {
+                    message: data.message,
+                    sellerId: data.sellerId,
+                    buyerId: data.buyerId,
+                    chatId: chatExists._id,
+                    type: 'text',
+                    sentBy: data.sentBy,
+                    createdAt: new Date()
+                }
+
+                let message = await chatMessageServices.createOne(messageData);
+                messageResponse = await chatMessageServices.findOne({ _id: message._id });
+                acknowledgement(messageResponse);
+
+            }
+
+            console.log("our message Response are =====>>>", messageResponse);
+
+            if (messageResponse.sellerId && messageResponse.sentBy === "buyer" &&
+                messageResponse.sellerId?.socketStatus === "yes" && messageResponse.sellerId?.socketId) {
+                io.sockets.to(messageResponse.sellerId.socketId).emit("newMessage", messageResponse);
+                console.log("newMessage socket emit to buyer ====> ");
+            }
+            else if (messageResponse.buyerId && messageResponse.sentBy === "seller" &&
+                messageResponse.buyerId?.socketStatus === "yes" && messageResponse.buyerId?.socketId) {
+                io.sockets.to(messageResponse.buyerId.socketId).emit("newMessage", messageResponse);
+                console.log("newMessage socket emit to seller ====> ");
+            }
+
+            //push notification for chat pending
+
+        });
+
+        socket.on("sendMessage", async (data, acknowledgement) => {
+            try {
+                // Validate required fields
+                // if (!data.sellerId || !data.buyerId || !data.message || !data.productId || !data.sentBy) {
+                //     return acknowledgement({ message: "Please fill all required fields." });
+                // }
+
+                // Check if chat already exists
+                let chatExists = null;
+                if (data.chatId) {
+                    chatExists = await ChatService.findOne({ _id: data.chatId });
+                } else {
+                    chatExists = await ChatService.findOne({
+                        buyerId: data.buyerId,
+                        sellerId: data.sellerId,
+                        productId: data.productId,
+                        status: "active"
+                    });
+                }
+
+                let messageResponse = null;
+                let messageData = {
+                    message: data.message,
+                    buyerId: data.buyerId,
+                    sellerId: data.sellerId,
+                    type: 'text',
+                    sentBy: data.sentBy,
+                    createdAt: new Date(),
+                };
+
+                if (chatExists) {
+                    // Increment unread count for the opposite party
+                    const key = data.sentBy === "buyer" ? "sellerUnreadCount" : "buyerUnreadCount";
+
+                    // Save message with existing chatId
+                    messageData.chatId = chatExists._id;
+                    const message = await chatMessageServices.createOne(messageData);
+                    messageResponse = await chatMessageServices.findOne({ _id: message._id });
+
+                    // Update chat's last message and unread count
+                    await ChatService.updateById({
+                        _id: chatExists._id
+                    }, {
+                        $set: { lastMessage: data.message },
+                        $inc: { [key]: 1 }
+                    });
+
+                    acknowledgement(messageResponse);
+                } else {
+                    // Creating a new chat if one doesn't exist
+                    const chatData = {
+                        buyerId: data.buyerId,
+                        sellerId: data.sellerId,
+                        productId: data.productId, // Ensure productId is included
+                        status: "active",
+                        lastMessage: data.message,
+                        buyerUnreadCount: data.sentBy === "seller" ? 1 : 0,
+                        sellerUnreadCount: data.sentBy === "buyer" ? 1 : 0,
+                    };
+
+                    chatExists = await ChatService.createOne(chatData);
+
+                    // Save the first message in the newly created chat
+                    messageData.chatId = chatExists._id;
+                    const message = await chatMessageServices.createOne(messageData);
+                    messageResponse = await chatMessageServices.findOne({ _id: message._id });
+
+                    acknowledgement(messageResponse);
+                }
+
+                // console.log("Message response: ", messageResponse);
+
+                // Emit real-time message to the receiver
+                if (messageResponse.sellerId && messageResponse.sentBy === "buyer" &&
+                    messageResponse.sellerId?.socketStatus === "yes" && messageResponse.sellerId?.socketId) {
+                    io.sockets.to(messageResponse.sellerId.socketId).emit("newMessage", messageResponse);
+                    // console.log("newMessage socket emitted to seller.");
+                } else if (messageResponse.buyerId && messageResponse.sentBy === "seller" &&
+                    messageResponse.buyerId?.socketStatus === "yes" && messageResponse.buyerId?.socketId) {
+                    io.sockets.to(messageResponse.buyerId.socketId).emit("newMessage", messageResponse);
+                    // console.log("newMessage socket emitted to buyer.");
+                }
+
+                // Optional: Handle push notifications for chat (if implemented)
+
+            } catch (error) {
+                console.error("Error in sendMessage socket: ", error);
+                acknowledgement({ error: "Failed to send message." });
+            }
+        });
+
+
+        socket.on("messagesList", async function (data, acknowledgement) {
+            try {
+                if (!data.buyerId || !data.sellerId || !data.productId || !data.sender) {
+                    return acknowledgement({ message: "Please fill all required fields." });
+                }
+
+                // Find the chat between buyer and seller for the given product
+                const chat = await ChatService.findOne({
+                    buyerId: data.buyerId,
+                    sellerId: data.sellerId,
+                    productId: data.productId
+                });
+
+                // If no chat found, return an empty messages array
+                if (!chat) {
+                    return acknowledgement({ messages: [] });
+                }
+
+                // Retrieve all messages for this chat
+                const messages = await chatMessageServices.find({ chatId: chat._id });
+
+                // Mark unread messages as read for the opposite party (not the sender)
+                const senderRole = data.sender; // 'buyer' or 'seller'
+                await chatMessageServices.updateMany({
+                    chatId: chat._id,
+                    read: false,
+                    sentBy: { $ne: senderRole }  // Messages not sent by the current user
+                }, { $set: { read: true } });
+
+                // Update unread counts in the chat for the buyer or seller
+                if (senderRole === 'buyer') {
+                    await ChatService.updateById({ _id: chat._id }, { $set: { buyerUnreadCount: 0 } });
+                } else if (senderRole === 'seller') {
+                    await ChatService.updateById({ _id: chat._id }, { $set: { sellerUnreadCount: 0 } });
+                }
+
+                // Return the list of messages
+                acknowledgement(messages);
+
+            } catch (error) {
+                console.error("Error in messagesList:", error);
+                acknowledgement({ error: "Failed to fetch messages." });
+            }
+        });
+
+        socket.on('sellerPlaceBids', async function (data, acknowledgement) {
+            try {
+
+                if (!data.sellerId || !data.productId || !data.bidAmount) {
+                    return acknowledgement({ message: __("PLEASE_FILL_ALL_REQUIRED_FIELD") });
+                }
+
+                // Check if the product exists
+                const product = await productService.findOneWithDetails({ _id: data.productId });
+
+                // console.log("product Detail in seller Place Bids ======>>>>", product);
+
+                if (!product && !product?.productAvailable) {
+                    return acknowledgement({ message: __("PRODUCT_NO_MORE_AVAILABLE_FOR_BIDS") });
+                }
+
+                // Check if the seller exists
+                const seller = await userService.findOne({ _id: data.sellerId });
+                if (!seller) {
+                    return acknowledgement({ message: __("SELLER_NOT_FOUND !!") });
+                }
+
+                const bidAvail = seller?.bidBalance || 0; // Default to 0 if undefined
+
+                // Check if seller has bids available
+                if (bidAvail <= 0) {
+                    return acknowledgement({ message: __("NO_MORE_BIDS_AVAILABLE") });
+                }
+
+                // Check if the bid has already been placed for this product by this seller
+                const alreadyPlacedBids = await bidService.findOne({
+                    bidder: data.sellerId,
+                    product: data.productId,
+                    status: 'sent',
+                    bidAmount: data.bidAmount
+                });
+
+                if (alreadyPlacedBids) {
+                    return acknowledgement({ message: __("BID_ALREADY_PLACED") });
+                }
+
+                // Place a new bid
+                const bid = await bidService.createOne({
+                    product: data.productId,
+                    bidder: data.sellerId,
+                    receiver: product.buyer,
+                    bidAmount: data.bidAmount,
+                });
+
+                // Decrease seller's available bids count
+                const remainBids = bidAvail - 1;
+                await userService.findAndUpdate(
+                    { _id: data.sellerId },
+                    { $set: { bidBalance: remainBids } }
+                );
+
+                console.log("Bids updated for seller:", remainBids);
+
+                // Determine the new starting bid (minimum of existing startingBid and new bid)
+                const minBidAmount = Math.min(data.bidAmount, product.startingBid || data.bidAmount);
+
+                // Update product with new bid, startingBid, and latestBid
+                await productService.findAndUpdate(
+                    { _id: product._id },
+                    {
+                        $push: { bids: bid._id },
+                        startingBid: minBidAmount,
+                        latestBid: data.bidAmount
+                    }
+                );
+
+                const bidData = await bidService.findOne({ _id: bid._id });
+
+                console.log("bid data in sellerPlaceBids =========>>>>", bidData);
+
+                if (bidData.receiver && bidData?.receiver?.socketStatus === "yes" && bidData?.receiver?.socketId) {
+                    io.sockets.to(bidData.receiver.socketId).emit("newBidIncoming", bidData);
+                    // console.log("newBidIncoming socket emitted to Buyer");
+                }
+
+
+                // Send notification to buyer about the new bid
+                // const buyer = await userService.findOne({ _id: product.buyer });
+                // if (buyer && buyer.firebaseToken) {
+                //     await sendBidReceivedNotification(buyer.firebaseToken, bid._id, product, data.bidAmount, product.buyer, req.seller._id);
+                // }
+
+                // Acknowledge the seller that the bid was placed successfully
+                return acknowledgement({ success: true, bidsData: bid, message: "Bids Placed Succesfully" });
+            }
+            catch (error) {
+                console.error("Error in placing Seller Bids Sockets =====>>>>>", error);
+                return acknowledgement({ error: "Getting Error in placing Your Bids" });
+            }
+        });
+
+        socket.on('buyerAcceptBids', async function (data, acknowledgement) {
+            try {
+                const bid = await bidService.findOneWithPopulateThree({ _id: data._id }); // populate('product bidder receiver');
+
+                if (!bid) {
+                    return acknowledgement({ error: __("BID_NOT_FOUND") });
+                }
+
+                if (bid.status !== 'sent') {
+                    return acknowledgement({ error: __(`YOUR_BID_ALREADY_PROCESSED_AND_STATUS_IS_${bid.status}`), data: bid });
+                }
+
+                const product = bid.product;
+                const buyer = bid.receiver; // bid.receiver is the buyer
+                const seller = bid.bidder;
+
+                // Create a new order
+                const order = await orderService.createOne({
+                    orderID: utils.generateRandomOrderID(18),
+                    product: product._id,
+                    buyer: buyer._id,
+                    seller: seller._id,
+                    amount: bid.bidAmount,
+                    quantity: product.quantity,
+                    currency: product.currency,
+                    currencySymbol: product.currencySymbol,
+                    buyerAddress: buyer.userAddress,
+                    confirmedAt: Date.now()
+                });
+
+                // Update bid status to 'accepted' and add orderID to the bid
+                await bidService.findAndUpdate({ _id: bid._id }, { $set: { status: 'accepted', orderID: order._id } });
+
+                // emit a real-time update to the both seller and buyer' using socket 
+                socket.to(buyer._id.toString()).emit("orderCreated", order);
+                socket.to(seller._id.toString()).emit("orderCreated", order);
+
+                // Update product's buyer
+                await productService.findAndUpdate({ _id: product._id }, { $set: { buyer: buyer._id } });
+
+                // Send a notification to the seller
+                const sellerUser = await userService.findOne({ _id: seller._id });
+                if (sellerUser && sellerUser.firebaseToken) {
+                    await sendBidAcceptedNotification(sellerUser.firebaseToken, bid._id, seller._id, buyer._id);
+                }
+
+                // Emit a real-time update to the seller's socket
+                socket.to(seller._id.toString()).emit('bidAccepted', {
+                    productId: product._id,
+                    bidAmount: bid.bidAmount,
+                    buyerId: buyer._id,
+                    bidId: bid._id,
+                    orderId: order.orderID
+                });
+
+                // Acknowledge the buyer that the bid was accepted successfully
+                acknowledgement({ success: true, bidId: bid._id, orderId: order._id, message: "Your bid has been accepted" });
+
+            } catch (error) {
+                console.error("Error in accepting bids of buyer ======>>>>", error);
+                acknowledgement({ error: "Error occurred while accepting the bid" });
+            }
+        });
+
+
+        socket.on('buyerRejectBids', async function (data, acknowledgement) {
+            try {
+                const bid = await bidService.findOne({ _id: data._id });
+
+                if (!bid) {
+                    return acknowledgement({ error: __("BID_NOT_FOUND") });
+                }
+
+                // Check if there is an order related to this bid and remove it if it exists
+                const orderRelatedToBid = await orderService.findOne({ _id: bid.orderID });
+                if (orderRelatedToBid) {
+                    await orderService.removeData({ _id: bid.orderID });
+                    // console.log("Order deleted successfully when rejected by buyer");
+                }
+
+                // Update the bid status to 'rejected'
+                await bidService.findAndUpdate({ _id: bid._id }, { $set: { status: 'rejected' } });
+
+                // Fetch the seller's details to send the notification
+                const sellerUser = await userService.findOne({ _id: bid.bidder });
+                if (sellerUser && sellerUser.firebaseToken) {
+                    // Send the notification to the seller
+                    await sendBidRejectedNotification(sellerUser.firebaseToken, bid._id, sellerUser._id, bid.receiver._id);
+                }
+
+                // Emit a real-time update to the seller's socket
+                socket.to(bid.bidder.toString()).emit('bidRejected', {
+                    productId: bid.product.toString(),
+                    bidId: bid._id,
+                    buyerId: bid.receiver.toString(),
+                });
+
+                // Acknowledge the buyer that the bid was rejected successfully
+                acknowledgement({ success: true, bidId: bid._id, message: "Bid has been rejected" });
+
+            } catch (error) {
+                console.error("Error in rejecting bids ======>>>>", error);
+                acknowledgement({ error: "Error occurred while rejecting the bid" });
+            }
+        });
+
+
+        socket.on('bidslist', async function (data, acknowledgement) {
+            try {
+                const pageSize = data.limit || 10;
+                const sortByField = data.orderBy || "createdAt";
+                const sortOrder = data.order || -1;
+                const pageNo = data.pageNo || 1;
+
+                let query = {};
+
+                if (data.fieldName && data.fieldValue) {
+                    query[data.fieldName] = { $regex: data.fieldValue, $options: 'i' };
+                }
+
+                if (data.search) {
+                    data.search = data.search.trim();
+                    query['$or'] = [{ status: { $regex: data.search, $options: 'i' } }];
+                }
+
+                if (data.status) {
+                    query.status = data.status;
+                }
+
+                const count = await bidService.countData(query);
+                const aggregateList = await bidService.aggregateList(query, sortByField, sortOrder, pageNo, pageSize);
+
+                if (aggregateList.length === 0) {
+                    return acknowledgement({ message: __("BIDS_LIST_EMPTY"), data: [], count: 0 });
+                }
+
+                // Send the initial list of bids
+                acknowledgement({ message: __("BIDS_LIST_SUCCESS"), data: aggregateList, count: count });
+
+                // Listen for real-time updates
+                socket.join(data.buyerId.toString());  // Join the buyer's room to listen for updates
+
+            } catch (error) {
+                console.log("Error in getting bids list ======>>>>", error);
+                acknowledgement({ error: "Error in listing bids for specific products" });
+            }
+        });
+
+        socket.on('disconnect', async (reason) => {
+            console.log("socket Disconnected", socket.id);
+        });
+    });
+}

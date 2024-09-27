@@ -33,7 +33,7 @@ module.exports = {
         return await userModel.findByIdAndUpdate(id, data, { new: true });
     },
     findAndUpdate: async (find, data) => {
-        return await userModel.findOneAndUpdate(find, data, { new: true, upsert: true });
+        return await userModel.findOneAndUpdate(find, data, { new: true });
     },
     getData: async (current_page, row_per_page, obj = {}) => {
         const documentToSkip = row_per_page * (((current_page > 0 && current_page) || 1) - 1);

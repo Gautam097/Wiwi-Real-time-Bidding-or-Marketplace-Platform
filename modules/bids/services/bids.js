@@ -6,11 +6,11 @@ module.exports = {
         return await bidModel.findOne(data).populate('product bidder receiver');
     },
     findOne: async (data) => {
-        return await bidModel.findOne(data);
+        return await bidModel.findOne(data)
+            .populate({ path: 'product' })
+            .populate({ path: 'bidder', select: "name email profileImage status socketId socketStatus  firebaseToken mobileNumber countryCode" })
+            .populate({ path: 'receiver', select: "name email profileImage status socketId socketStatus  firebaseToken mobileNumber countryCode" });
     },
-    // find: async (data) => {
-    //     return await bidModel.find(data).populate('product bidder receiver orderID');
-    // },
     find: async (data) => {
         return await bidModel.find(data)
             .populate({
