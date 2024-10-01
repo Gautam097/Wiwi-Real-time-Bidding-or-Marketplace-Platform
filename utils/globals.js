@@ -29,6 +29,17 @@ let sendSuccessResponse = function (result, res, other) {
     return res.status(result.status_code || 200).send(sendData);
 };
 
+let sendSubscriptionExpiryResponse = function (err, res) {
+    return res.status(err.status_code || 204)
+        .send({
+            status: "failure",
+            status_code: err.status_code || 204,
+            message: err.message,
+            error_description: err.error_description || '',
+            data: err.data || {}
+        });
+};
+
 let getCurrentDateAndTimeInCityTimezoneFromUTC = (cityTimezone) => {
     let a = moment.tz(new Date(), cityTimezone)
     return a;
@@ -257,5 +268,6 @@ module.exports = {
     getCurrencySymbol,
     generateTransactionId,
     calculateDistance,
-    replacePlaceholders
+    replacePlaceholders,
+    sendSubscriptionExpiryResponse
 }

@@ -11,7 +11,7 @@ let userSchema = mongoose.Schema(
         salt: { type: String, default: null },
         profileImage: { type: String, default: null },
         walletBalance: { type: Number, default: 0 },
-        role: { type: String, enum: ['Buyer', 'Seller', 'Admin'], default: null },
+        role: { type: String, enum: ['Buyer', 'Seller', 'Admin', 'SubAdmin'], default: null },
         authToken: { type: String, default: null },
         userLocation: { type: { type: String, enum: ['Point'], default: "Point" }, coordinates: { type: [Number], default: [0, 0] } }, // Array of numbers [longitude, latitude]
         status: { type: String, enum: ['inactive', 'active', 'blocked', 'deleted'], default: 'active' },

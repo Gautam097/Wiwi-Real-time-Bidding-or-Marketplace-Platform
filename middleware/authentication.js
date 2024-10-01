@@ -3,6 +3,7 @@ const userService = require("../modules/users/services/user");
 const adminService = require("../modules/admin/services/admin");
 const mongoose = require('mongoose');
 const utils = require('../utils/globals');
+const sellerSubscription = require('../modules/admin/services/sellerSubscription');
 
 const authenticateBuyer = async (req, res, next) => {
     try {
@@ -79,6 +80,16 @@ const authenticateSeller = async (req, res, next) => {
         if (user && user.status === "deleted") {
             return utils.sendErrorResponse({ message: __("ACCOUNT_DELETED") }, res);
         }
+
+        let activeSubscription = await sellerSubscription.findOne({
+            sellerId: user._id,
+            expiryAt: { $gte: new Date() },
+            status: { $in: ["active", "cancelled"] }
+        });
+        if(!activeSubscription){
+            return utils.sendSubscriptionExpiryResponse({ message: __("ACCOUNT_SUBSCRIPTION_EXPIRED") }, res);
+        }
+
         req.seller = user;
         req.token = token;
 
@@ -88,7 +99,6 @@ const authenticateSeller = async (req, res, next) => {
         utils.sendErrorResponse({ message: __("INVALID_TOKEN") }, res);
     }
 };
-
 
 const authenticateUser = async (req, res, next) => {
     try {

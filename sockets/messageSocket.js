@@ -7,7 +7,7 @@ const bidService = require('../modules/bids/services/bids.js');
 const orderService = require('../modules/order/services/order.js');
 const userService = require('../modules/users/services/user.js');
 const { sendChatNotification } = require('../modules/notification/services/notificationServices');
-const { __ } = require('i18n');
+const utils = require('../utils/globals.js');
 
 module.exports.setupSocket = async (server, app) => {
     var io = new Server(server, { cors: { origin: '*', } });
@@ -215,7 +215,7 @@ module.exports.setupSocket = async (server, app) => {
 
         socket.on("messagesList", async function (data, acknowledgement) {
             try {
-                if (!data.buyerId || !data.sellerId || !data.productId || !data.sender) {
+                if (!data.buyerId || !data.sellerId || !data.productId) {
                     return acknowledgement({ message: "Please fill all required fields." });
                 }
 
@@ -282,6 +282,8 @@ module.exports.setupSocket = async (server, app) => {
 
                 const bidAvail = seller?.bidBalance || 0; // Default to 0 if undefined
 
+                console.log("bids Available in seller account =====>>>", bidAvail);
+
                 // Check if seller has bids available
                 if (bidAvail <= 0) {
                     return acknowledgement({ message: __("NO_MORE_BIDS_AVAILABLE") });
@@ -335,7 +337,7 @@ module.exports.setupSocket = async (server, app) => {
 
                 if (bidData.receiver && bidData?.receiver?.socketStatus === "yes" && bidData?.receiver?.socketId) {
                     io.sockets.to(bidData.receiver.socketId).emit("newBidIncoming", bidData);
-                    // console.log("newBidIncoming socket emitted to Buyer");
+                    console.log("newBidIncoming socket emitted to Buyer");
                 }
 
 
@@ -356,7 +358,7 @@ module.exports.setupSocket = async (server, app) => {
 
         socket.on('buyerAcceptBids', async function (data, acknowledgement) {
             try {
-                const bid = await bidService.findOneWithPopulateThree({ _id: data._id }); // populate('product bidder receiver');
+                const bid = await bidService.findOne({ _id: data.bidId }); // populate('product bidder receiver');
 
                 if (!bid) {
                     return acknowledgement({ error: __("BID_NOT_FOUND") });
@@ -370,58 +372,71 @@ module.exports.setupSocket = async (server, app) => {
                 const buyer = bid.receiver; // bid.receiver is the buyer
                 const seller = bid.bidder;
 
+                console.log("in buyer Accepts bids ::: buyer data are  ====>>>>>", buyer);
+                console.log("in buyer Accept bids seller data are ======>>>>", seller);
+
                 // Create a new order
                 const order = await orderService.createOne({
                     orderID: utils.generateRandomOrderID(18),
-                    product: product._id,
-                    buyer: buyer._id,
-                    seller: seller._id,
-                    amount: bid.bidAmount,
-                    quantity: product.quantity,
-                    currency: product.currency,
-                    currencySymbol: product.currencySymbol,
-                    buyerAddress: buyer.userAddress,
-                    confirmedAt: Date.now()
+                    product: product?._id,
+                    buyer: buyer?._id,
+                    seller: seller?._id,
+                    amount: bid?.bidAmount,
+                    quantity: product?.quantity,
+                    currency: product?.currency,
+                    currencySymbol: product?.currencySymbol,
+                    buyerAddress: buyer?.userAddress,
+                    confirmedAt: new Date(),
                 });
+
+                console.log("order created in buyer Accepts bids ====>>>>>", order);
 
                 // Update bid status to 'accepted' and add orderID to the bid
-                await bidService.findAndUpdate({ _id: bid._id }, { $set: { status: 'accepted', orderID: order._id } });
+                await bidService.findAndUpdate({ _id: bid._id }, { $set: { status: 'accepted', order: order._id } });
 
-                // emit a real-time update to the both seller and buyer' using socket 
-                socket.to(buyer._id.toString()).emit("orderCreated", order);
-                socket.to(seller._id.toString()).emit("orderCreated", order);
-
-                // Update product's buyer
-                await productService.findAndUpdate({ _id: product._id }, { $set: { buyer: buyer._id } });
-
-                // Send a notification to the seller
-                const sellerUser = await userService.findOne({ _id: seller._id });
-                if (sellerUser && sellerUser.firebaseToken) {
-                    await sendBidAcceptedNotification(sellerUser.firebaseToken, bid._id, seller._id, buyer._id);
+                // emit a real-time update to the both seller and buyer' using socket regarding order Creation
+                if (order && buyer.socketId && buyer.socketStatus === "yes") {
+                    io.sockets.to(buyer.socketId).emit("orderCreated", order);
+                    console.log("order created and emitted to the buyer =====>>>");
                 }
 
-                // Emit a real-time update to the seller's socket
-                socket.to(seller._id.toString()).emit('bidAccepted', {
-                    productId: product._id,
-                    bidAmount: bid.bidAmount,
-                    buyerId: buyer._id,
-                    bidId: bid._id,
-                    orderId: order.orderID
-                });
+                if (order && seller.socketId && seller.socketStatus === "yes") {
+                    io.sockets.to(seller.socketId).emit("orderCreated", order);
+                    console.log("order Created emitted to the seller ======>>>>");
+                }
 
+                // Update product's buyer
+                const productClose = await productService.findAndUpdate({ _id: product._id }, { $set: { buyer: buyer._id, productAvailable: false } });
+
+                // Send a notification to the seller
+                // const sellerUser = await userService.findOne({ _id: seller._id });
+                // if (sellerUser && sellerUser.firebaseToken) {
+                //     await sendBidAcceptedNotification(sellerUser.firebaseToken, bid._id, seller._id, buyer._id);
+                // }
+
+                // Emit a real-time update to the seller's socket
+                if (productClose && seller.socketId && seller.socketStatus === "yes") {
+                    io.sockets.to(seller.socketId).emit('bidAccepted', {
+                        productId: product._id,
+                        bidAmount: bid.bidAmount,
+                        buyerId: buyer._id,
+                        bidId: bid._id,
+                        orderId: order.orderID
+                    });
+
+                }
                 // Acknowledge the buyer that the bid was accepted successfully
-                acknowledgement({ success: true, bidId: bid._id, orderId: order._id, message: "Your bid has been accepted" });
+                return acknowledgement({ success: true, bidId: bid._id, orderCreated: order, message: "Your bid has been accepted" });
 
             } catch (error) {
                 console.error("Error in accepting bids of buyer ======>>>>", error);
-                acknowledgement({ error: "Error occurred while accepting the bid" });
+                return acknowledgement({ error: "Error occurred while accepting the bid" });
             }
         });
 
-
         socket.on('buyerRejectBids', async function (data, acknowledgement) {
             try {
-                const bid = await bidService.findOne({ _id: data._id });
+                const bid = await bidService.findOne({ _id: data.bidId });
 
                 if (!bid) {
                     return acknowledgement({ error: __("BID_NOT_FOUND") });
@@ -435,31 +450,29 @@ module.exports.setupSocket = async (server, app) => {
                 }
 
                 // Update the bid status to 'rejected'
-                await bidService.findAndUpdate({ _id: bid._id }, { $set: { status: 'rejected' } });
+                const bidRejected = await bidService.findAndUpdate({ _id: bid._id }, { $set: { status: 'rejected' } });
 
                 // Fetch the seller's details to send the notification
-                const sellerUser = await userService.findOne({ _id: bid.bidder });
-                if (sellerUser && sellerUser.firebaseToken) {
-                    // Send the notification to the seller
-                    await sendBidRejectedNotification(sellerUser.firebaseToken, bid._id, sellerUser._id, bid.receiver._id);
-                }
+                // const sellerUser = await userService.findOne({ _id: bid.bidder });
+
+                // if (sellerUser && sellerUser.firebaseToken) {
+                //     // Send the notification to the seller
+                //     await sendBidRejectedNotification(sellerUser.firebaseToken, bid._id, sellerUser._id, bid.receiver._id);
+                // }
 
                 // Emit a real-time update to the seller's socket
-                socket.to(bid.bidder.toString()).emit('bidRejected', {
-                    productId: bid.product.toString(),
-                    bidId: bid._id,
-                    buyerId: bid.receiver.toString(),
-                });
+                if (bidRejected && bid.bidder.socketId && bid.bidder.socketStatus === "yes") {
+                    io.sockets.to(bid.bidder.socketId).emit("bidRejected", bid);
+                }
 
                 // Acknowledge the buyer that the bid was rejected successfully
-                acknowledgement({ success: true, bidId: bid._id, message: "Bid has been rejected" });
+                return acknowledgement({ success: true, bidData: bid, message: __("YOUR_BID_HAS_BEEN_REJECTED") });
 
             } catch (error) {
                 console.error("Error in rejecting bids ======>>>>", error);
-                acknowledgement({ error: "Error occurred while rejecting the bid" });
+                return acknowledgement({ error: "Error occurred while rejecting the bid" });
             }
         });
-
 
         socket.on('bidslist', async function (data, acknowledgement) {
             try {
@@ -467,6 +480,10 @@ module.exports.setupSocket = async (server, app) => {
                 const sortByField = data.orderBy || "createdAt";
                 const sortOrder = data.order || -1;
                 const pageNo = data.pageNo || 1;
+
+                if (!data.limit || !data.orderBy || !data.order || !data.pageNo || !data.product) {
+                    return acknowledgement({ error: "please fill required field" });
+                }
 
                 let query = {};
 
@@ -483,6 +500,10 @@ module.exports.setupSocket = async (server, app) => {
                     query.status = data.status;
                 }
 
+                if (data.product) {
+                    query.product = data.product;
+                }
+
                 const count = await bidService.countData(query);
                 const aggregateList = await bidService.aggregateList(query, sortByField, sortOrder, pageNo, pageSize);
 
@@ -491,19 +512,23 @@ module.exports.setupSocket = async (server, app) => {
                 }
 
                 // Send the initial list of bids
-                acknowledgement({ message: __("BIDS_LIST_SUCCESS"), data: aggregateList, count: count });
-
-                // Listen for real-time updates
-                socket.join(data.buyerId.toString());  // Join the buyer's room to listen for updates
+                return acknowledgement({ message: __("BIDS_LIST_SUCCESS"), data: aggregateList, count: count });
 
             } catch (error) {
                 console.log("Error in getting bids list ======>>>>", error);
-                acknowledgement({ error: "Error in listing bids for specific products" });
+                return acknowledgement({ error: "Error in listing bids for specific products" });
             }
         });
 
         socket.on('disconnect', async (reason) => {
             console.log("socket Disconnected", socket.id);
+            await userService.findAndUpdate({
+                socketId: socket.id
+            }, {
+                socketId: null,
+                socketConnectedAt: null,
+                socketStatus: false
+            });
         });
     });
 }
