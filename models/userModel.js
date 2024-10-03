@@ -46,7 +46,10 @@ let userSchema = mongoose.Schema(
         isTrialTaken: { type: Boolean, enum: [true, false], default: false },
         freeTrailDays: { type: Number, default: 0 },
         bidBalance: { type: Number, default: 0 },
-        isSubscribed: { type: Boolean, enum: [true, false], default: false }
+        isSubscribed: { type: Boolean, enum: [true, false], default: false },
+
+        //Google Lens Token
+        googleLensToken: { type: String, default: null },
 
     },
     {
