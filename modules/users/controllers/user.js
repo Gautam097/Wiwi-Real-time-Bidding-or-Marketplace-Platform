@@ -399,7 +399,7 @@ exports.sendVerificationCode = async (req, res) => {
         const message = `Dear ${user.name}, Your Verification Code is: ${OTP}.`;
 
         // Send OTP via SMS
-        const smsResponse = await sendTwilioMessage(user?.countryCode, data.mobileNumber, message);
+        const smsResponse = await sendTwilioMessage(data.mobileNumber, user.countryCode, message);
 
         if (smsResponse.status) {
             return utils.sendSuccessResponse({ message: __("OTP_SENT_SUCCESSFULLY"), data: updatedUser }, res);
