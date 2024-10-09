@@ -14,7 +14,7 @@ let userSchema = mongoose.Schema(
         role: { type: String, enum: ['Buyer', 'Seller', 'Admin', 'SubAdmin'], default: null },
         authToken: { type: String, default: null },
         userLocation: { type: { type: String, enum: ['Point'], default: "Point" }, coordinates: { type: [Number], default: [0, 0] } }, // Array of numbers [longitude, latitude]
-        status: { type: String, enum: ['inactive', 'active', 'blocked', 'deleted'], default: 'active' },
+        status: { type: String, enum: ['inactive', 'active', 'blocked', 'pending', 'deleted'], default: 'pending' },
         OTP: { type: String, default: null },
         OTPExp: { type: Date, default: null },
         socketId: { type: String, default: null },

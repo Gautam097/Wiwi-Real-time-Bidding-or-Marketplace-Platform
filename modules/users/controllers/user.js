@@ -24,7 +24,8 @@ exports.register = async (req, res) => {
                 { email: data.email },
                 { mobileNumber: data.mobileNumber }
             ],
-            status: { $in: ['inactive', 'deleted', 'blocked', 'active', 'buyer', 'seller', 'admin'] }
+            status: { $in: ['inactive', 'active'] },
+            role: { $in: ['Buyer', 'Seller', 'Admin', 'SubAdmin'] }
         });
 
         if (userExist) {
@@ -47,8 +48,8 @@ exports.register = async (req, res) => {
             data.salt = getHash.salt;
         }
 
-         // Check and assign userLocation (latitude, longitude)
-         if (!data.userLocation || !data.userLocation.coordinates) {
+        // Check and assign userLocation (latitude, longitude)
+        if (!data.userLocation || !data.userLocation.coordinates) {
             // Default userLocation if not provided
             data.userLocation = { type: "Point", coordinates: [0, 0] };
         }
@@ -71,9 +72,15 @@ exports.login = async (req, res) => {
         const user = await service.findOne({
             email: data.email.toLowerCase(),
             status: {
-                $nin: ['deleted', 'pending']
+                $nin: ['deleted']
             }
         });
+        if (user?.status === "inactive") {
+            return utils.sendErrorResponse({ message: __("ACCOUNT_INACTIVE"), data: {} }, res);
+        }
+        if (user?.status === "pending") {
+            return utils.sendErrorResponse({ message: __("ACCOUNT_NOT_VERIFIED"), data: {} }, res);
+        }
         if (!user) {
             return utils.sendErrorResponse({ message: __("ACCOUNT_NOT_FOUND"), data: {} }, res);
         };
@@ -265,7 +272,7 @@ exports.deleteAccount = async (req, res) => {
             return utils.sendErrorResponse({ message: __("USER_NOT_EXIST") });
         }
 
-        let updatedUser = await service.findAndUpdate({
+        await service.findAndUpdate({
             "_id": req.user._id
         }, {
             $set: {
@@ -359,6 +366,18 @@ exports.sendVerificationCode = async (req, res) => {
             }
         });
 
+        if (user?.status === 'inactive') {
+            return utils.sendErrorResponse({ message: __("ACCOUNT_INACTIVE_BY_ADMIN"), data: {} }, res);
+        }
+
+        if (user?.status === 'blocked') {
+            return utils.sendErrorResponse({ message: __("ACCOUNT_BLOCKED_BY_ADMIN"), data: {} }, res);
+        }
+
+        // if (user?.status === 'active') {
+        //     return utils.sendErrorResponse({ message: __("ACCOUNT_ALREADY_VERIFIED"), data: {} }, res);
+        // }
+
         if (!user) {
             return utils.sendErrorResponse({ message: __("USER_NOT_FOUND"), data: {} }, res);
         }
@@ -380,7 +399,7 @@ exports.sendVerificationCode = async (req, res) => {
         const message = `Dear ${user.name}, Your Verification Code is: ${OTP}.`;
 
         // Send OTP via SMS
-        const smsResponse = await sendTwilioMessage(data.mobileNumber, user.countryCode, message);
+        const smsResponse = await sendTwilioMessage(user?.countryCode, data.mobileNumber, message);
 
         if (smsResponse.status) {
             return utils.sendSuccessResponse({ message: __("OTP_SENT_SUCCESSFULLY"), data: updatedUser }, res);
@@ -402,7 +421,7 @@ exports.verifyCode = async (req, res) => {
         let user = await service.findOne({
             mobileNumber: data.mobileNumber.trim(),
             status: {
-                $ne: 'deleted'
+                $nin: ['deleted', 'blocked', 'inactive']
             }
         });
         if (!user) {
@@ -486,7 +505,9 @@ exports.resendCode = async (req, res) => {
 
         let user = await service.findOne({
             mobileNumber: data.mobileNumber.trim(),
-            status: { $ne: 'deleted' }
+            status: {
+                $nin: ['deleted', 'blocked', 'inactive']
+            }
         });
 
         if (!user) {
