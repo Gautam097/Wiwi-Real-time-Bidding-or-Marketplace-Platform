@@ -275,27 +275,34 @@ exports.update = async (req, res) => {
 
 exports.detail = async (req, res) => {
     try {
-        // let product = await service.findOneWithDetails({ _id: req.params._id });
-        let data = req.body;
-
-        const pageSize = data.limit || 10;
-        const sortByField = data.orderBy || "createdAt";
-        const sortOrder = parseInt(data.order) || -1;
-        const pageNo = parseInt(data.pageNo) || 1;
-
-        // Fetch the product details along with sorted, paginated bids
         let product = await service.findOneWithDetails(
             { _id: req.params._id },
-            sortByField,
-            sortOrder,
-            pageNo,
-            pageSize
         );
-
         if (!product) {
             return utils.sendErrorResponse({ message: __("PRODUCT_DOES_NOT_EXIST"), data: {} }, res);
         }
-        return utils.sendSuccessResponse({ message: __("PRODUCT_DETAILS_SUCCESS"), data: product }, res);
+        let order = await orderService.findOne({ product: product._id });
+        let trackData = null;
+        if(order){
+            trackData = {
+                orderID: order.orderID,
+                title: order.title,
+                amount: order.amount,
+                quantity: order.quantity,
+                status: order.status,
+                placedAt: order.placedAt,
+                confirmedAt: order.confirmedAt,
+                packedAt: order.packedAt,
+                shippedAt: order.shippedAt,
+                deliveredAt: order.deliveredAt,
+                expectedDeliveryDate: order.expectedDeliveryDate,
+            }
+        }
+        let response = {
+            ...product,
+            trackData
+        }
+        return utils.sendSuccessResponse({ message: __("PRODUCT_DETAILS_SUCCESS"), data: response }, res);
     }
     catch (error) {
         logger.error(req.logAction, "Products detail error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);

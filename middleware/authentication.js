@@ -100,6 +100,59 @@ const authenticateSeller = async (req, res, next) => {
     }
 };
 
+const authenticateSellerForPurchase = async (req, res, next) => {
+    try {
+        const authorizationHeader = req.get('Authorization');
+        if (!authorizationHeader) {
+            return utils.sendErrorResponse({ message: __("AUTHORIZATION_TOKEN_IS_REQUIRED") }, res);
+        }
+        const token = authorizationHeader.replace('Bearer ', '');
+        const decodedToken = verifyToken(token);
+
+
+        if (!decodedToken || !decodedToken.id) {
+            return utils.sendErrorResponse({ message: __("INVALID_TOKEN") }, res);
+        }
+
+        const userConditions = {
+            _id: new mongoose.Types.ObjectId(decodedToken.id),
+            status: { $ne: "deleted" },
+            authToken: token,
+            role: "Seller"
+        };
+        const user = await userService.findOne(userConditions);
+        if (!user) {
+            return utils.sendErrorResponse({ message: __("NOT_AUTHORIZED"), status_code: 401 }, res);
+        }
+        if (user.status === "inactive") {
+            return utils.sendErrorResponse({ message: __("ACCOUNT_INACTIVE") }, res);
+        }
+        if (user.status === "blocked") {
+            return utils.sendErrorResponse({ message: __("ACCOUNT_BLOCKED") }, res);
+        }
+        if (user && user.status === "deleted") {
+            return utils.sendErrorResponse({ message: __("ACCOUNT_DELETED") }, res);
+        }
+
+        let activeSubscription = await sellerSubscription.findOne({
+            sellerId: user._id,
+            expiryAt: { $gte: new Date() },
+            status: { $in: ["active", "cancelled"] }
+        });
+        if(activeSubscription){
+            return utils.sendSubscriptionExpiryResponse({ message: __("ACCOUNT_SUBSCRIPTION_ACTIVE") }, res);
+        }
+
+        req.seller = user;
+        req.token = token;
+
+        next();
+    }
+    catch (error) {
+        utils.sendErrorResponse({ message: __("INVALID_TOKEN") }, res);
+    }
+};
+
 const authenticateUser = async (req, res, next) => {
     try {
         const authorizationHeader = req.get('Authorization');
@@ -258,4 +311,5 @@ const authenticate = async (req, res, next) => {
     }
 };
 
-module.exports = { authenticateUser, authenticateAdmin, authenticate, authenticateBuyer, authenticateSeller };
+module.exports = { authenticateUser, authenticateAdmin, authenticate, authenticateBuyer, 
+    authenticateSeller, authenticateSellerForPurchase };

@@ -1,6 +1,6 @@
 const express = require('express');
 const router = express.Router();
-const { authenticateAdmin, authenticate, authenticateSeller } = require('../../middleware/authentication');
+const { authenticateAdmin, authenticate, authenticateSeller, authenticateSellerForPurchase } = require('../../middleware/authentication');
 
 const adminValidators = require('./validators/admin');
 const adminController = require('./controllers/admin');
@@ -78,7 +78,7 @@ router.post('/subscriptionPlans/list', authenticate, subscriptionValidators.list
 router.put('/subscriptionPlans/:_id', authenticateAdmin, subscriptionValidators.update, subscriptionControllers.update);
 router.get('/subscriptionPlans/:_id', authenticate, subscriptionValidators.detail, subscriptionControllers.detail);
 router.delete('/subscriptionPlans/:_id', authenticateAdmin, subscriptionValidators.remove, subscriptionControllers.remove);
-router.post('/subscriptionPlans/generateLink', authenticateSeller, subscriptionValidators.generatePaymentLink, subscriptionControllers.generatePaymentLink);
+router.post('/subscriptionPlans/generateLink', authenticateSellerForPurchase, subscriptionValidators.generatePaymentLink, subscriptionControllers.generatePaymentLink);
 
 // Transaction Management ||  Stripe Transaction webHook
 router.post('/subscription/webhook', subscriptionTransactionControllers.subscriptionWebhook);

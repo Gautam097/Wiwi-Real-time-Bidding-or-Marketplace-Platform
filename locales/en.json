@@ -138,5 +138,7 @@
 	"chatId is required": "Please provide chat _id",
 	"CHAT_MESSAGES_LIST_SUCCESS": "Chat Message List Successfully",
 	"NO_MORE_BIDS_AVAILABLE": "You have no more bids",
-	"YOUR_BID_HAS_BEEN_REJECTED": "Your Bids has been Rejected"
+	"YOUR_BID_HAS_BEEN_REJECTED": "Your Bids has been Rejected",
+	"ACCOUNT_SUBSCRIPTION_EXPIRED": "Your subscription has expired!",
+	"ACCOUNT_SUBSCRIPTION_ACTIVE":"You already have an active subscription plan!"
 }
