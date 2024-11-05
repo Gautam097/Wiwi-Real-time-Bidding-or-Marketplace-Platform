@@ -140,7 +140,7 @@ const authenticateSellerForPurchase = async (req, res, next) => {
             status: { $in: ["active", "cancelled"] }
         });
         if(activeSubscription){
-            return utils.sendSubscriptionExpiryResponse({ message: __("ACCOUNT_SUBSCRIPTION_ACTIVE") }, res);
+            return utils.sendErrorResponse({ message: __("ACCOUNT_SUBSCRIPTION_ACTIVE") }, res);
         }
 
         req.seller = user;
