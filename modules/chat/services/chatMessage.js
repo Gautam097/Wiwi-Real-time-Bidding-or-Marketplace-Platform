@@ -38,6 +38,24 @@ module.exports = {
     aggregateList: async (obj, sortByField, sortOrder, pageNo, pageSize) => {
         return await chatMessageModel.aggregate([
             { $match: obj },
+            {
+                $lookup: {
+                    from: 'users',
+                    localField: 'buyerId',
+                    foreignField: '_id',
+                    as: 'buyer'
+                }
+            },
+            { $unwind: { path: "$buyer", preserveNullAndEmptyArrays: true } },
+            {
+                $lookup: {
+                    from: 'users',
+                    localField: 'sellerId',
+                    foreignField: '_id',
+                    as: 'seller'
+                }
+            },
+            { $unwind: { path: "$seller", preserveNullAndEmptyArrays: true } },
             { $sort: { [sortByField]: parseInt(sortOrder) } },
             { $skip: (pageNo - 1) * pageSize },
             { $limit: parseInt(pageSize) }
