@@ -290,33 +290,43 @@ module.exports.setupSocket = async (server, app) => {
                 }
 
                 // Check if the bid has already been placed for this product by this seller
-                const alreadyPlacedBids = await bidService.findOne({
-                    bidder: data.sellerId,
-                    product: data.productId,
-                    status: 'sent',
-                    bidAmount: data.bidAmount
-                });
+                // const alreadyPlacedBids = await bidService.findOne({
+                //     bidder: data.sellerId,
+                //     product: data.productId,
+                //     status: 'sent',
+                //     bidAmount: data.bidAmount
+                // });
 
-                if (alreadyPlacedBids) {
-                    return acknowledgement({ message: __("BID_ALREADY_PLACED") });
-                }
+                // if (alreadyPlacedBids) {
+                //     return acknowledgement({ message: __("BID_ALREADY_PLACED") });
+                // }
 
                 // Place a new bid
-                const bid = await bidService.createOne({
+                let bid = await bidService.findOne({
                     product: data.productId,
                     bidder: data.sellerId,
                     receiver: product.buyer,
-                    bidAmount: data.bidAmount,
                 });
+                if (bid) {
+                    bid.bidAmount = data.bidAmount;
+                    await bid.save();
+                }
+                else {
+                    bid = await bidService.createOne({
+                        product: data.productId,
+                        bidder: data.sellerId,
+                        receiver: product.buyer,
+                        bidAmount: data.bidAmount
+                    });
 
-                // Decrease seller's available bids count
-                const remainBids = bidAvail - 1;
-                await userService.findAndUpdate(
-                    { _id: data.sellerId },
-                    { $set: { bidBalance: remainBids } }
-                );
-
-                console.log("Bids updated for seller:", remainBids);
+                    // Decrease seller's available bids count
+                    const remainBids = bidAvail - 1;
+                    await userService.findAndUpdate(
+                        { _id: data.sellerId },
+                        { $set: { bidBalance: remainBids } }
+                    );
+                    console.log("Bids updated for seller:", remainBids);
+                }
 
                 // Determine the new starting bid (minimum of existing startingBid and new bid)
                 const minBidAmount = Math.min(data.bidAmount, product.startingBid || data.bidAmount);
@@ -353,6 +363,41 @@ module.exports.setupSocket = async (server, app) => {
             catch (error) {
                 console.error("Error in placing Seller Bids Sockets =====>>>>>", error);
                 return acknowledgement({ error: "Getting Error in placing Your Bids" });
+            }
+        });
+
+        socket.on('sellerCancelBid', async function (data, acknowledgement) {
+            try {
+                const bid = await bidService.findOne({ _id: data.bidId });
+                if (!bid) {
+                    return acknowledgement({ error: __("BID_NOT_FOUND") });
+                }
+
+                const orderRelatedToBid = await orderService.findOne({ _id: bid.orderID });
+                if (orderRelatedToBid) {
+                    await orderService.removeData({ _id: bid.orderID });
+                }
+
+                // Update the bid status to 'cancelled'
+                const bidCancelled = await bidService.findAndUpdate({
+                    _id: bid._id
+                }, {
+                    $set: {
+                        status: 'cancelled'
+                    }
+                });
+
+                // Emit a real-time update to the seller's socket
+                if (bidCancelled && bid.receiver && bid.receiver.socketId && bid.receiver.socketStatus === "yes") {
+                    io.sockets.to(bid.receiver.socketId).emit("bidCancelled", bid);
+                }
+
+                // Acknowledge the buyer that the bid was rejected successfully
+                return acknowledgement({ success: true, bidData: bid, message: __("YOUR_BID_HAS_BEEN_CANCELLED") });
+
+            } catch (error) {
+                console.error("Error in rejecting bids ======>>>>", error);
+                return acknowledgement({ error: "Error occurred while cancelling the bid" });
             }
         });
 

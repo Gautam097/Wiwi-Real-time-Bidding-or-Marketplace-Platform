@@ -5,7 +5,8 @@ const productService = require('../../products/services/product');
 const orderService = require('../../order/services/order');
 const userService = require('../../users/services/user');
 const logger = require('../../../config/logger');
-const { sendBidReceivedNotification, sendBidAcceptedNotification, sendBidRejectedNotification } = require('../../notification/services/notificationServices');
+const { sendBidReceivedNotification, sendBidAcceptedNotification, sendBidRejectedNotification, 
+    sendBidCancelledNotification } = require('../../notification/services/notificationServices');
 
 // Function for API for Sellers to Place Bids
 exports.sellerPlaceBids = async (req, res) => {
@@ -37,33 +38,44 @@ exports.sellerPlaceBids = async (req, res) => {
         }
 
         // Check if the bid has already been placed for this product by this seller
-        const alreadyPlacedBids = await bidService.findOne({
-            bidder: req.seller._id,
-            product: data.productId,
-            status: 'sent',
-            bidAmount: data.bidAmount
-        });
+        // commented bcoz seller can update the bid
+        // const alreadyPlacedBids = await bidService.findOne({
+        //     bidder: req.seller._id,
+        //     product: data.productId,
+        //     status: 'sent',
+        //     bidAmount: data.bidAmount
+        // });
 
-        if (alreadyPlacedBids) {
-            return utils.sendErrorResponse({ message: __("BID_ALREADY_PLACED"), data: {} }, res);
-        }
+        // if (alreadyPlacedBids) {
+        //     return utils.sendErrorResponse({ message: __("BID_ALREADY_PLACED"), data: {} }, res);
+        // }
 
         // Place a new bid
-        const bid = await bidService.createOne({
+        let bid = await bidService.findOne({
             product: data.productId,
             bidder: req.seller._id,
             receiver: product.buyer,
-            bidAmount: data.bidAmount,
         });
+        if (bid) {
+            bid.bidAmount = data.bidAmount;
+            await bid.save();
+        }
+        else {
+            bid = await bidService.createOne({
+                product: data.productId,
+                bidder: req.seller._id,
+                receiver: product.buyer,
+                bidAmount: data.bidAmount
+            });
 
-        // Decrease seller's available bids count
-        const remainBids = bidAvail - 1;
-        await userService.findAndUpdate(
-            { _id: req.seller._id },
-            { $set: { bidBalance: remainBids } }
-        );
-
-        console.log("Bids updated for seller:", remainBids);
+            // Decrease seller's available bids count
+            const remainBids = bidAvail - 1;
+            await userService.findAndUpdate(
+                { _id: req.seller._id },
+                { $set: { bidBalance: remainBids } }
+            );
+            console.log("Bids updated for seller:", remainBids);
+        }
 
         // Determine the new starting bid (minimum of existing startingBid and new bid)
         const minBidAmount = Math.min(data.bidAmount, product.startingBid || data.bidAmount);
@@ -86,6 +98,48 @@ exports.sellerPlaceBids = async (req, res) => {
 
         // Success response for bid placed
         return utils.sendSuccessResponse({ message: __("YOUR_BIDS_PLACED_SUCCESFULLY"), data: bid }, res);
+
+    } catch (error) {
+        logger.error(req.logAction, "Error placing bid", "ERROR: " + error.message, "STACK: " + error.stack);
+        return utils.sendErrorResponse(error, res);
+    }
+};
+
+exports.sellerCancelBid = async (req, res) => {
+    try {
+        const bid = await bidService.findOne({
+            _id: req.params._id
+        });
+        if (!bid) {
+            return utils.sendErrorResponse({ message: __("BID_NOT_FOUND"), data: {} }, res);
+        }
+        let cancelledBid = await bidService.findAndUpdate({ 
+            _id: bid._id 
+        }, { 
+            $set: { 
+                status: 'cancelled' 
+            } 
+        });
+
+        const receiverUser = await userService.findOne({ _id: bid.receiver });
+        if (receiverUser && receiverUser.firebaseToken) {
+            await sendBidCancelledNotification(
+                receiverUser.firebaseToken, 
+                bid?.product?.name, 
+                receiverUser._id, 
+                req.seller._id
+            );
+        }
+
+        const orderRelatedToBid = await orderService.findOne({ _id: bid.orderID });
+        if (orderRelatedToBid) {
+            await orderService.removeData({ _id: bid.orderID });
+        }
+
+        return utils.sendSuccessResponse({ 
+            message: __("BID_CANCELLED_SUCCESFULLY"), 
+            data: cancelledBid 
+        }, res);
 
     } catch (error) {
         logger.error(req.logAction, "Error placing bid", "ERROR: " + error.message, "STACK: " + error.stack);

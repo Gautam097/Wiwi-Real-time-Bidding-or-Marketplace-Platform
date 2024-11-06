@@ -32,6 +32,31 @@ const sellerPlaceValidate = (req, res, next) => {
     }
 };
 
+const sellerCancelValidate = (req, res, next) => {
+    req.logAction = {
+        uuid: req.uuid,
+        apiModule: "bids",
+        apiHandler: "cancel bid from seller"
+    };
+    try {
+        logger.info(req.logAction, { REQUEST_BODY: req.body, PATH_PARAMS: req.params });
+        const schema = Joi.object().keys({
+            _id: Joi.string().required(),
+        });
+
+        let validFields = validateSchema(req.params, schema);
+
+        if (validFields) {
+            return next();
+        };
+
+    }
+    catch (error) {
+        logger.error(req.logAction, "Seller Bids cancel validation error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
+        return utils.sendErrorResponse({ message: __(error) }, res);
+    }
+};
+
 const buyerAcceptValidate = (req, res, next) => {
     req.logAction = {
         uuid: req.uuid,
@@ -215,5 +240,5 @@ module.exports = {
     sellerPlaceValidate,
     buyerAcceptValidate,
     BuyersRejectValidate,
-
+    sellerCancelValidate
 };

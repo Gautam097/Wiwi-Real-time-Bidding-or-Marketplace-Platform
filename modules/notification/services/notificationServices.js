@@ -141,6 +141,33 @@ const sendBidRejectedNotification = async (token, bidId, userId, senderId) => {
     }
 };
 
+const sendBidCancelledNotification = async (token, productName, userId, senderId) => {
+    const payload = {
+        notification: {
+            title: 'Bid Cancelled',
+            body: `Bid on item ${productName} has been cancelled by seller.`,
+        },
+    };
+
+    try {
+        // Send the notification
+        await admin.messaging().sendToDevice(token, payload);
+        console.log('Successfully sent bid cancelled message');
+
+        // Save the notification in the database
+        const notification = await Notification.create({
+            user: userId,
+            title: 'Bid Cancelled',
+            message: `Bid on item ${productName} has been cancelled by Seller.`,
+            type: 'bid',
+            sender: senderId,
+        });
+
+        console.log('Notification saved in the database', notification);
+    } catch (error) {
+        console.error('Error sending bid rejected message or saving notification:', error);
+    }
+};
 
 module.exports = {
     sendChatNotification,
