@@ -57,6 +57,7 @@ const messageList = (req, res, next) => {
             chatId: Joi.string().optional(),
             sellerId: Joi.string().optional(),
             buyerId: Joi.string().optional(),
+            productId: Joi.string().optional(),
         });
 
         let validFields = validateSchema(req.body, schema);

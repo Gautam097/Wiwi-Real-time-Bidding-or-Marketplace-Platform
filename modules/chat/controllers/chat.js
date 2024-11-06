@@ -70,11 +70,18 @@ exports.chatMessagesList = async (req, res) => {
                 { 'buyer.name': { $regex: searchQuery, $options: 'i' } }
             ];
         }
-
         if (data.chatId) {
             obj.chatId = new Types.ObjectId(data.chatId);
         }
-
+        if (data.buyerId) {
+            obj.buyerId = new Types.ObjectId(data.buyerId);
+        }
+        if (data.sellerId) {
+            obj.sellerId = new Types.ObjectId(data.sellerId);
+        }
+        if (data.productId) {
+            obj["chat.productId"] = new Types.ObjectId(data.productId);
+        }
         let count = await chatMessageService.countData(obj);
         let aggregateList = await chatMessageService.aggregateList(obj, sortByField, sortOrder, pageNo, pageSize);
 

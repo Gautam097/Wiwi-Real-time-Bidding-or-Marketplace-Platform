@@ -37,6 +37,15 @@ module.exports = {
     },
     aggregateList: async (obj, sortByField, sortOrder, pageNo, pageSize) => {
         return await chatMessageModel.aggregate([
+            {
+                $lookup: {
+                    from: 'chats',
+                    localField: 'chatId',
+                    foreignField: '_id',
+                    as: 'chat'
+                }
+            },
+            { $unwind: { path: "$chat", preserveNullAndEmptyArrays: true } },
             { $match: obj },
             {
                 $lookup: {
