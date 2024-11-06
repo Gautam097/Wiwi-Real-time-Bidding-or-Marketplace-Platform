@@ -3,6 +3,7 @@ const utils = require('../../../utils/globals');
 const chatService = require('../services/chat');
 const chatMessageService = require('../services/chatMessage');
 const logger = require('../../../config/logger');
+const { Types } = require('mongoose');
 
 exports.chatList = async (req, res) => {
     try {
@@ -71,7 +72,7 @@ exports.chatMessagesList = async (req, res) => {
         }
 
         if (data.chatId) {
-            obj.chatId = data.chatId;
+            obj.chatId = new Types.ObjectId(data.chatId);
         }
 
         let count = await chatMessageService.countData(obj);
