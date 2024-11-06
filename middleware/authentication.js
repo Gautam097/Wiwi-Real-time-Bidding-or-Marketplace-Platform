@@ -299,6 +299,12 @@ const authenticate = async (req, res, next) => {
             if (user.status === "deleted") {
                 return utils.sendErrorResponse({ message: __("ACCOUNT_DELETED") }, res);
             }
+            if(user.role === "Seller"){
+                req.seller = user;
+            }
+            else if(user.role === "Buyer"){
+                req.buyer = user;
+            }
             req.user = user;
         }
 

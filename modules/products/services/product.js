@@ -117,6 +117,7 @@ module.exports = {
                     as: 'category'
                 }
             },
+            { $unwind: { path: '$category', preserveNullAndEmptyArrays: true } },
             {
                 $lookup: {
                     from: 'bids',
@@ -130,9 +131,10 @@ module.exports = {
                     from: 'orders',
                     localField: '_id',
                     foreignField: 'product',
-                    as: 'orders'
+                    as: 'order'
                 }
             },
+            { $unwind: { path: '$order', preserveNullAndEmptyArrays: true } },
             { $sort: { [sortByField]: sortOrder } },
             { $skip: (pageNo - 1) * pageSize },
             { $limit: pageSize },
@@ -169,7 +171,7 @@ module.exports = {
                         },
 
                     },
-                    orders: 1
+                    order: 1
                 }
             }
         ]);
@@ -185,6 +187,7 @@ module.exports = {
                     as: 'category'
                 }
             },
+            { $unwind: { path: '$category', preserveNullAndEmptyArrays: true } },
             {
                 $lookup: {
                     from: 'users',
@@ -193,6 +196,7 @@ module.exports = {
                     as: 'buyer'
                 }
             },
+            { $unwind: { path: '$buyer', preserveNullAndEmptyArrays: true } },
             {
                 $lookup: {
                     from: 'bids',
@@ -206,18 +210,10 @@ module.exports = {
                     from: 'orders',
                     localField: '_id',
                     foreignField: 'product',
-                    as: 'orders'
+                    as: 'order'
                 }
             },
-            // {
-            //     $lookup: {
-            //         from: 'users',  // Assuming the 'users' collection contains the bidder information
-            //         localField: 'bids.bidder',
-            //         foreignField: '_id',
-            //         as: 'bids.bidder'
-            //     }
-            // },
-            // { $unwind: { path: "$bids.bidder", preserveNullAndEmptyArrays: true } },
+            { $unwind: { path: '$order', preserveNullAndEmptyArrays: true } },
             { $sort: { [sortByField]: sortOrder } },
             { $skip: (pageNo - 1) * pageSize },
             { $limit: pageSize },
@@ -258,7 +254,7 @@ module.exports = {
                         },
 
                     },
-                    orders: 1
+                    order: 1
                 }
             }
         ]);
