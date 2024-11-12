@@ -196,6 +196,16 @@ exports.edit = async (req, res) => {
             delete data.userAddress;
         }
 
+        // Update userLocation field if provided
+        if (data.userLocation && data.userLocation.coordinates) {
+            await service.findAndUpdate(
+                { _id: userExist._id },
+                { $set: { userLocation: data.userLocation } }
+            );
+            // Remove userLocation from data to avoid overriding the whole document
+            delete data.userLocation;
+        }
+
         // Handle sellerSelectedCategories
         if (data.sellerSelectedCategories) {
             // Replace existing sellerSelectedCategories with new ones

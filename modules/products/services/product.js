@@ -30,53 +30,6 @@ module.exports = {
                 }
             });
     },
-    // findOneWithDetails: async (data) => {
-    //     // First, find the product with the required fields
-    //     const product = await productModel.findOne(data)
-    //         .populate({
-    //             path: 'categoryId',
-    //             select: 'name' // Select only the 'name' field
-    //         })
-    //         .populate({
-    //             path: 'buyer',
-    //             select: 'name role profileImage  socketId socketStatus  firebaseToken'// userLocation
-    //         })
-    //         .populate({
-    //             path: 'bids',
-    //             select: 'bidAmount currency currencySymbol status createdAt',
-    //             populate: {
-    //                 path: "bidder",
-    //                 select: 'name role bidAmount profileImage userAddress ' //userLocation
-    //             }
-    //         });
-
-    //     if (!product) {
-    //         throw new Error('Product not found');
-    //     }
-
-    //     // Get buyer's location coordinates
-    //     const buyerLocation = product.buyer.userLocation.coordinates;
-
-    //     // Iterate over bids to calculate distance for each bidder (seller)
-    //     const bidsWithDistance = product.bids.map((bid) => {
-    //         const sellerLocation = bid.bidder.userLocation.coordinates;
-
-    //         // Calculate distance using Haversine formula (in kilometers)
-    //         const distance = utils.calculateDistance(buyerLocation[1], buyerLocation[0], sellerLocation[1], sellerLocation[0]);
-
-    //         return {
-    //             ...bid.toObject(),
-    //             distance // Append calculated distance to each bid
-    //         };
-    //     });
-
-    //     // Return product details with bids and calculated distances
-    //     return {
-    //         ...product.toObject(),
-    //         bids: bidsWithDistance
-    //     };
-    // },
-    
     findOneWithDetails: async (data) => {
         // First, find the product with the required fields
         const product = await productModel.findOne(data)
@@ -86,24 +39,14 @@ module.exports = {
             })
             .populate({
                 path: 'buyer',
-                select: 'name role profileImage socketId socketStatus firebaseToken',
-                populate: {
-                    path: 'userAddress',
-                    match: { setDefaultAddress: true }, // Fetch only the address where setDefaultAddress is true
-                    select: 'userLocation' // Select only userLocation field
-                }
+                select: 'name role profileImage userLocation socketId socketStatus  firebaseToken'// userLocation
             })
             .populate({
                 path: 'bids',
                 select: 'bidAmount currency currencySymbol status createdAt',
                 populate: {
                     path: "bidder",
-                    select: 'name role profileImage',
-                    populate: {
-                        path: 'userAddress',
-                        match: { setDefaultAddress: true }, // Fetch only the address where setDefaultAddress is true
-                        select: 'userLocation' // Select only userLocation field
-                    }
+                    select: 'name role bidAmount userLocation profileImage userAddress ' //userLocation
                 }
             });
 
@@ -111,22 +54,12 @@ module.exports = {
             throw new Error('Product not found');
         }
 
-        // Extract the buyer's default location coordinates
-        const buyerLocation = product.buyer.userAddress[0]?.userLocation?.coordinates;
-        if (!buyerLocation) {
-            throw new Error('Buyer default location not found');
-        }
+        // Get buyer's location coordinates
+        const buyerLocation = product.buyer.userLocation.coordinates;
 
         // Iterate over bids to calculate distance for each bidder (seller)
         const bidsWithDistance = product.bids.map((bid) => {
-            const sellerLocation = bid.bidder.userAddress[0]?.userLocation?.coordinates;
-
-            if (!sellerLocation) {
-                return {
-                    ...bid.toObject(),
-                    distance: null // Set distance as null if location not found
-                };
-            }
+            const sellerLocation = bid.bidder.userLocation.coordinates;
 
             // Calculate distance using Haversine formula (in kilometers)
             const distance = utils.calculateDistance(buyerLocation[1], buyerLocation[0], sellerLocation[1], sellerLocation[0]);
@@ -143,6 +76,73 @@ module.exports = {
             bids: bidsWithDistance
         };
     },
+
+    // findOneWithDetails: async (data) => {
+    //     // First, find the product with the required fields
+    //     const product = await productModel.findOne(data)
+    //         .populate({
+    //             path: 'categoryId',
+    //             select: 'name' // Select only the 'name' field
+    //         })
+    //         .populate({
+    //             path: 'buyer',
+    //             select: 'name role profileImage socketId socketStatus firebaseToken',
+    //             populate: {
+    //                 path: 'userAddress',
+    //                 match: { setDefaultAddress: true }, // Fetch only the address where setDefaultAddress is true
+    //                 select: 'userLocation' // Select only userLocation field
+    //             }
+    //         })
+    //         .populate({
+    //             path: 'bids',
+    //             select: 'bidAmount currency currencySymbol status createdAt',
+    //             populate: {
+    //                 path: "bidder",
+    //                 select: 'name role profileImage',
+    //                 populate: {
+    //                     path: 'userAddress',
+    //                     match: { setDefaultAddress: true }, // Fetch only the address where setDefaultAddress is true
+    //                     select: 'userLocation' // Select only userLocation field
+    //                 }
+    //             }
+    //         });
+
+    //     if (!product) {
+    //         throw new Error('Product not found');
+    //     }
+
+    //     // Extract the buyer's default location coordinates
+    //     const buyerLocation = product.buyer.userAddress[0]?.userLocation?.coordinates;
+    //     if (!buyerLocation) {
+    //         throw new Error('Buyer default location not found');
+    //     }
+
+    //     // Iterate over bids to calculate distance for each bidder (seller)
+    //     const bidsWithDistance = product.bids.map((bid) => {
+    //         const sellerLocation = bid.bidder.userAddress[0]?.userLocation?.coordinates;
+
+    //         if (!sellerLocation) {
+    //             return {
+    //                 ...bid.toObject(),
+    //                 distance: null // Set distance as null if location not found
+    //             };
+    //         }
+
+    //         // Calculate distance using Haversine formula (in kilometers)
+    //         const distance = utils.calculateDistance(buyerLocation[1], buyerLocation[0], sellerLocation[1], sellerLocation[0]);
+
+    //         return {
+    //             ...bid.toObject(),
+    //             distance // Append calculated distance to each bid
+    //         };
+    //     });
+
+    //     // Return product details with bids and calculated distances
+    //     return {
+    //         ...product.toObject(),
+    //         bids: bidsWithDistance
+    //     };
+    // },
 
     find: async (data) => {
         return await productModel.find(data).populate('categoryId').populate('buyer').populate('bids');

@@ -43,6 +43,13 @@ const register = (req, res, next) => {
             confirmPassword: Joi.string().optional().custom(password),
             mobileNumber: Joi.string().required(),
             role: Joi.string().optional(),
+            userLocation: Joi.object().keys({
+                type: Joi.string().valid('Point').optional().default('Point'), // Geospatial type validation
+                coordinates: Joi.array().length(2).items( // Coordinates must have exactly 2 values
+                    Joi.number().min(-180).max(180).required(), // Longitude
+                    Joi.number().min(-90).max(90).required()    // Latitude
+                ).required()
+            }).optional(),
             countryCode: Joi.string().optional(),
             country: Joi.string().optional(),
             firebaseToken: Joi.string().optional(),
@@ -122,6 +129,13 @@ const editData = (req, res, next) => {
             confirmPassword: Joi.string().optional().custom(password),
             role: Joi.string().optional(),
             socketId: Joi.string().optional(),
+            userLocation: Joi.object().keys({
+                type: Joi.string().valid('Point').optional().default('Point'), // Geospatial type validation
+                coordinates: Joi.array().length(2).items( // Coordinates must have exactly 2 values
+                    Joi.number().min(-180).max(180).required(), // Longitude
+                    Joi.number().min(-90).max(90).required()    // Latitude
+                ).required()
+            }).optional(),
             socketConnectedAt: Joi.date().optional(),
             socketStatus: Joi.string().optional(),
             firebaseToken: Joi.string().optional(),
