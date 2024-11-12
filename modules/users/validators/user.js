@@ -45,24 +45,20 @@ const register = (req, res, next) => {
             role: Joi.string().optional(),
             countryCode: Joi.string().optional(),
             country: Joi.string().optional(),
-            userLocation: Joi.object().keys({
-                type: Joi.string().valid('Point').optional().default('Point'), // Geospatial type validation
-                coordinates: Joi.array().length(2).items( // Coordinates must have exactly 2 values
-                    Joi.number().min(-180).max(180).required(), // Longitude
-                    Joi.number().min(-90).max(90).required()    // Latitude
-                ).required()
-            }).optional(),
             firebaseToken: Joi.string().optional(),
             userAddress: Joi.object().keys({
                 addressLine1: Joi.string().optional(),
                 addressLine2: Joi.string().optional(),
                 landmark: Joi.string().optional(),
-                city: Joi.string().optional(),
-                state: Joi.string().optional(),
-                pincode: Joi.string().optional(),
-                phoneNumber: Joi.string().optional(),
+                userLocation: Joi.object().keys({
+                    type: Joi.string().valid('Point').optional().default('Point'), // Geospatial type validation
+                    coordinates: Joi.array().length(2).items( // Coordinates must have exactly 2 values
+                        Joi.number().min(-180).max(180).required(), // Longitude
+                        Joi.number().min(-90).max(90).required()    // Latitude
+                    ).required()
+                }).optional(),
                 setDefaultAddress: Joi.boolean().optional(),
-                addressType: Joi.string().valid('Home', 'Work', 'Other').optional(),
+                addressType: Joi.string().valid('home', 'office', 'other').optional(),
                 remove: Joi.boolean().optional() // To handle address removal
             }).optional(),
         });
@@ -113,10 +109,10 @@ const editData = (req, res, next) => {
         apiHandler: "edit"
     };
     try {
-        logger.info(req.logAction, { REQUEST_BODY: req.body, REQUEST_PARAMS: req.params });
+        logger.info(req.logAction, { REQUEST_BODY: req.body });
 
         const schema = Joi.object().keys({
-            _id: Joi.string().required(),
+            // _id: Joi.string().required(),
             status: Joi.string().optional(),
             name: Joi.string().optional(),
             email: Joi.string().optional(),
@@ -131,30 +127,26 @@ const editData = (req, res, next) => {
             firebaseToken: Joi.string().optional(),
             apnsToken: Joi.string().optional(),
             country: Joi.string().optional(),
-            userLocation: Joi.object().keys({
-                type: Joi.string().valid('Point').optional().default('Point'), // Geospatial type validation
-                coordinates: Joi.array().length(2).items( // Coordinates must have exactly 2 values
-                    Joi.number().min(-180).max(180).required(), // Longitude
-                    Joi.number().min(-90).max(90).required()    // Latitude
-                ).required()
-            }).optional(),
             userAddress: Joi.object().keys({
                 _id: Joi.string().optional(), // Include this if you want to allow updating existing addresses
                 addressLine1: Joi.string().optional(),
                 addressLine2: Joi.string().optional(),
                 landmark: Joi.string().optional(),
-                city: Joi.string().optional(),
-                state: Joi.string().optional(),
-                pincode: Joi.string().optional(),
-                phoneNumber: Joi.string().optional(),
+                userLocation: Joi.object().keys({
+                    type: Joi.string().valid('Point').optional().default('Point'), // Geospatial type validation
+                    coordinates: Joi.array().length(2).items( // Coordinates must have exactly 2 values
+                        Joi.number().min(-180).max(180).required(), // Longitude
+                        Joi.number().min(-90).max(90).required()    // Latitude
+                    ).required()
+                }).optional(),
                 setDefaultAddress: Joi.boolean().optional(),
-                addressType: Joi.string().valid('Home', 'Work', 'Other').optional(),
+                addressType: Joi.string().valid('home', 'office', 'other').optional(),
                 remove: Joi.boolean().optional() // To handle address removal
             }).optional(),
             sellerSelectedCategories: Joi.array().items(Joi.string()).optional() // Validate category IDs
         });
 
-        req.body._id = req.params._id;
+        // req.body._id = req.params._id;
         let validFields = validateSchema(req.body, schema);
         if (validFields) {
             return next();
@@ -164,8 +156,6 @@ const editData = (req, res, next) => {
         return utils.sendErrorResponse({ message: __(error) }, res);
     }
 };
-
-
 
 const profile = (req, res, next) => {
     req.logAction = {

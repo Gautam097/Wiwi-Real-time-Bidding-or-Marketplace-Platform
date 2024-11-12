@@ -14,7 +14,7 @@ router.post('/logout', authenticateUser, userController.logout);
 router.post('/list', validators.list, userController.list);
 router.get('/profileGetById/:_id', authenticateUser, validators.profile, userController.detailById);
 router.get('/profile', authenticateUser, userController.detail);
-router.put('/edit/:_id', authenticate, validators.editData, userController.edit);
+router.put('/edit', authenticate, validators.editData, userController.edit);
 router.delete('/delete', authenticateUser, userController.deleteAccount);
 router.delete('/delete-user', authenticateUser, userController.removeAccount);
 

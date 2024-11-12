@@ -13,7 +13,6 @@ let userSchema = mongoose.Schema(
         walletBalance: { type: Number, default: 0 },
         role: { type: String, enum: ['Buyer', 'Seller', 'Admin', 'SubAdmin'], default: null },
         authToken: { type: String, default: null },
-        userLocation: { type: { type: String, enum: ['Point'], default: "Point" }, coordinates: { type: [Number], default: [0, 0] } }, // Array of numbers [longitude, latitude]
         status: { type: String, enum: ['inactive', 'active', 'blocked', 'pending', 'deleted'], default: 'pending' },
         OTP: { type: String, default: null },
         OTPExp: { type: Date, default: null },
@@ -26,10 +25,7 @@ let userSchema = mongoose.Schema(
             addressLine1: { type: String, default: null },
             addressLine2: { type: String, default: null },
             landmark: { type: String, default: null },
-            city: { type: String, default: null },
-            state: { type: String, default: null },
-            pincode: { type: String, default: null },
-            phoneNumber: { type: String, default: null },
+            userLocation: { type: { type: String, enum: ['Point'], default: "Point" }, coordinates: { type: [Number], default: [0, 0] } }, // Array of numbers [longitude, latitude]
             setDefaultAddress: { type: Boolean, default: false },
             addressType: { type: String, enum: ['Home', 'Work', 'Other'], default: 'Home' }
         }],

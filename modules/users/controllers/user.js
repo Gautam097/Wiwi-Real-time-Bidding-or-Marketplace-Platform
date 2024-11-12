@@ -158,7 +158,7 @@ exports.list = async (req, res) => {
 exports.edit = async (req, res) => {
     try {
         let data = req.body;
-        let userExist = await service.findOne({ _id: req.params._id });
+        let userExist = await service.findOne({ _id: req.user._id });
 
         if (!userExist) {
             return utils.sendErrorResponse({ message: __("ACCOUNT_DOES_NOT_EXIST"), data: {} }, res);
