@@ -28,7 +28,8 @@ module.exports = {
         return await bidModel.create(data);
     },
     updateById: async (id, data) => {
-        return await bidModel.findByIdAndUpdate(id, data, { new: true, upsert: true });
+        return await bidModel.findByIdAndUpdate(id, data, { new: true, upsert: true })
+        .populate({ path: 'receiver', select: "name email profileImage status socketId socketStatus  firebaseToken mobileNumber countryCode" });
     },
     findAndUpdate: async (find, data) => {
         return await bidModel.findOneAndUpdate(find, data, { new: true });

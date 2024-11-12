@@ -294,14 +294,24 @@ module.exports.setupSocket = async (server, app) => {
                     bidder: data.sellerId,
                     product: data.productId,
                     status: 'sent',
-                    bidAmount: data.bidAmount
+                    // bidAmount: data.bidAmount
                 });
 
                 if (alreadyPlacedBids) {
                     // return acknowledgement({ message: __("BID_ALREADY_PLACED") });
-                    let updateBid = await bidService.updateById({ _id: alreadyPlacedBids._id }, { $set: data });
+                    let updatedBid = await bidService.updateById({ _id: alreadyPlacedBids._id }, { $set: data });
 
-                    return acknowledgement({ success: true, bidsData: updateBid, message: "Bids Updated Succesfully" });
+                    console.log("our updated bid are ====>>>", updatedBid);
+
+                    if (updatedBid && updatedBid?.receiver?.socketStatus === "yes" && updatedBid?.receiver?.socketId) {
+                        io.sockets.to(updatedBid.receiver.socketId).emit("updatedBidIncoming", updatedBid);
+                        console.log("updatedBidIncoming socket emitted to Buyer");
+                    }
+                    else {
+                        console.log("Something went wrong");
+                    }
+
+                    return acknowledgement({ success: true, bidsData: updatedBid, message: "Bids Updated Succesfully" });
 
                 }
 
