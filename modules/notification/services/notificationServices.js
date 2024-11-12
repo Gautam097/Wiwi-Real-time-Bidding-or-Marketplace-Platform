@@ -174,5 +174,6 @@ module.exports = {
     sendBidAcceptedNotification,
     sendPaymentNotification,
     sendBidReceivedNotification,
-    sendBidRejectedNotification
+    sendBidRejectedNotification,
+    sendBidCancelledNotification
 };

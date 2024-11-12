@@ -290,16 +290,20 @@ module.exports.setupSocket = async (server, app) => {
                 }
 
                 // Check if the bid has already been placed for this product by this seller
-                // const alreadyPlacedBids = await bidService.findOne({
-                //     bidder: data.sellerId,
-                //     product: data.productId,
-                //     status: 'sent',
-                //     bidAmount: data.bidAmount
-                // });
+                const alreadyPlacedBids = await bidService.findOne({
+                    bidder: data.sellerId,
+                    product: data.productId,
+                    status: 'sent',
+                    bidAmount: data.bidAmount
+                });
 
-                // if (alreadyPlacedBids) {
-                //     return acknowledgement({ message: __("BID_ALREADY_PLACED") });
-                // }
+                if (alreadyPlacedBids) {
+                    // return acknowledgement({ message: __("BID_ALREADY_PLACED") });
+                    let updateBid = await bidService.updateById({ _id: alreadyPlacedBids._id }, { $set: data });
+
+                    return acknowledgement({ success: true, bidsData: updateBid, message: "Bids Updated Succesfully" });
+
+                }
 
                 // Place a new bid
                 let bid = await bidService.findOne({

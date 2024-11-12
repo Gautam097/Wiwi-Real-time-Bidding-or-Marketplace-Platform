@@ -28,7 +28,7 @@ module.exports = {
         return await bidModel.create(data);
     },
     updateById: async (id, data) => {
-        return await bidModel.findByIdAndUpdate(id, data, { new: true });
+        return await bidModel.findByIdAndUpdate(id, data, { new: true, upsert: true });
     },
     findAndUpdate: async (find, data) => {
         return await bidModel.findOneAndUpdate(find, data, { new: true });
