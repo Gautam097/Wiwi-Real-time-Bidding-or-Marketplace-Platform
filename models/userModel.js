@@ -12,6 +12,7 @@ let userSchema = mongoose.Schema(
         profileImage: { type: String, default: null },
         walletBalance: { type: Number, default: 0 },
         userLocation: { type: { type: String, enum: ['Point'], default: "Point" }, coordinates: { type: [Number], default: [0, 0] } }, // Array of numbers [longitude, latitude]
+        addressName: { type: String, default: null },
         role: { type: String, enum: ['Buyer', 'Seller', 'Admin', 'SubAdmin'], default: null },
         authToken: { type: String, default: null },
         status: { type: String, enum: ['inactive', 'active', 'blocked', 'pending', 'deleted'], default: 'pending' },

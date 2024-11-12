@@ -50,6 +50,7 @@ const register = (req, res, next) => {
                     Joi.number().min(-90).max(90).required()    // Latitude
                 ).required()
             }).optional(),
+            addressName: Joi.string().optional(),
             countryCode: Joi.string().optional(),
             country: Joi.string().optional(),
             firebaseToken: Joi.string().optional(),
@@ -136,6 +137,7 @@ const editData = (req, res, next) => {
                     Joi.number().min(-90).max(90).required()    // Latitude
                 ).required()
             }).optional(),
+            addressName: Joi.string().optional(),
             socketConnectedAt: Joi.date().optional(),
             socketStatus: Joi.string().optional(),
             firebaseToken: Joi.string().optional(),

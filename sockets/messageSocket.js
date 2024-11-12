@@ -417,7 +417,9 @@ module.exports.setupSocket = async (server, app) => {
 
         socket.on('buyerAcceptBids', async function (data, acknowledgement) {
             try {
-                const bid = await bidService.findOne({ _id: data.bidId }); // populate('product bidder receiver');
+                const { bidId, userAddress } = data;
+
+                const bid = await bidService.findOne({ _id: bidId }); // populate('product bidder receiver');
 
                 if (!bid) {
                     return acknowledgement({ error: __("BID_NOT_FOUND") });
@@ -434,6 +436,17 @@ module.exports.setupSocket = async (server, app) => {
                 console.log("in buyer Accepts bids ::: buyer data are  ====>>>>>", buyer);
                 console.log("in buyer Accept bids seller data are ======>>>>", seller);
 
+                // Fetch the selected buyer address
+                const buyerData = await userService.findOne(
+                    { _id: buyer._id, "userAddress._id": userAddress },
+                    { "userAddress.$": 1 } // Fetch only the matched address in the userAddress array
+                );
+
+                const buyerAddress = buyerData?.userAddress?.[0];
+                if (!buyerAddress) {
+                    return acknowledgement({ error: __("ADDRESS_NOT_FOUND") });
+                }
+
                 // Create a new order
                 const order = await orderService.createOne({
                     orderID: utils.generateRandomOrderID(18),
@@ -444,7 +457,7 @@ module.exports.setupSocket = async (server, app) => {
                     quantity: product?.quantity,
                     currency: product?.currency,
                     currencySymbol: product?.currencySymbol,
-                    buyerAddress: buyer?.userAddress,
+                    buyerAddress: buyerAddress || data.userAddress, // Save the selected address or provided objects
                     confirmedAt: new Date(),
                 });
 
