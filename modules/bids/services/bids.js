@@ -8,8 +8,8 @@ module.exports = {
     findOne: async (data) => {
         return await bidModel.findOne(data)
             .populate({ path: 'product' })
-            .populate({ path: 'bidder', select: "name email profileImage status socketId socketStatus  firebaseToken mobileNumber countryCode" })
-            .populate({ path: 'receiver', select: "name email profileImage status socketId socketStatus  firebaseToken mobileNumber countryCode" });
+            .populate({ path: 'bidder', select: "name email profileImage status socketId socketStatus  firebaseToken mobileNumber countryCode userAddress" })
+            .populate({ path: 'receiver', select: "name email profileImage status socketId socketStatus  firebaseToken mobileNumber countryCode userAddress" });
     },
     find: async (data) => {
         return await bidModel.find(data)
@@ -29,7 +29,7 @@ module.exports = {
     },
     updateById: async (id, data) => {
         return await bidModel.findByIdAndUpdate(id, data, { new: true, upsert: true })
-        .populate({ path: 'receiver', select: "name email profileImage status socketId socketStatus  firebaseToken mobileNumber countryCode" });
+            .populate({ path: 'receiver', select: "name email profileImage status socketId socketStatus  firebaseToken mobileNumber countryCode userAddress" });
     },
     findAndUpdate: async (find, data) => {
         return await bidModel.findOneAndUpdate(find, data, { new: true });
