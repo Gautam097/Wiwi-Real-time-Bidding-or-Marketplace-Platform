@@ -97,7 +97,8 @@ const proceedCheckout = (req, res, next) => {
             successUrl: Joi.string().optional(),
             cancelUrl: Joi.string().optional(),
             email: Joi.string().email().optional(),
-            amount: Joi.number().optional()
+            amount: Joi.number().optional(),
+            userAddress: Joi.string().optional(),
         });
 
         // Validation schema for req.params
