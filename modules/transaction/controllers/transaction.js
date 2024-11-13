@@ -48,8 +48,8 @@ exports.proceedToCheckout = async (req, res) => {
         // console.log("order in proceed checkout order description ==========>>>>>>", order.product.description);
 
         const paymentSessionData = {
-            successUrl: `https://wiwi-admin.suffescom.dev/`,
-            cancelUrl: `https://www.google.com/`,
+            successUrl: `https://wiwi-admin.suffescom.dev/completed_payment`,
+            cancelUrl: `https://wiwi-admin.suffescom.dev/declined_payment`,
             amount: order.amount,
             productName: order?.product?.categoryId?.name,
             productDescription: order.product.description,
