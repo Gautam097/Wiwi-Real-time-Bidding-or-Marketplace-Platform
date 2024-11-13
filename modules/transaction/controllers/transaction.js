@@ -11,12 +11,40 @@ const { sendEmailBoth } = require('../../../lib/ses')
 
 exports.proceedToCheckout = async (req, res) => {
     try {
-        let order = await orderService.findOne({ _id: req.params.orderId });
+        let data = req.body;
+        let order = await orderService.findOneWithDetails({ _id: req.params.orderId });
 
         if (!order) {
             return utils.sendErrorResponse({ message: __("ORDER_NOT_FOUND !!!"), data: {} }, res);
         }
 
+        // const product = order.product;
+        const buyer = order.buyer;
+
+        if (data.userAddress) {
+            // Fetch the selected buyer address
+            const buyerData = await userService.findOne(
+                { _id: buyer._id, "userAddress._id": data.userAddress },
+                { "userAddress.$": 1 } // Fetch only the matched address in the userAddress array
+            );
+
+            console.log("buyer addres before fetching from array like this ===j>>>>", buyerData);
+
+            const buyerAddress = buyerData?.userAddress?.[0];
+
+            console.log("buyer Address that is selected in proceed to checkout =====>>>", buyerAddress);
+
+            if (!buyerAddress) {
+                return utils.sendErrorResponse({ message: "ADDRESS_NOT_FOUND", data: {} }, res);
+            }
+
+            let updateOrderAddress = await orderService.findAndUpdate({ _id: order._id }, {
+                $set: {
+                    buyerAddress: buyerAddress
+                }
+            });
+            console.log("order address updated successfully in proceedToCheckout function in generate link ====>>>", updateOrderAddress)
+        }
         // console.log("order in proceed checkout order description ==========>>>>>>", order.product.description);
 
         const paymentSessionData = {

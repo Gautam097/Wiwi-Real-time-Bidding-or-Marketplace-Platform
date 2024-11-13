@@ -22,11 +22,11 @@ module.exports = {
             })
             .populate({
                 path: 'buyer',
-                select: 'name role profileImage'
+                select: 'name role profileImage userAddress'
             })
             .populate({
                 path: 'seller',
-                select: 'name role profileImage'
+                select: 'name role profileImage userAddress'
             })
             // .populate({
             //     path: 'paymentMethod',
