@@ -134,6 +134,50 @@ exports.selectedCategoryProduct = async (req, res) => {
     }
 };
 
+exports.BuyerCurrentProductList = async (req, res) => {
+    try {
+        let data = req.body;
+        const pageSize = data.limit || 10;
+        const sortByField = data.orderBy || "createdAt";
+        const sortOrder = parseInt(data.order) || -1;
+        const pageNo = parseInt(data.pageNo) || 1;
+        let query = {};
+
+        // Ensure to filter products by the specific buyer's ID
+        query.buyer = req.buyer._id;
+
+        if (data.fieldName && data.fieldValue) {
+            query[data.fieldName] = { $regex: data.fieldValue || '', $options: 'i' };
+        }
+
+        if (data.search) {
+            data.search = data.search.trim();
+            query['$or'] = [
+                { description: { $regex: data.search || '', $options: 'i' } },
+                { details: { $regex: data.search || '', $options: 'i' } },
+                { 'category.name': { $regex: data.search || '', $options: 'i' } }
+            ];
+        }
+
+        if (data.status) {
+            query.status = data.status;
+        }
+
+        let count = await service.countData(query);
+
+        const products = await service.aggregateListOwnProductBuyer(query, sortByField, sortOrder, pageNo, pageSize);
+
+        if (products.length === 0) {
+            return utils.sendSuccessResponse({ message: __("PRODUCT_LIST_EMPTY"), data: [], count: 0 }, res);
+        }
+
+        return utils.sendSuccessResponse({ message: __("PRODUCT_LIST_SUCCESS"), data: products, count: count }, res);
+    } catch (error) {
+        logger.error(req.logAction, "product list error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
+        error.error_description = "product controller";
+        return utils.sendErrorResponse(error, res);
+    }
+};
 exports.BuyerOwnProductList = async (req, res) => {
     try {
         let data = req.body;

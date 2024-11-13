@@ -12,7 +12,8 @@ router.delete('/remove/:_id', authenticate, productValidators.remove, productCon
 router.get('/detail/:_id', authenticate, productValidators.detail, productControllers.detail);
 
 router.post('/buyer-product-list', authenticateBuyer, productValidators.BuyerOwnProductList, productControllers.BuyerOwnProductList);
-router.post('/buyerProduct-history', authenticateBuyer, productControllers.buyerOwnProductHistory);
+router.post('/buyer-current-product-list', authenticateBuyer, productValidators.BuyerOwnProductList, productControllers.BuyerCurrentProductList);
+router.post('/buyer-past-product-list', authenticateBuyer, productControllers.buyerOwnProductHistory);
 router.post('/listSelectedCategoryProduct', authenticateSeller, productControllers.selectedCategoryProduct);
 
 router.post('/trackorders', authenticateBuyer, productValidators.trackYourOrder, productControllers.trackYourOrders);
