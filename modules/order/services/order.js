@@ -22,16 +22,16 @@ module.exports = {
             })
             .populate({
                 path: 'buyer',
-                select: 'name role profileImage userAddress'
+                select: 'name role profileImage userAddress addressName userLocation socketId socketConnectedAt socketStatus'
             })
             .populate({
                 path: 'seller',
-                select: 'name role profileImage userAddress'
+                select: 'name role profileImage userAddress addressName userLocation socketId socketConnectedAt socketStatus'
             })
-            // .populate({
-            //     path: 'paymentMethod',
-            //     select: 'type logo name lastd4'
-            // })
+        // .populate({
+        //     path: 'paymentMethod',
+        //     select: 'type logo name lastd4'
+        // })
     },
     find: async (data) => {
         return await orderModel.find(data).populate("buyer").populate("seller").populate("product");

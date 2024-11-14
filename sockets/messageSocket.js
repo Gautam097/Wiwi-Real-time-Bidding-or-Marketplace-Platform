@@ -6,6 +6,8 @@ const productService = require('../modules/products/services/product.js');
 const bidService = require('../modules/bids/services/bids.js');
 const orderService = require('../modules/order/services/order.js');
 const userService = require('../modules/users/services/user.js');
+const transactionService = require('../modules/transaction/services/transaction.js');
+const walletService = require('../modules/transaction/services/wallet.js');
 const { sendChatNotification } = require('../modules/notification/services/notificationServices');
 const utils = require('../utils/globals.js');
 
@@ -554,7 +556,7 @@ module.exports.setupSocket = async (server, app) => {
                 const pageNo = data.pageNo || 1;
 
                 if (!data.limit || !data.orderBy || !data.order || !data.pageNo || !data.product) {
-                    return acknowledgement({ error: "please fill required field" });
+                    return acknowledgement && acknowledgement({ error: "please fill required field" });
                 }
 
                 let query = {};
@@ -589,6 +591,106 @@ module.exports.setupSocket = async (server, app) => {
             } catch (error) {
                 console.log("Error in getting bids list ======>>>>", error);
                 return acknowledgement && acknowledgement({ error: "Error in listing bids for specific products" });
+            }
+        });
+
+        socket.on('updateOrderStatusBySeller', async function (data, acknowledgement) {
+            try {
+
+                const orderExist = await orderService.findOneWithDetails({ _id: data.orderId });
+
+                console.log("our existed order is ", orderExist);
+
+                if (!orderExist) {
+                    return acknowledgement && acknowledgement({ error: __("ORDER_NOT_FOUND") });
+                }
+
+                const updateFields = { ...data };  // Copy all fields from request body
+
+                if (data.status) {
+                    if (data.status === "confirmed") {
+                        updateFields.confirmedAt = new Date();
+                    } else if (data.status === "packed") {
+                        updateFields.packedAt = new Date();
+                    } else if (data.status === "shipped") {
+                        updateFields.shippedAt = new Date();
+                    }
+                }
+
+                const updatedOrder = await orderService.findAndUpdate({ _id: orderExist._id }, { $set: updateFields });
+
+                if (updatedOrder && orderExist.buyer.socketId && orderExist.buyer.socketStatus === 'yes') {
+                    io.sockets.to(orderExist.buyer.socketId).emit("orderStatusBySeller", updatedOrder);
+                }
+
+                // Acknowledge the buyer that the order status was updated successfully
+                return acknowledgement && acknowledgement({ success: true, orderData: updatedOrder, message: __("ORDER_STATUS_UPDATED_SUCCESSFULLY") });
+
+            } catch (error) {
+                console.log("error in update order status by seller ========>>>>>", error);
+                return acknowledgement && acknowledgement({ error: error });
+            }
+        });
+
+        socket.on('updateOrderStatusByBuyer', async function (data, acknowledgement) {
+            try {
+                const orderExist = await orderService.findOneWithDetails({ _id: data.orderId });
+
+                if (!orderExist) {
+                    return acknowledgement && acknowledgement({ error: __("ORDER_NOT_FOUND") });
+                }
+
+                // Fetch the related transaction
+                const transactionData = await transactionService.findOne({ orderId: orderExist._id });
+
+                // Prepare the update fields for the order
+                const updateFields = {};
+                if (data.status) updateFields.status = data.status;
+
+                if (data.status === "delivered") {
+                    // Set deliveredAt field if the status is "delivered"
+                    updateFields.deliveredAt = new Date();
+
+                    // Fetch the seller's current wallet balance
+                    const sellerBalance = await userService.findOne({ _id: orderExist.seller });
+
+                    // Ensure floating-point precision
+                    const sellerEarning = parseFloat((sellerBalance.walletBalance + orderExist.amount).toFixed(2));
+
+                    // Update seller's wallet balance
+                    await userService.findAndUpdate(
+                        { _id: orderExist.seller },
+                        { $set: { walletBalance: sellerEarning } }
+                    );
+
+                    // Create wallet data entry for seller's earnings
+                    await walletService.createOne({
+                        userId: orderExist.seller,
+                        order: orderExist._id,
+                        transactionId: transactionData?.transactionId,
+                        amount: orderExist.amount,
+                        currency: orderExist.currency,
+                        currencySymbol: orderExist.currencySymbol,
+                        type: 'EARNING',
+                        prevBalance: sellerBalance.walletBalance,
+                        newBalance: sellerEarning,
+                        status: 'COMPLETED'
+                    });
+                }
+
+                // Update the order with the new fields (like status, deliveredAt, etc.)
+                const updatedOrder = await orderService.findAndUpdate({ _id: orderExist._id }, { $set: updateFields });
+
+                if (updatedOrder && orderExist.seller.socketId && orderExist.seller.socketStatus === 'yes') {
+                    io.sockets.to(orderExist.seller.socketId).emit("orderStatusByBuyer", updatedOrder);
+                }
+
+                // Acknowledge the seller that the order status was updated successfully
+                return acknowledgement && acknowledgement({ success: true, orderData: updatedOrder, message: __("ORDER_STATUS_UPDATED_SUCCESSFULLY") });
+
+            } catch (error) {
+                console.log("error in update order status by Buyer ======>>>>", error);
+                return acknowledgement && acknowledgement({ error: error });
             }
         });
 

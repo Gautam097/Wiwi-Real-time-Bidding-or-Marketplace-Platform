@@ -203,6 +203,11 @@ module.exports = {
                 }
             },
             { $unwind: { path: '$order', preserveNullAndEmptyArrays: true } },
+            {
+                $match: {
+                    "order.status": { $nin: ['delivered', 'cancelled'] }
+                }
+            },
             { $sort: { [sortByField]: sortOrder } },
             { $skip: (pageNo - 1) * pageSize },
             { $limit: pageSize },
