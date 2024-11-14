@@ -380,7 +380,7 @@ module.exports.setupSocket = async (server, app) => {
             }
         });
 
-        socket.on('sellerCancelBid', async function (data, acknowledgement) {
+        socket.on('sellerCancelBid', async function (data, acknowledgement) { // in backend (socket.on) will be the listener || in frontend side (socket.on) will be the emitter or emit
             try {
                 const bid = await bidService.findOne({ _id: data.bidId });
                 if (!bid) {
@@ -403,7 +403,7 @@ module.exports.setupSocket = async (server, app) => {
 
                 // Emit a real-time update to the seller's socket
                 if (bidCancelled && bid.receiver && bid.receiver.socketId && bid.receiver.socketStatus === "yes") {
-                    io.sockets.to(bid.receiver.socketId).emit("bidCancelled", bidCancelled);
+                    io.sockets.to(bid.receiver.socketId).emit("bidCancelled", bidCancelled); // in frontend side (.emit) will the listener && in backend side (.emit) will be emitter or emit
                 }
 
                 // Acknowledge the buyer that the bid was rejected successfully

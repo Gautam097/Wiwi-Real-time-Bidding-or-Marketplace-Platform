@@ -126,6 +126,8 @@ module.exports = {
                         role: 1,
                         firebaseToken: 1,
                         userAddress: 1,
+                        userLocation: 1,
+                        addressName : 1,
                     },
                     receiver: {
                         _id: 1,
@@ -135,6 +137,8 @@ module.exports = {
                         role: 1,
                         firebaseToken: 1,
                         userAddress: 1,
+                        userLocation: 1,
+                        addressName : 1,
                     },
                     order: 1
                 }

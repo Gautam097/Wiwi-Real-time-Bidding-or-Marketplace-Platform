@@ -14,14 +14,14 @@ module.exports = {
             })
             .populate({
                 path: 'buyer',
-                select: 'name role profileImage userLocation',
+                select: 'name role profileImage userLocation addressName userAddress',
             })
             .populate({
                 path: 'bids',
                 select: 'bidAmount currency currencySymbol status createdAt',
                 populate: {
                     path: "bidder",
-                    select: 'name role bidAmount profileImage userAddress userLocation'
+                    select: 'name role bidAmount profileImage userLocation addressName userAddress'
                 },
                 options: {
                     sort: { [sortByField]: sortOrder },
@@ -39,14 +39,14 @@ module.exports = {
             })
             .populate({
                 path: 'buyer',
-                select: 'name role profileImage userLocation socketId socketStatus  firebaseToken'// userLocation
+                select: 'name role profileImage userLocation addressName userAddress socketId socketStatus  firebaseToken'// userLocation
             })
             .populate({
                 path: 'bids',
                 select: 'bidAmount currency currencySymbol status createdAt',
                 populate: {
                     path: "bidder",
-                    select: 'name role bidAmount userLocation profileImage userAddress ' //userLocation
+                    select: 'name role bidAmount profileImage userLocation addressName userAddress socketId socketStatus firebaseToken' //userLocation
                 }
             });
 

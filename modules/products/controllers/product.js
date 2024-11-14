@@ -331,7 +331,7 @@ exports.detail = async (req, res) => {
         }
         let order = await orderService.findOne({ product: product._id });
         let trackData = null;
-        if(order){
+        if (order) {
             trackData = {
                 orderID: order.orderID,
                 title: order.title,
@@ -343,6 +343,7 @@ exports.detail = async (req, res) => {
                 packedAt: order.packedAt,
                 shippedAt: order.shippedAt,
                 deliveredAt: order.deliveredAt,
+                buyerAddress: order.buyerAddress,
                 expectedDeliveryDate: order.expectedDeliveryDate,
             }
         }
