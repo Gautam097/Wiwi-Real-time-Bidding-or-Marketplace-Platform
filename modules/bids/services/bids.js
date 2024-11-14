@@ -95,6 +95,11 @@ module.exports = {
                 }
             },
             { $unwind: { path: '$order', preserveNullAndEmptyArrays: true } },
+            {
+                $match: {
+                    "order.status": { $nin: ['delivered', 'cancelled'] }
+                }
+            },
             { $sort: { [sortByField]: sortOrder } },
             { $skip: (pageNo - 1) * pageSize },
             { $limit: pageSize },
@@ -127,7 +132,7 @@ module.exports = {
                         firebaseToken: 1,
                         userAddress: 1,
                         userLocation: 1,
-                        addressName : 1,
+                        addressName: 1,
                     },
                     receiver: {
                         _id: 1,
@@ -138,7 +143,7 @@ module.exports = {
                         firebaseToken: 1,
                         userAddress: 1,
                         userLocation: 1,
-                        addressName : 1,
+                        addressName: 1,
                     },
                     order: 1
                 }
