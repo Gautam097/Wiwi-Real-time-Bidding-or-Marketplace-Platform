@@ -12,7 +12,7 @@ const orderSchema = mongoose.Schema(
         currency: { type: String, default: 'USD' },
         currencySymbol: { type: String, default: '$' },
         buyerAddress: { type: Object }, //save selected user address here
-        status: { type: String, enum: ['placed', 'confirmed', 'packed', 'shipped', 'inTransit', 'delivered', 'cancelled'], default: 'placed' },
+        status: { type: String, enum: ['placed', 'confirmed', 'packed', 'shipped', 'onTheWay', 'delivered', 'cancelled'], default: 'placed' },
         placedAt: { type: Date, default: Date.now },
         confirmedAt: { type: Date, default: null },
         packedAt: { type: Date, default: null },

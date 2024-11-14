@@ -57,5 +57,88 @@ module.exports = {
             { $skip: (pageNo - 1) * pageSize },
             { $limit: parseInt(pageSize) }
         ]);
+    },
+    aggregateListOwnProductSeller: async (obj, sortByField, sortOrder, pageNo, pageSize) => {
+        return await bidModel.aggregate([
+            { $match: obj },
+            {
+                $lookup: {
+                    from: 'products',
+                    localField: 'product',
+                    foreignField: '_id',
+                    as: 'product'
+                }
+            },
+            { $unwind: { path: '$product', preserveNullAndEmptyArrays: true } },
+            {
+                $lookup: {
+                    from: 'users',
+                    localField: 'bidder',
+                    foreignField: '_id',
+                    as: 'bidder'
+                }
+            },
+            {
+                $lookup: {
+                    from: 'users',
+                    localField: 'receiver',
+                    foreignField: '_id',
+                    as: 'receiver'
+                }
+            },
+            {
+                $lookup: {
+                    from: 'orders',
+                    localField: 'order',
+                    foreignField: '_id',
+                    as: 'order'
+                }
+            },
+            { $unwind: { path: '$order', preserveNullAndEmptyArrays: true } },
+            { $sort: { [sortByField]: sortOrder } },
+            { $skip: (pageNo - 1) * pageSize },
+            { $limit: pageSize },
+            {
+                $project: {
+                    product: {
+                        _id: 1,
+                        description: 1,
+                        categoryId: 1,
+                        title: 1,
+                        price: 1,
+                        currency: 1,
+                        currencySymbol: 1,
+                        quantity: 1,
+                        priceEachQuantity: 1,
+                        features: 1,
+                        productAvailable: 1,
+                        images: 1,
+                        category: {
+                            _id: 1,
+                            name: 1,
+                        },
+                    },
+                    bidder: {
+                        _id: 1,
+                        name: 1,
+                        email: 1,
+                        status: 1,
+                        role: 1,
+                        firebaseToken: 1,
+                        userAddress: 1,
+                    },
+                    receiver: {
+                        _id: 1,
+                        name: 1,
+                        email: 1,
+                        status: 1,
+                        role: 1,
+                        firebaseToken: 1,
+                        userAddress: 1,
+                    },
+                    order: 1
+                }
+            }
+        ]);
     }
 };

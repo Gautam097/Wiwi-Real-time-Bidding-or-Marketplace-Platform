@@ -134,6 +134,7 @@ exports.selectedCategoryProduct = async (req, res) => {
     }
 };
 
+
 exports.BuyerCurrentProductList = async (req, res) => {
     try {
         let data = req.body;
@@ -178,6 +179,7 @@ exports.BuyerCurrentProductList = async (req, res) => {
         return utils.sendErrorResponse(error, res);
     }
 };
+
 exports.BuyerOwnProductList = async (req, res) => {
     try {
         let data = req.body;
@@ -264,6 +266,8 @@ exports.BuyerOwnProductList = async (req, res) => {
 //         return utils.sendErrorResponse(error, res);
 //     }
 // };
+
+
 
 exports.buyerOwnProductHistory = async (req, res) => {
     try {

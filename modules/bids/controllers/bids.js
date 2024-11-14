@@ -5,8 +5,89 @@ const productService = require('../../products/services/product');
 const orderService = require('../../order/services/order');
 const userService = require('../../users/services/user');
 const logger = require('../../../config/logger');
-const { sendBidReceivedNotification, sendBidAcceptedNotification, sendBidRejectedNotification, 
+const { sendBidReceivedNotification, sendBidAcceptedNotification, sendBidRejectedNotification,
     sendBidCancelledNotification } = require('../../notification/services/notificationServices');
+
+exports.sellerCurrentProductList = async (req, res) => {
+    try {
+        let data = req.body;
+        const pageSize = data.limit || 10;
+        const sortByField = data.orderBy || "createdAt";
+        const sortOrder = parseInt(data.order) || -1;
+        const pageNo = parseInt(data.pageNo) || 1;
+        let query = {};
+
+        // Ensure to filter products by the specific Seller's ID
+        query.bidder = req.seller._id;
+
+        // console.log("our seller id are ===>>", req.seller._id);
+
+        if (data.fieldName && data.fieldValue) {
+            query[data.fieldName] = { $regex: data.fieldValue || '', $options: 'i' };
+        }
+
+        if (data.search) {
+            data.search = data.search.trim();
+            query['$or'] = [
+                { description: { $regex: data.search || '', $options: 'i' } },
+                { details: { $regex: data.search || '', $options: 'i' } },
+                { 'category.name': { $regex: data.search || '', $options: 'i' } }
+            ];
+        }
+
+        if (data.status) {
+            query.status = data.status;
+        }
+
+        let count = await bidService.countData(query);
+
+        const products = await bidService.aggregateListOwnProductSeller(query, sortByField, sortOrder, pageNo, pageSize);
+
+        if (products.length === 0) {
+            return utils.sendSuccessResponse({ message: __("PRODUCT_LIST_EMPTY"), data: [], count: 0 }, res);
+        }
+
+        return utils.sendSuccessResponse({ message: __("PRODUCT_LIST_SUCCESS"), data: products, count: count }, res);
+    } catch (error) {
+        console.log("error in bid listing =====>>>>", error);
+        logger.error(req.logAction, "product list error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
+        error.error_description = "product controller";
+        return utils.sendErrorResponse(error, res);
+    }
+};
+
+exports.sellerOwnProductHistory = async (req, res) => {
+    try {
+        // in history I have to show that product which have order created but only status should be delivered , cancelled
+        const sellerId = req.seller._id;
+
+        // Fetch all orders for the buyer
+        const orders = await orderService.findWithProducts({ seller: sellerId });
+
+        // console.log("our order are ============>>>>>", orders)
+
+        // Separate orders into past according to status
+        const pastOrders = [];
+
+        orders.forEach(order => {
+            if (['delivered', 'cancelled'].includes(order.status)) {
+                pastOrders.push(order);
+            }
+        });
+
+        // let count = await orderService.countData(orders);
+
+        // Extract products from orders
+        // const pastProducts = pastOrders.map(order => order.product);
+
+        return utils.sendSuccessResponse({ message: __("PRODUCT_LIST_SUCCESS"), data: pastOrders, count: pastOrders.length }, res);
+
+    } catch (error) {
+        logger.error(req.logAction, "Past And Current Product list error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
+        error.error_description = "Product controller";
+        return utils.sendErrorResponse(error, res);
+    }
+};
 
 // Function for API for Sellers to Place Bids
 exports.sellerPlaceBids = async (req, res) => {
@@ -113,20 +194,20 @@ exports.sellerCancelBid = async (req, res) => {
         if (!bid) {
             return utils.sendErrorResponse({ message: __("BID_NOT_FOUND"), data: {} }, res);
         }
-        let cancelledBid = await bidService.findAndUpdate({ 
-            _id: bid._id 
-        }, { 
-            $set: { 
-                status: 'cancelled' 
-            } 
+        let cancelledBid = await bidService.findAndUpdate({
+            _id: bid._id
+        }, {
+            $set: {
+                status: 'cancelled'
+            }
         });
 
         const receiverUser = await userService.findOne({ _id: bid.receiver });
         if (receiverUser && receiverUser.firebaseToken) {
             await sendBidCancelledNotification(
-                receiverUser.firebaseToken, 
-                bid?.product?.name, 
-                receiverUser._id, 
+                receiverUser.firebaseToken,
+                bid?.product?.name,
+                receiverUser._id,
                 req.seller._id
             );
         }
@@ -136,9 +217,9 @@ exports.sellerCancelBid = async (req, res) => {
             await orderService.removeData({ _id: bid.orderID });
         }
 
-        return utils.sendSuccessResponse({ 
-            message: __("BID_CANCELLED_SUCCESFULLY"), 
-            data: cancelledBid 
+        return utils.sendSuccessResponse({
+            message: __("BID_CANCELLED_SUCCESFULLY"),
+            data: cancelledBid
         }, res);
 
     } catch (error) {

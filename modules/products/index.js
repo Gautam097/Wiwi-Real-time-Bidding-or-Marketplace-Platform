@@ -5,7 +5,14 @@ const { authenticate, authenticateBuyer, authenticateSeller } = require('../../m
 const productValidators = require('./validators/product');
 const productControllers = require('./controllers/product');
 
-router.post('/seller-product-list', authenticate, productValidators.list, productControllers.list); // listing all products in seller side & and admin side also 
+const bidsValidators = require('../bids/validators/bids');
+const bidsControllers = require('../bids/controllers/bids');
+
+router.post('/seller-product-list', authenticate, productValidators.list, productControllers.list); // listing all products in seller side & and admin side also
+router.post('/listSelectedCategoryProduct', authenticateSeller, productControllers.selectedCategoryProduct);
+router.post('/seller-current-product-list', authenticateSeller, bidsValidators.sellerOwnProductList, bidsControllers.sellerCurrentProductList);
+router.post('/seller-past-product-list', authenticateSeller, bidsValidators.sellerOwnProductList, bidsControllers.sellerOwnProductHistory);
+
 router.post('/add', authenticateBuyer, productValidators.add, productControllers.add);
 router.put('/update/:_id', authenticateBuyer, productValidators.update, productControllers.update);
 router.delete('/remove/:_id', authenticate, productValidators.remove, productControllers.remove);
@@ -13,10 +20,9 @@ router.get('/detail/:_id', authenticate, productValidators.detail, productContro
 
 router.post('/buyer-product-list', authenticateBuyer, productValidators.BuyerOwnProductList, productControllers.BuyerOwnProductList);
 router.post('/buyer-current-product-list', authenticateBuyer, productValidators.BuyerOwnProductList, productControllers.BuyerCurrentProductList);
-router.post('/buyer-past-product-list', authenticateBuyer, productControllers.buyerOwnProductHistory);
-router.post('/listSelectedCategoryProduct', authenticateSeller, productControllers.selectedCategoryProduct);
+router.post('/buyer-past-product-list', authenticateBuyer, productValidators.BuyerOwnProductList, productControllers.buyerOwnProductHistory);
 
-router.post('/trackorders', authenticateBuyer, productValidators.trackYourOrder, productControllers.trackYourOrders);
-router.post('/historyProduct-details/:_id', authenticateBuyer, productValidators.historyProductDetails, productControllers.historyProductDetails);
+router.post('/trackorders', authenticate, productValidators.trackYourOrder, productControllers.trackYourOrders);
+router.post('/historyProduct-details/:_id', authenticate, productValidators.historyProductDetails, productControllers.historyProductDetails);
 
 module.exports = router;

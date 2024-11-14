@@ -81,14 +81,14 @@ const authenticateSeller = async (req, res, next) => {
             return utils.sendErrorResponse({ message: __("ACCOUNT_DELETED") }, res);
         }
 
-        let activeSubscription = await sellerSubscription.findOne({
-            sellerId: user._id,
-            expiryAt: { $gte: new Date() },
-            status: { $in: ["active", "cancelled"] }
-        });
-        if(!activeSubscription){
-            return utils.sendSubscriptionExpiryResponse({ message: __("ACCOUNT_SUBSCRIPTION_EXPIRED") }, res);
-        }
+        // let activeSubscription = await sellerSubscription.findOne({
+        //     sellerId: user._id,
+        //     expiryAt: { $gte: new Date() },
+        //     status: { $in: ["active", "cancelled"] }
+        // });
+        // if(!activeSubscription){
+        //     return utils.sendSubscriptionExpiryResponse({ message: __("ACCOUNT_SUBSCRIPTION_EXPIRED") }, res);
+        // }
 
         req.seller = user;
         req.token = token;
