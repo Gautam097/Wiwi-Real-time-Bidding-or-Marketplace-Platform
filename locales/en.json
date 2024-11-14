@@ -140,5 +140,6 @@
 	"NO_MORE_BIDS_AVAILABLE": "You have no more bids",
 	"YOUR_BID_HAS_BEEN_REJECTED": "Your Bids has been Rejected",
 	"ACCOUNT_SUBSCRIPTION_EXPIRED": "Your subscription has expired!",
-	"ACCOUNT_SUBSCRIPTION_ACTIVE":"You already have an active subscription plan!"
+	"ACCOUNT_SUBSCRIPTION_ACTIVE": "You already have an active subscription plan!",
+	"YOUR_BID_HAS_BEEN_CANCELLED": "YOUR_BID_HAS_BEEN_CANCELLED"
 }

@@ -17,7 +17,8 @@ module.exports.userSocket = async (socket) => {
             );
 
             if (!user) {
-                return acknowledgement({ success: false, message: "User not found or update failed" });
+                acknowledgement && acknowledgement({ success: false, message: "User not found or update failed" });
+                return;
             }
 
             const userSocketData = {
@@ -26,11 +27,11 @@ module.exports.userSocket = async (socket) => {
                 userId: user._id
             };
 
-            acknowledgement(userSocketData);
+            acknowledgement && acknowledgement(userSocketData);
 
         } catch (err) {
             console.error("Error in usersocket:", err);
-            acknowledgement({ success: false, message: "An error occurred", error: err.message });
+            acknowledgement && acknowledgement({ success: false, message: "An error occurred", error: err.message });
         }
     });
 };

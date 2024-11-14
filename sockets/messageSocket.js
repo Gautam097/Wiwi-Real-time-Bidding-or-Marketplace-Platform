@@ -68,7 +68,7 @@ module.exports.setupSocket = async (server, app) => {
                         [key]: 1
                     }
                 });
-                acknowledgement(messageResponse);
+                acknowledgement && acknowledgement(messageResponse);
             }
             else {
                 data.buyerId = data.buyerId,
@@ -100,7 +100,7 @@ module.exports.setupSocket = async (server, app) => {
 
                 let message = await chatMessageServices.createOne(messageData);
                 messageResponse = await chatMessageServices.findOne({ _id: message._id });
-                acknowledgement(messageResponse);
+                acknowledgement && acknowledgement(messageResponse);
 
             }
 
@@ -168,7 +168,7 @@ module.exports.setupSocket = async (server, app) => {
                         $inc: { [key]: 1 }
                     });
 
-                    acknowledgement(messageResponse);
+                    acknowledgement && acknowledgement(messageResponse);
                 } else {
                     // Creating a new chat if one doesn't exist
                     const chatData = {
@@ -188,7 +188,7 @@ module.exports.setupSocket = async (server, app) => {
                     const message = await chatMessageServices.createOne(messageData);
                     messageResponse = await chatMessageServices.findOne({ _id: message._id });
 
-                    acknowledgement(messageResponse);
+                    acknowledgement && acknowledgement(messageResponse);
                 }
 
                 // console.log("Message response: ", messageResponse);
@@ -208,7 +208,7 @@ module.exports.setupSocket = async (server, app) => {
 
             } catch (error) {
                 console.error("Error in sendMessage socket: ", error);
-                acknowledgement({ error: "Failed to send message." });
+                acknowledgement && acknowledgement({ error: "Failed to send message." });
             }
         });
 
@@ -216,7 +216,7 @@ module.exports.setupSocket = async (server, app) => {
         socket.on("messagesList", async function (data, acknowledgement) {
             try {
                 if (!data.buyerId || !data.sellerId || !data.productId) {
-                    return acknowledgement({ message: "Please fill all required fields." });
+                    return acknowledgement && acknowledgement({ message: "Please fill all required fields." });
                 }
 
                 // Find the chat between buyer and seller for the given product
@@ -228,7 +228,7 @@ module.exports.setupSocket = async (server, app) => {
 
                 // If no chat found, return an empty messages array
                 if (!chat) {
-                    return acknowledgement({ messages: [] });
+                    return acknowledgement && acknowledgement({ messages: [] });
                 }
 
                 // Retrieve all messages for this chat
@@ -250,7 +250,7 @@ module.exports.setupSocket = async (server, app) => {
                 }
 
                 // Return the list of messages
-                acknowledgement(messages);
+                acknowledgement && acknowledgement(messages);
 
             } catch (error) {
                 console.error("Error in messagesList:", error);
@@ -262,7 +262,7 @@ module.exports.setupSocket = async (server, app) => {
             try {
 
                 if (!data.sellerId || !data.productId || !data.bidAmount) {
-                    return acknowledgement({ message: __("PLEASE_FILL_ALL_REQUIRED_FIELD") });
+                    return acknowledgement && acknowledgement({ message: __("PLEASE_FILL_ALL_REQUIRED_FIELD") });
                 }
 
                 // Check if the product exists
@@ -271,13 +271,13 @@ module.exports.setupSocket = async (server, app) => {
                 // console.log("product Detail in seller Place Bids ======>>>>", product);
 
                 if (!product && !product?.productAvailable) {
-                    return acknowledgement({ message: __("PRODUCT_NO_MORE_AVAILABLE_FOR_BIDS") });
+                    return acknowledgement && acknowledgement({ message: __("PRODUCT_NO_MORE_AVAILABLE_FOR_BIDS") });
                 }
 
                 // Check if the seller exists
                 const seller = await userService.findOne({ _id: data.sellerId });
                 if (!seller) {
-                    return acknowledgement({ message: __("SELLER_NOT_FOUND !!") });
+                    return acknowledgement && acknowledgement({ message: __("SELLER_NOT_FOUND !!") });
                 }
 
                 const bidAvail = seller?.bidBalance || 0; // Default to 0 if undefined
@@ -286,7 +286,7 @@ module.exports.setupSocket = async (server, app) => {
 
                 // Check if seller has bids available
                 if (bidAvail <= 0) {
-                    return acknowledgement({ message: __("NO_MORE_BIDS_AVAILABLE") });
+                    return acknowledgement && acknowledgement({ message: __("NO_MORE_BIDS_AVAILABLE") });
                 }
 
                 // Check if the bid has already been placed for this product by this seller
@@ -311,7 +311,7 @@ module.exports.setupSocket = async (server, app) => {
                         console.log("Something went wrong");
                     }
 
-                    return acknowledgement({ success: true, bidsData: updatedBid, message: "Bids Updated Succesfully" });
+                    return acknowledgement && acknowledgement({ success: true, bidsData: updatedBid, message: "Bids Updated Succesfully" });
 
                 }
 
@@ -372,11 +372,11 @@ module.exports.setupSocket = async (server, app) => {
                 // }
 
                 // Acknowledge the seller that the bid was placed successfully
-                return acknowledgement({ success: true, bidsData: bid, message: "Bids Placed Succesfully" });
+                return acknowledgement && acknowledgement({ success: true, bidsData: bid, message: "Bids Placed Succesfully" });
             }
             catch (error) {
                 console.error("Error in placing Seller Bids Sockets =====>>>>>", error);
-                return acknowledgement({ error: "Getting Error in placing Your Bids" });
+                return acknowledgement && acknowledgement({ error: "Getting Error in placing Your Bids" });
             }
         });
 
@@ -384,7 +384,7 @@ module.exports.setupSocket = async (server, app) => {
             try {
                 const bid = await bidService.findOne({ _id: data.bidId });
                 if (!bid) {
-                    return acknowledgement({ error: __("BID_NOT_FOUND") });
+                    return acknowledgement && acknowledgement({ error: __("BID_NOT_FOUND") });
                 }
 
                 const orderRelatedToBid = await orderService.findOne({ _id: bid.orderID });
@@ -403,15 +403,15 @@ module.exports.setupSocket = async (server, app) => {
 
                 // Emit a real-time update to the seller's socket
                 if (bidCancelled && bid.receiver && bid.receiver.socketId && bid.receiver.socketStatus === "yes") {
-                    io.sockets.to(bid.receiver.socketId).emit("bidCancelled", bid);
+                    io.sockets.to(bid.receiver.socketId).emit("bidCancelled", bidCancelled);
                 }
 
                 // Acknowledge the buyer that the bid was rejected successfully
-                return acknowledgement({ success: true, bidData: bid, message: __("YOUR_BID_HAS_BEEN_CANCELLED") });
+                return acknowledgement && acknowledgement({ success: true, bidData: bid, message: __("YOUR_BID_HAS_BEEN_CANCELLED") });
 
             } catch (error) {
                 console.error("Error in rejecting bids ======>>>>", error);
-                return acknowledgement({ error: "Error occurred while cancelling the bid" });
+                return acknowledgement && acknowledgement({ error: "Error occurred while cancelling the bid" });
             }
         });
 
@@ -422,11 +422,11 @@ module.exports.setupSocket = async (server, app) => {
                 const bid = await bidService.findOne({ _id: data.bidId }); // populate('product bidder receiver');
 
                 if (!bid) {
-                    return acknowledgement({ error: __("BID_NOT_FOUND") });
+                    return acknowledgement && acknowledgement({ error: __("BID_NOT_FOUND") });
                 }
 
                 if (bid.status !== 'sent') {
-                    return acknowledgement({ error: __(`YOUR_BID_ALREADY_PROCESSED_AND_STATUS_IS_${bid.status}`), data: bid });
+                    return acknowledgement && acknowledgement({ error: __(`YOUR_BID_ALREADY_PROCESSED_AND_STATUS_IS_${bid.status}`), data: bid });
                 }
 
                 const product = bid.product;
@@ -498,11 +498,11 @@ module.exports.setupSocket = async (server, app) => {
 
                 }
                 // Acknowledge the buyer that the bid was accepted successfully
-                return acknowledgement({ success: true, bidId: bid._id, orderCreated: order, message: "Your bid has been accepted" });
+                return acknowledgement && acknowledgement({ success: true, bidId: bid._id, orderCreated: order, message: "Your bid has been accepted" });
 
             } catch (error) {
                 console.error("Error in accepting bids of buyer ======>>>>", error);
-                return acknowledgement({ error: "Error occurred while accepting the bid" });
+                return acknowledgement && acknowledgement({ error: "Error occurred while accepting the bid" });
             }
         });
 
@@ -511,7 +511,7 @@ module.exports.setupSocket = async (server, app) => {
                 const bid = await bidService.findOne({ _id: data.bidId });
 
                 if (!bid) {
-                    return acknowledgement({ error: __("BID_NOT_FOUND") });
+                    return acknowledgement && acknowledgement({ error: __("BID_NOT_FOUND") });
                 }
 
                 // Check if there is an order related to this bid and remove it if it exists
@@ -538,11 +538,11 @@ module.exports.setupSocket = async (server, app) => {
                 }
 
                 // Acknowledge the buyer that the bid was rejected successfully
-                return acknowledgement({ success: true, bidData: bid, message: __("YOUR_BID_HAS_BEEN_REJECTED") });
+                return acknowledgement && acknowledgement({ success: true, bidData: bid, message: __("YOUR_BID_HAS_BEEN_REJECTED") });
 
             } catch (error) {
                 console.error("Error in rejecting bids ======>>>>", error);
-                return acknowledgement({ error: "Error occurred while rejecting the bid" });
+                return acknowledgement && acknowledgement({ error: "Error occurred while rejecting the bid" });
             }
         });
 
@@ -580,15 +580,15 @@ module.exports.setupSocket = async (server, app) => {
                 const aggregateList = await bidService.aggregateList(query, sortByField, sortOrder, pageNo, pageSize);
 
                 if (aggregateList.length === 0) {
-                    return acknowledgement({ message: __("BIDS_LIST_EMPTY"), data: [], count: 0 });
+                    return acknowledgement && acknowledgement({ message: __("BIDS_LIST_EMPTY"), data: [], count: 0 });
                 }
 
                 // Send the initial list of bids
-                return acknowledgement({ message: __("BIDS_LIST_SUCCESS"), data: aggregateList, count: count });
+                return acknowledgement && acknowledgement({ message: __("BIDS_LIST_SUCCESS"), data: aggregateList, count: count });
 
             } catch (error) {
                 console.log("Error in getting bids list ======>>>>", error);
-                return acknowledgement({ error: "Error in listing bids for specific products" });
+                return acknowledgement && acknowledgement({ error: "Error in listing bids for specific products" });
             }
         });
 
