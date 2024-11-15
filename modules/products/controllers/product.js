@@ -333,6 +333,7 @@ exports.detail = async (req, res) => {
         let trackData = null;
         if (order) {
             trackData = {
+                _id: order._id,
                 orderID: order.orderID,
                 title: order.title,
                 amount: order.amount,

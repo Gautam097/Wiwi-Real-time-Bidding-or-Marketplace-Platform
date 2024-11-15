@@ -437,6 +437,7 @@ module.exports.setupSocket = async (server, app) => {
 
                 console.log("in buyer Accepts bids ::: buyer data are  ====>>>>>", buyer);
                 console.log("in buyer Accept bids seller data are ======>>>>", seller);
+                console.log("in buyer Accepts bids I have to check in product for bid details =====>>>", product);
 
                 // Fetch the selected buyer address
                 // const buyerData = await userService.findOne(
@@ -471,6 +472,7 @@ module.exports.setupSocket = async (server, app) => {
                 // emit a real-time update to the both seller and buyer' using socket regarding order Creation
                 if (order && buyer.socketId && buyer.socketStatus === "yes") {
                     io.sockets.to(buyer.socketId).emit("orderCreated", order);
+                    // io.sockets.to(buyer.socketId).emit("order", {data:order,type:"orderCreated"}); // should implement after demo
                     console.log("order created and emitted to the buyer =====>>>");
                 }
 
