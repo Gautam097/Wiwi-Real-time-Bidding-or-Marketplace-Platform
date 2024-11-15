@@ -346,6 +346,7 @@ exports.detail = async (req, res) => {
                 deliveredAt: order.deliveredAt,
                 buyerAddress: order.buyerAddress,
                 expectedDeliveryDate: order.expectedDeliveryDate,
+                cancelledAt : order.cancelledAt,
             }
         }
         let response = {
