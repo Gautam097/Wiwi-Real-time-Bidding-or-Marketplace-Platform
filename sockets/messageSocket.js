@@ -638,7 +638,7 @@ module.exports.setupSocket = async (server, app) => {
                     } else if (data.status === "shipped") {
                         updateFields.shippedAt = new Date();
                     }
-                    else if (data.status === "cancel") {
+                    else if (data.status === "cancelled") {
                         updateFields.cancelledAt = new Date();
                     }
                 }
@@ -703,7 +703,7 @@ module.exports.setupSocket = async (server, app) => {
                         status: 'COMPLETED'
                     });
                 }
-                else if (data.status === "cancel") {
+                else if (data.status === "cancelled") {
                     updateFields.cancelledAt = new Date();
                 }
 
