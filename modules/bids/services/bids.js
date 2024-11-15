@@ -1,5 +1,6 @@
 'use strict';
 const bidModel = require('../../../models/bidModel');
+const { populate } = require('../../../models/transactionModel');
 
 module.exports = {
     findOneWithPopulateThree: async (data) => {
@@ -7,7 +8,13 @@ module.exports = {
     },
     findOne: async (data) => {
         return await bidModel.findOne(data)
-            .populate({ path: 'product' })
+            .populate({
+                path: 'product',
+                populate: {
+                    path: 'bids', // populate all bids that is available in product
+                    model: 'bid',
+                }
+            })
             .populate({ path: 'bidder', select: "name email profileImage status socketId socketStatus  firebaseToken mobileNumber countryCode" })
             .populate({ path: 'receiver', select: "name email profileImage status socketId socketStatus  firebaseToken mobileNumber countryCode" });
     },
@@ -32,7 +39,19 @@ module.exports = {
             .populate({ path: 'receiver', select: "name email profileImage status socketId socketStatus  firebaseToken mobileNumber countryCode" });
     },
     findAndUpdate: async (find, data) => {
-        return await bidModel.findOneAndUpdate(find, data, { new: true });
+        return await bidModel.findOneAndUpdate(find, data, { new: true })
+            .populate({
+                path: 'product',
+                populate: {
+                    path: 'bids', // populate all bids that is available in product
+                    model: 'bid',
+                    populate: ({
+                        path: 'bidder',
+                        model: 'user',
+                        select: "name email profileImage status socketId socketStatus  firebaseToken mobileNumber countryCode"
+                    })
+                }
+            }).lean();
     },
     getData: async (current_page, row_per_page, obj = {}) => {
         const documentToSkip = row_per_page * (((current_page > 0 && current_page) || 1) - 1);

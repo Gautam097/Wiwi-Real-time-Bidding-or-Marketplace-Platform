@@ -435,9 +435,9 @@ module.exports.setupSocket = async (server, app) => {
                 const buyer = bid.receiver; // bid.receiver is the buyer
                 const seller = bid.bidder;
 
-                console.log("in buyer Accepts bids ::: buyer data are  ====>>>>>", buyer);
-                console.log("in buyer Accept bids seller data are ======>>>>", seller);
-                console.log("in buyer Accepts bids I have to check in product for bid details =====>>>", product);
+                // console.log("in buyer Accepts bids ::: buyer data are  ====>>>>>", buyer);
+                // console.log("in buyer Accept bids seller data are ======>>>>", seller);
+                // console.log("in buyer Accepts bids I have to check in product for bid details =====>>>", product);
 
                 // Fetch the selected buyer address
                 // const buyerData = await userService.findOne(
@@ -464,21 +464,42 @@ module.exports.setupSocket = async (server, app) => {
                     confirmedAt: new Date(),
                 });
 
-                console.log("order created in buyer Accepts bids ====>>>>>", order);
+                // console.log("order created in buyer Accepts bids ====>>>>>", order);
 
                 // Update bid status to 'accepted' and add orderID to the bid
-                await bidService.findAndUpdate({ _id: bid._id }, { $set: { status: 'accepted', order: order._id } });
+                const bidStatusUpdated = await bidService.findAndUpdate({ _id: bid._id }, { $set: { status: 'accepted', order: order._id } });
+
+                if (bidStatusUpdated && bidStatusUpdated.product) {
+                    // Ensure all bids for the product are populated
+                    const allBids = bidStatusUpdated.product.bids.map(bid => ({
+                        _id: bid._id,
+                        product: bid.product,
+                        bidder: bid.bidder,
+                        receiver: bid.receiver,
+                        order: bid.order,
+                        bidAmount: bid.bidAmount,
+                        currency: bid.currency,
+                        currencySymbol: bid.currencySymbol,
+                        status: bid.status,
+                        createdAt: bid.createdAt,
+                        updatedAt: bid.updatedAt,
+                    }));
+
+                    console.log("All bids for the specific product after update =======", allBids);
+                }
+
+                // console.log("want to check all bids in spefic prduct after updated =======", bidStatusUpdated);
 
                 // emit a real-time update to the both seller and buyer' using socket regarding order Creation
                 if (order && buyer.socketId && buyer.socketStatus === "yes") {
                     io.sockets.to(buyer.socketId).emit("orderCreated", order);
                     // io.sockets.to(buyer.socketId).emit("order", {data:order,type:"orderCreated"}); // should implement after demo
-                    console.log("order created and emitted to the buyer =====>>>");
+                    // console.log("order created and emitted to the buyer =====>>>");
                 }
 
                 if (order && seller.socketId && seller.socketStatus === "yes") {
                     io.sockets.to(seller.socketId).emit("orderCreated", order);
-                    console.log("order Created emitted to the seller ======>>>>");
+                    // console.log("order Created emitted to the seller ======>>>>");
                 }
 
                 // Update product's buyer
@@ -617,6 +638,9 @@ module.exports.setupSocket = async (server, app) => {
                     } else if (data.status === "shipped") {
                         updateFields.shippedAt = new Date();
                     }
+                    else if (data.status === "cancel") {
+                        updateFields.cancelledAt = new Date();
+                    }
                 }
 
                 const updatedOrder = await orderService.findAndUpdate({ _id: orderExist._id }, { $set: updateFields });
@@ -678,6 +702,9 @@ module.exports.setupSocket = async (server, app) => {
                         newBalance: sellerEarning,
                         status: 'COMPLETED'
                     });
+                }
+                else if (data.status === "cancel") {
+                    updateFields.cancelledAt = new Date();
                 }
 
                 // Update the order with the new fields (like status, deliveredAt, etc.)
