@@ -9,7 +9,7 @@ const bidSchema = mongoose.Schema(
         bidAmount: { type: Number, default: 0 },
         currency: { type: String, default: 'USD' },
         currencySymbol: { type: String, default: '$' },
-        status: { type: String, enum: ['sent', 'accepted', 'rejected', 'cancelled'], default: 'sent' }
+        status: { type: String, enum: ['sent', 'accepted', 'rejected', 'cancelled', 'not_accepted'], default: 'sent' }
     },
     {
         versionKey: false,

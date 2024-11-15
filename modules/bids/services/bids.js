@@ -1,6 +1,5 @@
 'use strict';
 const bidModel = require('../../../models/bidModel');
-const { populate } = require('../../../models/transactionModel');
 
 module.exports = {
     findOneWithPopulateThree: async (data) => {

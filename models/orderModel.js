@@ -17,6 +17,7 @@ const orderSchema = mongoose.Schema(
         confirmedAt: { type: Date, default: null },
         packedAt: { type: Date, default: null },
         shippedAt: { type: Date, default: null },
+        onTheWayAt: { type: Date, default: null },
         deliveredAt: { type: Date, default: null },
         cancelledAt: { type: Date, default: null },
         expectedDeliveryDate: { type: Date, default: null }, // optional

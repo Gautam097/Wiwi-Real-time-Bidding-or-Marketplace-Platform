@@ -346,7 +346,8 @@ exports.detail = async (req, res) => {
                 deliveredAt: order.deliveredAt,
                 buyerAddress: order.buyerAddress,
                 expectedDeliveryDate: order.expectedDeliveryDate,
-                cancelledAt : order.cancelledAt,
+                cancelledAt: order.cancelledAt,
+                onTheWayAt: order.onTheWayAt,
             }
         }
         let response = {
@@ -375,12 +376,19 @@ exports.trackYourOrders = async (req, res) => {
             orderID: order.orderID,
             title: order.title,
             status: order.status,
+            amount: order.amount,
+            quantity: order.quantity,
+            currency: order.currency,
+            currencySymbol: order.currencySymbol,
             placedAt: order.placedAt,
             confirmedAt: order.confirmedAt,
             packedAt: order.packedAt,
             shippedAt: order.shippedAt,
+            buyerAddress: order.buyerAddress,
             deliveredAt: order.deliveredAt,
             expectedDeliveryDate: order.expectedDeliveryDate,
+            onTheWayAt: order.onTheWayAt,
+            cancelledAt: order.cancelledAt,
         }
 
         return utils.sendSuccessResponse({ message: __("TRACK_YOUR_ORDER"), data: trackData }, res);
