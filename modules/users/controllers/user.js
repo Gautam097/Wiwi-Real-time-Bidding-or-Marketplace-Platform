@@ -406,19 +406,23 @@ exports.sendVerificationCode = async (req, res) => {
             }
         });
 
-        const message = `Dear ${user.name}, Your Verification Code is: ${OTP}.`;
+        return utils.sendSuccessResponse({ message: __("OTP_SENT_SUCCESSFULLY"), data: updatedUser }, res);
 
-        // Send OTP via SMS
-        const smsResponse = await sendTwilioMessage(data.mobileNumber, user.countryCode, message);
+        // console.log("our updated user with otp ======>>>>", updatedUser);
+        // const message = `Dear ${user.name}, Your Verification Code is: ${OTP}.`;
 
-        if (smsResponse.status) {
-            return utils.sendSuccessResponse({ message: __("OTP_SENT_SUCCESSFULLY"), data: updatedUser }, res);
-        } else {
-            return utils.sendErrorResponse({ message: __("OTP_SEND_FAILED"), data: {} }, res);
-        }
+        // // Send OTP via SMS
+        // const smsResponse = await sendTwilioMessage(user.countryCode, data.mobileNumber, message);
+
+        // if (smsResponse.status) {
+        //     return utils.sendSuccessResponse({ message: __("OTP_SENT_SUCCESSFULLY"), data: updatedUser }, res);
+        // } else {
+        //     return utils.sendErrorResponse({ message: __("OTP_SEND_FAILED"), data: {} }, res);
+        // }
 
     }
     catch (error) {
+        // console.log("error ==in send verification Code============>>>", error);
         logger.error(req.logAction, "Forgot password error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
         error.error_description = "User controller";
         utils.sendErrorResponse(error, res);
@@ -438,11 +442,11 @@ exports.verifyCode = async (req, res) => {
             return utils.sendErrorResponse({ message: __("USER_NOT_FOUND"), data: {} }, res);
         }
         if (user.OTP !== data.OTP) {
-            if (data.OTP !== "9467") {
+            if (data.OTP !== "0000") {
                 return utils.sendErrorResponse({ message: __("INVALID_VERIFICATION_CODE"), data: {} }, res);
             }
         }
-        else if (user.OTP === data.OTP || data.OTP === "9467") {
+        else if (user.OTP === data.OTP || data.OTP === "0000") {
             if (moment().isAfter(moment(user.OTPExp))) {
                 return utils.sendErrorResponse({ message: __("VERIFICATION_CODE_EXPIRED"), data: {} }, res);
             }

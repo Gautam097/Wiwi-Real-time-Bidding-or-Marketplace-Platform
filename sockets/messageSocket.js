@@ -28,7 +28,7 @@ module.exports.setupSocket = async (server, app) => {
 
             let chatExists = null;
             if (data.chatId) {
-                chatExists = await ChatService.findOne({ _id: data.chatId });
+                chatExists = await chatMessageServices.findOne({ _id: data.chatId });
             }
             else {
                 chatExists = await ChatService.findOne({
@@ -578,7 +578,7 @@ module.exports.setupSocket = async (server, app) => {
                     confirmedAt: new Date(),
                 });
 
-                // Update bid status to 'accepted'
+                // Update bid status to 'accepted' // when order payment is successfully by buyer then we have to update bid status
                 const bidStatusUpdated = await bidService.findAndUpdate(
                     { _id: bid._id },
                     { $set: { status: 'accepted', order: order._id } }
@@ -904,6 +904,8 @@ module.exports.setupSocket = async (server, app) => {
                     { _id: orderExist._id },
                     { $set: updateFields }
                 );
+
+                console.log("order updated when buyer change status to delivered ========>>>",updatedOrder)
         
                 if (!updatedOrder) {
                     return acknowledgement && acknowledgement({ error: __("ORDER_UPDATE_FAILED") });
