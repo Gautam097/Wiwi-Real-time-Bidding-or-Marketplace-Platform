@@ -92,6 +92,6 @@ exports.chatMessagesList = async (req, res) => {
     } catch (error) {
         logger.error(req.logAction, "Chat Message list error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
         error.error_description = "Chat controller";
-        return sendErrorResponse(error, res);
+        return utils.sendErrorResponse(error, res);
     }
 }
