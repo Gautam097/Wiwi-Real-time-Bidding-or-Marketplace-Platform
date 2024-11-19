@@ -3,6 +3,7 @@ const utils = require('../../../utils/globals');
 const chatService = require('../services/chat');
 const chatMessageService = require('../services/chatMessage');
 const logger = require('../../../config/logger');
+const { Types } = require('mongoose');
 
 exports.chatList = async (req, res) => {
     try {
