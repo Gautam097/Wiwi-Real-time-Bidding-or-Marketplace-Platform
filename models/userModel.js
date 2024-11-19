@@ -28,7 +28,7 @@ let userSchema = mongoose.Schema(
             addressLine2: { type: String, default: null },
             landmark: { type: String, default: null },
             userLocation: { type: { type: String, enum: ['Point'], default: "Point" }, coordinates: { type: [Number], default: [0, 0] } }, // Array of numbers [longitude, latitude]
-            setDefaultAddress: { type: Boolean, default: false },
+            setDefaultAddress: { type: Boolean, enum: [true, false], default: false },
             addressType: { type: String, enum: ['Home', 'Work', 'Other'], default: 'Home' }
         }],
 

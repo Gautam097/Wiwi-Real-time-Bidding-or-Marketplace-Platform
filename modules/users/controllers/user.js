@@ -155,6 +155,78 @@ exports.list = async (req, res) => {
     }
 }
 
+// exports.edit = async (req, res) => {
+//     try {
+//         let data = req.body;
+//         let userExist = await service.findOne({ _id: req.user._id });
+
+//         if (!userExist) {
+//             return utils.sendErrorResponse({ message: __("ACCOUNT_DOES_NOT_EXIST"), data: {} }, res);
+//         }
+
+//         if (data.password) {
+//             delete data.password;
+//             delete data.salt;
+//         }
+
+//         // Handle userAddress
+//         if (data.userAddress) {
+//             if (data.userAddress._id) {
+//                 if (data.userAddress.remove) {
+//                     // Remove existing address
+//                     await service.findAndUpdate(
+//                         { _id: userExist._id },
+//                         { $pull: { userAddress: { _id: data.userAddress._id } } }
+//                     );
+//                 } else {
+//                     // Update existing address
+//                     await service.findAndUpdate(
+//                         { _id: userExist._id, 'userAddress._id': data.userAddress._id },
+//                         { $set: { 'userAddress.$': data.userAddress } }
+//                     );
+//                 }
+//             } else {
+//                 // Push new address
+//                 await service.findAndUpdate(
+//                     { _id: userExist._id },
+//                     { $push: { userAddress: data.userAddress } }
+//                 );
+//             }
+//             // Remove userAddress from data to avoid overriding the whole array
+//             delete data.userAddress;
+//         }
+
+//         // Update userLocation field if provided
+//         if (data.userLocation && data.userLocation.coordinates) {
+//             await service.findAndUpdate(
+//                 { _id: userExist._id },
+//                 { $set: { userLocation: data.userLocation } }
+//             );
+//             // Remove userLocation from data to avoid overriding the whole document
+//             delete data.userLocation;
+//         }
+
+//         // Handle sellerSelectedCategories
+//         if (data.sellerSelectedCategories) {
+//             // Replace existing sellerSelectedCategories with new ones
+//             await service.findAndUpdate(
+//                 { _id: userExist._id },
+//                 { $set: { sellerSelectedCategories: data.sellerSelectedCategories } }
+//             );
+//             // Remove sellerSelectedCategories from data to avoid overriding the whole array
+//             delete data.sellerSelectedCategories;
+//         }
+
+//         const user = await service.findAndUpdate({ _id: userExist._id }, { $set: data });
+
+//         return utils.sendSuccessResponse({ message: __("PROFILE_UPDATE_SUCCESS"), data: user }, res);
+//     } catch (error) {
+//         logger.error(req.logAction, "User edit error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
+//         error.error_description = "User edit controller";
+//         utils.sendErrorResponse(error, res);
+//     }
+// };
+
 exports.edit = async (req, res) => {
     try {
         let data = req.body;
@@ -184,6 +256,18 @@ exports.edit = async (req, res) => {
                         { _id: userExist._id, 'userAddress._id': data.userAddress._id },
                         { $set: { 'userAddress.$': data.userAddress } }
                     );
+
+                    // If the updated address has setDefaultAddress: true
+                    if (data.userAddress.setDefaultAddress) {
+                        await service.findAndUpdate(
+                            { _id: userExist._id },
+                            { $set: { 'userAddress.$[].setDefaultAddress': false } } // Reset all addresses
+                        );
+                        await service.findAndUpdate(
+                            { _id: userExist._id, 'userAddress._id': data.userAddress._id },
+                            { $set: { 'userAddress.$.setDefaultAddress': true } } // Re-enable default for current address
+                        );
+                    }
                 }
             } else {
                 // Push new address
@@ -191,6 +275,18 @@ exports.edit = async (req, res) => {
                     { _id: userExist._id },
                     { $push: { userAddress: data.userAddress } }
                 );
+
+                // If the new address has setDefaultAddress: true
+                if (data.userAddress.setDefaultAddress) {
+                    await service.findAndUpdate(
+                        { _id: userExist._id },
+                        { $set: { 'userAddress.$[].setDefaultAddress': false } } // Reset all addresses
+                    );
+                    await service.findAndUpdate(
+                        { _id: userExist._id, 'userAddress.addressLine1': data.userAddress.addressLine1 },
+                        { $set: { 'userAddress.$.setDefaultAddress': true } } // Re-enable default for the new address
+                    );
+                }
             }
             // Remove userAddress from data to avoid overriding the whole array
             delete data.userAddress;
