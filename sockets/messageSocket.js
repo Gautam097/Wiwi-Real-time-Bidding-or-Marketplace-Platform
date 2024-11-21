@@ -578,7 +578,10 @@ module.exports.setupSocket = async (server, app) => {
                     confirmedAt: new Date(),
                 });
 
+                ///what ever action is performed by client we use api 
                 // Update bid status to 'accepted' // when order payment is successfully by buyer then we have to update bid status
+                //1. in fact I am change accepted to any thing there like in payment mode 
+                //2. Now the second method is make new socket for updating product and  and bids and send not accepted event to all bidder in the products
                 const bidStatusUpdated = await bidService.findAndUpdate(
                     { _id: bid._id },
                     { $set: { status: 'accepted', order: order._id } }
