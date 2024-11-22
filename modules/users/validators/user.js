@@ -207,7 +207,7 @@ const editData = (req, res, next) => {
                 }),
             email: Joi.string()
                 .email()
-                .required()
+                .optional()
                 .messages({
                     "string.email": "Invalid email format",
                     "string.empty": "Email is required",
