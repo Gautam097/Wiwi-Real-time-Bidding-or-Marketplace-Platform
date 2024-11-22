@@ -532,7 +532,9 @@ module.exports.setupSocket = async (server, app) => {
 
             const bid = await bidService.findOne({ _id: data.bidId });
 
-        })
+
+
+        });
 
         socket.on('buyerRejectBids', async function (data, acknowledgement) {
             try {

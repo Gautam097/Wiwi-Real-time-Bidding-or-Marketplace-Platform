@@ -200,9 +200,8 @@ const editData = (req, res, next) => {
             name: Joi.string()
                 .min(2)
                 .max(50)
-                .required()
+                .optional()
                 .messages({
-                    "string.empty": "Name is required",
                     "string.min": "Name must be at least 2 characters long",
                     "string.max": "Name cannot exceed 50 characters",
                 }),
