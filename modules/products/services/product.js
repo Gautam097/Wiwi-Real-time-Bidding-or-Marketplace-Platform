@@ -306,7 +306,9 @@ module.exports = {
                     images: 1,
                     buyer: {
                         _id: 1,
-                        name: 1
+                        name: 1,
+                        profileImage :1,
+                        userAddress : 1,
                     },
                     category: {
                         _id: 1,
