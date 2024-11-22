@@ -13,7 +13,13 @@ const login = (req, res, next) => {
     try {
         logger.info(req.logAction, { REQUEST_BODY: req.body });
         const schema = Joi.object().keys({
-            email: Joi.string().required().email(),
+            email: Joi.string()
+                .email()
+                .required()
+                .messages({
+                    "string.email": "Invalid email format",
+                    "string.empty": "Email is required",
+                }),
             password: Joi.string().required(),
             firebaseToken: Joi.string().optional(),
         });
@@ -36,47 +42,116 @@ const register = (req, res, next) => {
     };
     try {
         logger.info(req.logAction, { REQUEST_BODY: req.body });
-        const schema = Joi.object().keys({
-            name: Joi.string().required(),
-            email: Joi.string().required().email(),
+
+        // Enhanced validation schema
+        const schema = Joi.object({
+            name: Joi.string()
+                .min(2)
+                .max(50)
+                .required()
+                .messages({
+                    "string.empty": "Name is required",
+                    "string.min": "Name must be at least 2 characters long",
+                    "string.max": "Name cannot exceed 50 characters",
+                }),
+            email: Joi.string()
+                .email()
+                .required()
+                .messages({
+                    "string.email": "Invalid email format",
+                    "string.empty": "Email is required",
+                }),
+            // password: Joi.string()
+            //     .min(8)
+            //     .max(20)
+            //     .regex(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/)
+            //     .required()
+            //     .messages({
+            //         "string.empty": "Password is required",
+            //         "string.min": "Password must be at least 8 characters long",
+            //         "string.max": "Password cannot exceed 20 characters",
+            //         "string.pattern.base": "Password must include uppercase, lowercase, number, and special character",
+            //     }),
+            // confirmPassword: Joi.any()
+            //     .valid(Joi.ref('password'))
+            //     .required()
+            //     .messages({
+            //         "any.only": "Passwords do not match",
+            //     }),
             password: Joi.string().optional().custom(password),
             confirmPassword: Joi.string().optional().custom(password),
-            mobileNumber: Joi.string().required(),
-            role: Joi.string().optional(),
-            userLocation: Joi.object().keys({
-                type: Joi.string().valid('Point').optional().default('Point'), // Geospatial type validation
-                coordinates: Joi.array().length(2).items( // Coordinates must have exactly 2 values
-                    Joi.number().min(-180).max(180).required(), // Longitude
-                    Joi.number().min(-90).max(90).required()    // Latitude
-                ).required()
+            profileImage: Joi.string().optional(),
+            mobileNumber: Joi.string()
+                .pattern(/^\d{10}$/)
+                .required()
+                .messages({
+                    "string.pattern.base": "Mobile number must be a valid 10-digit number",
+                    "string.empty": "Mobile number is required",
+                }),
+            role: Joi.string()
+                .valid('Buyer', 'Seller', 'Admin', 'SubAdmin')
+                .required(),
+            userLocation: Joi.object({
+                type: Joi.string()
+                    .valid('Point')
+                    .optional()
+                    .default('Point'),
+                coordinates: Joi.array()
+                    .length(2)
+                    .items(
+                        Joi.number().min(-180).max(180).required(), // Longitude
+                        Joi.number().min(-90).max(90).required() // Latitude
+                    )
+                    .required(),
             }).optional(),
             addressName: Joi.string().optional(),
-            countryCode: Joi.string().optional(),
+            countryCode: Joi.string()
+                .length(2)
+                .pattern(/^[A-Z]{2}$/)
+                .optional()
+                .messages({
+                    "string.pattern.base": "Country code must be a valid 2-letter ISO code",
+                }),
             country: Joi.string().optional(),
             firebaseToken: Joi.string().optional(),
-            userAddress: Joi.object().keys({
+            userAddress: Joi.object({
                 addressLine1: Joi.string().optional(),
                 addressLine2: Joi.string().optional(),
                 landmark: Joi.string().optional(),
-                userLocation: Joi.object().keys({
-                    type: Joi.string().valid('Point').optional().default('Point'), // Geospatial type validation
-                    coordinates: Joi.array().length(2).items( // Coordinates must have exactly 2 values
-                        Joi.number().min(-180).max(180).required(), // Longitude
-                        Joi.number().min(-90).max(90).required()    // Latitude
-                    ).required()
+                userLocation: Joi.object({
+                    type: Joi.string()
+                        .valid('Point')
+                        .optional()
+                        .default('Point'),
+                    coordinates: Joi.array()
+                        .length(2)
+                        .items(
+                            Joi.number().min(-180).max(180).required(), // Longitude
+                            Joi.number().min(-90).max(90).required() // Latitude
+                        )
+                        .required(),
                 }).optional(),
                 setDefaultAddress: Joi.boolean().optional(),
-                addressType: Joi.string().valid('home', 'office', 'other').optional(),
-                remove: Joi.boolean().optional() // To handle address removal
+                addressType: Joi.string()
+                    .valid('home', 'office', 'other')
+                    .optional(),
+                remove: Joi.boolean().optional(),
             }).optional(),
         });
-        let validFields = validateSchema(req.body, schema);
+
+        // Validate input against schema
+        const validFields = validateSchema(req.body, schema);
+
         if (validFields) {
             return next();
-        };
-    }
-    catch (error) {
-        logger.error(req.logAction, "User register validation error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
+        }
+    } catch (error) {
+        logger.error(
+            req.logAction,
+            "User register validation error",
+            "ERROR" + ":" + error.message,
+            "STACK" + ":" + error.stack
+        );
         return utils.sendErrorResponse({ message: __(error) }, res);
     }
 };
@@ -122,13 +197,35 @@ const editData = (req, res, next) => {
         const schema = Joi.object().keys({
             // _id: Joi.string().required(),
             status: Joi.string().optional(),
-            name: Joi.string().optional(),
-            email: Joi.string().optional(),
-            mobileNumber: Joi.string().optional(),
-            countryCode: Joi.string().optional(),
+            name: Joi.string()
+                .min(2)
+                .max(50)
+                .required()
+                .messages({
+                    "string.empty": "Name is required",
+                    "string.min": "Name must be at least 2 characters long",
+                    "string.max": "Name cannot exceed 50 characters",
+                }),
+            email: Joi.string()
+                .email()
+                .required()
+                .messages({
+                    "string.email": "Invalid email format",
+                    "string.empty": "Email is required",
+                }),
+            profileImage: Joi.string().optional(),
+            countryCode: Joi.string()
+                .length(2)
+                .pattern(/^[A-Z]{2}$/)
+                .optional()
+                .messages({
+                    "string.pattern.base": "Country code must be a valid 2-letter ISO code",
+                }),
             password: Joi.string().optional().custom(password),
             confirmPassword: Joi.string().optional().custom(password),
-            role: Joi.string().optional(),
+            role: Joi.string()
+                .valid('Buyer', 'Seller', 'Admin', 'SubAdmin')
+                .optional(),
             socketId: Joi.string().optional(),
             userLocation: Joi.object().keys({
                 type: Joi.string().valid('Point').optional().default('Point'), // Geospatial type validation

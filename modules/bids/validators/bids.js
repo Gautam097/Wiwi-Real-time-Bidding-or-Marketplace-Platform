@@ -3,108 +3,6 @@ const { validateSchema } = require('../../../validators/validator');
 const logger = require('../../../config/logger');
 const utils = require('../../../utils/globals');
 
-const sellerPlaceValidate = (req, res, next) => {
-    req.logAction = {
-        uuid: req.uuid,
-        apiModule: "bids",
-        apiHandler: "placeBids"
-    };
-    try {
-        logger.info(req.logAction, { REQUEST_BODY: req.body });
-        const schema = Joi.object().keys({
-            productId: Joi.string().required(),
-            bidder: Joi.string().optional(),
-            receiver: Joi.string().optional(),
-            bidAmount: Joi.number().required(),
-            status: Joi.string().optional(),
-            currency : Joi.string().optional(),
-            currencySymbol : Joi.string().optional(),
-            order : Joi.string().optional()
-        });
-        let validFields = validateSchema(req.body, schema);
-        if (validFields) {
-            return next();
-        };
-    }
-    catch (error) {
-        logger.error(req.logAction, "Bids add validation error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
-        return utils.sendErrorResponse({ message: __(error) }, res);
-    }
-};
-
-const sellerCancelValidate = (req, res, next) => {
-    req.logAction = {
-        uuid: req.uuid,
-        apiModule: "bids",
-        apiHandler: "cancel bid from seller"
-    };
-    try {
-        logger.info(req.logAction, { REQUEST_BODY: req.body, PATH_PARAMS: req.params });
-        const schema = Joi.object().keys({
-            _id: Joi.string().required(),
-        });
-
-        let validFields = validateSchema(req.params, schema);
-
-        if (validFields) {
-            return next();
-        };
-
-    }
-    catch (error) {
-        logger.error(req.logAction, "Seller Bids cancel validation error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
-        return utils.sendErrorResponse({ message: __(error) }, res);
-    }
-};
-
-const buyerAcceptValidate = (req, res, next) => {
-    req.logAction = {
-        uuid: req.uuid,
-        apiModule: "bids",
-        apiHandler: "placeBids"
-    };
-    try {
-        logger.info(req.logAction, { REQUEST_BODY: req.body, PATH_PARAMS: req.params });
-        const schema = Joi.object().keys({
-            _id: Joi.string().required(),
-        });
-        let validFields = validateSchema(req.params, schema);
-
-        if (validFields) {
-            return next();
-        };
-    }
-    catch (error) {
-        logger.error(req.logAction, "Bids add validation error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
-        return utils.sendErrorResponse({ message: __(error) }, res);
-    }
-};
-
-const BuyersRejectValidate = (req, res, next) => {
-    req.logAction = {
-        uuid: req.uuid,
-        apiModule: "bids",
-        apiHandler: "placeBids"
-    };
-    try {
-        logger.info(req.logAction, { REQUEST_BODY: req.body, PATH_PARAMS: req.params });
-        const schema = Joi.object().keys({
-            _id: Joi.string().required(),
-        });
-
-        let validFields = validateSchema(req.params, schema);
-
-        if (validFields) {
-            return next();
-        };
-
-    }
-    catch (error) {
-        logger.error(req.logAction, "Bids add validation error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
-        return utils.sendErrorResponse({ message: __(error) }, res);
-    }
-};
-
 const list = (req, res, next) => {
     req.logAction = {
         uuid: req.uuid,
@@ -268,9 +166,5 @@ module.exports = {
     productDetails,
     remove,
     detail,
-    sellerPlaceValidate,
-    buyerAcceptValidate,
-    BuyersRejectValidate,
-    sellerCancelValidate,
     sellerOwnProductList
 };

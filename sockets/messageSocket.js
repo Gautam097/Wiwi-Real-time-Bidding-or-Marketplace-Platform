@@ -214,7 +214,6 @@ module.exports.setupSocket = async (server, app) => {
             }
         });
 
-
         socket.on("messagesList", async function (data, acknowledgement) {
             try {
                 if (!data.buyerId || !data.sellerId || !data.productId) {
@@ -417,137 +416,9 @@ module.exports.setupSocket = async (server, app) => {
             }
         });
 
-        // socket.on('buyerAcceptBids', async function (data, acknowledgement) {
-        //     try {
-        //         // const { bidId, userAddress } = data;
-
-        //         const bid = await bidService.findOne({ _id: data.bidId }); // populate('product bidder receiver');
-
-        //         if (!bid) {
-        //             return acknowledgement && acknowledgement({ error: __("BID_NOT_FOUND") });
-        //         }
-
-        //         if (bid.status !== 'sent') {
-        //             return acknowledgement && acknowledgement({ error: __(`YOUR_BID_ALREADY_PROCESSED_AND_STATUS_IS_${bid.status}`), data: bid });
-        //         }
-
-        //         const product = bid.product;
-        //         const buyer = bid.receiver; // bid.receiver is the buyer
-        //         const seller = bid.bidder;
-
-        //         // console.log("in buyer Accepts bids ::: buyer data are  ====>>>>>", buyer);
-        //         // console.log("in buyer Accept bids seller data are ======>>>>", seller);
-        //         // console.log("in buyer Accepts bids I have to check in product for bid details =====>>>", product);
-
-        //         // Fetch the selected buyer address
-        //         // const buyerData = await userService.findOne(
-        //         //     { _id: buyer._id, "userAddress._id": userAddress },
-        //         //     { "userAddress.$": 1 } // Fetch only the matched address in the userAddress array
-        //         // );
-
-        //         // const buyerAddress = buyerData?.userAddress?.[0];
-        //         // if (!buyerAddress) {
-        //         //     return acknowledgement({ error: __("ADDRESS_NOT_FOUND") });
-        //         // }
-
-        //         // Create a new order
-        //         const order = await orderService.createOne({
-        //             orderID: utils.generateRandomOrderID(18),
-        //             product: product?._id,
-        //             buyer: buyer?._id,
-        //             seller: seller?._id,
-        //             amount: bid?.bidAmount,
-        //             quantity: product?.quantity,
-        //             currency: product?.currency,
-        //             currencySymbol: product?.currencySymbol,
-        //             // buyerAddress: buyerAddress || data.userAddress, // Save the selected address or provided objects
-        //             confirmedAt: new Date(),
-        //         });
-
-        //         // console.log("order created in buyer Accepts bids ====>>>>>", order);
-
-        //         // Update bid status to 'accepted' and add orderID to the bid
-        //         const bidStatusUpdated = await bidService.findAndUpdate({ _id: bid._id }, { $set: { status: 'accepted', order: order._id } });
-
-        //         if (bidStatusUpdated && bidStatusUpdated.product) {
-        //             // Ensure all bids for the product are populated
-        //             const allBids = bidStatusUpdated.product.bids.map(bid => ({
-        //                 _id: bid._id,
-        //                 product: bid.product,
-        //                 bidder: bid.bidder,
-        //                 receiver: bid.receiver,
-        //                 order: bid.order,
-        //                 bidAmount: bid.bidAmount,
-        //                 currency: bid.currency,
-        //                 currencySymbol: bid.currencySymbol,
-        //                 status: bid.status,
-        //                 createdAt: bid.createdAt,
-        //                 updatedAt: bid.updatedAt,
-        //             }));
-
-        //             console.log("All bids for the specific product after update =======", allBids);
-
-        //             const notAcceptedBids = allBids.product.bids.filter(bid => bid.status === 'sent');
-
-        //             // Emit a message to each bidder whose bid was not accepted
-        //             notAcceptedBids.forEach(bid => {
-        //                 if (bid.bidder && bid.bidder.socketId && bid.bidder.socketStatus === "yes") {
-        //                     io.sockets.to(bid.bidder.socketId).emit("bidNotAccepted", "Your bid was not accepted.");
-        //                     console.log(`Message sent to bidder: ${bid.bidder.name} (${bid.bidder.socketId})`);
-        //                 } else {
-        //                     console.warn(`Bidder for bid ID ${bid._id} does not have a valid socketId.`);
-        //                 }
-        //             });
-
-        //         }
-
-        //         // console.log("want to check all bids in spefic prduct after updated =======", bidStatusUpdated);
-
-        //         // emit a real-time update to the both seller and buyer' using socket regarding order Creation
-        //         if (order && buyer.socketId && buyer.socketStatus === "yes") {
-        //             io.sockets.to(buyer.socketId).emit("orderCreated", order);
-        //             // io.sockets.to(buyer.socketId).emit("order", {data:order,type:"orderCreated"}); // should implement after demo
-        //             // console.log("order created and emitted to the buyer =====>>>");
-        //         }
-
-        //         if (order && seller.socketId && seller.socketStatus === "yes") {
-        //             io.sockets.to(seller.socketId).emit("orderCreated", order);
-        //             // console.log("order Created emitted to the seller ======>>>>");
-        //         }
-
-        //         // Update product's buyer
-        //         const productClose = await productService.findAndUpdate({ _id: product._id }, { $set: { buyer: buyer._id, productAvailable: false } });
-
-        //         // Send a notification to the seller
-        //         // const sellerUser = await userService.findOne({ _id: seller._id });
-        //         // if (sellerUser && sellerUser.firebaseToken) {
-        //         //     await sendBidAcceptedNotification(sellerUser.firebaseToken, bid._id, seller._id, buyer._id);
-        //         // }
-
-        //         // Emit a real-time update to the seller's socket
-        //         if (productClose && seller.socketId && seller.socketStatus === "yes") {
-        //             io.sockets.to(seller.socketId).emit('bidAccepted', {
-        //                 productId: product._id,
-        //                 bidAmount: bid.bidAmount,
-        //                 buyerId: buyer._id,
-        //                 bidId: bid._id,
-        //                 orderId: order.orderID
-        //             });
-
-        //         }
-        //         // Acknowledge the buyer that the bid was accepted successfully
-        //         return acknowledgement && acknowledgement({ success: true, bidId: bid._id, orderCreated: order, message: "Your bid has been accepted" });
-
-        //     } catch (error) {
-        //         console.error("Error in accepting bids of buyer ======>>>>", error);
-        //         return acknowledgement && acknowledgement({ error: "Error occurred while accepting the bid" });
-        //     }
-        // });
-
         socket.on('buyerAcceptBids', async function (data, acknowledgement) {
             try {
                 const { bidId } = data;
-
                 // Fetch bid and populate related data
                 const bid = await bidService.findOne({ _id: bidId }); // populate('product bidder receiver');
                 if (!bid) {
@@ -578,10 +449,9 @@ module.exports.setupSocket = async (server, app) => {
                     confirmedAt: new Date(),
                 });
 
-                ///what ever action is performed by client we use api 
+                ///what ever action is performed by client we use api
                 // Update bid status to 'accepted' // when order payment is successfully by buyer then we have to update bid status
                 //1. in fact I am change accepted to any thing there like in payment mode 
-                //2. Now the second method is make new socket for updating product and  and bids and send not accepted event to all bidder in the products
                 const bidStatusUpdated = await bidService.findAndUpdate(
                     { _id: bid._id },
                     { $set: { status: 'accepted', order: order._id } }
@@ -623,6 +493,12 @@ module.exports.setupSocket = async (server, app) => {
                     { $set: { buyer: buyer._id, productAvailable: false } }
                 );
 
+                // Send a notification to the seller
+                // const sellerUser = await userService.findOne({ _id: seller._id });
+                // if (sellerUser && sellerUser.firebaseToken) {
+                //     await sendBidAcceptedNotification(sellerUser.firebaseToken, bid._id, seller._id, buyer._id);
+                // }
+
                 if (productClose && seller?.socketId && seller.socketStatus === "yes") {
                     io.sockets.to(seller.socketId).emit('bidAccepted', {
                         productId: product._id,
@@ -648,6 +524,15 @@ module.exports.setupSocket = async (server, app) => {
                 });
             }
         });
+
+        socket.on('buyerPayBidAmount', async function (data, acknowledgement) {
+            if (!data.bidId) {
+                return acknowledgement && acknowledgement({ error: __("BID_NOT_FOUND") });
+            }
+
+            const bid = await bidService.findOne({ _id: data.bidId });
+
+        })
 
         socket.on('buyerRejectBids', async function (data, acknowledgement) {
             try {
@@ -686,52 +571,6 @@ module.exports.setupSocket = async (server, app) => {
             } catch (error) {
                 console.error("Error in rejecting bids ======>>>>", error);
                 return acknowledgement && acknowledgement({ error: "Error occurred while rejecting the bid" });
-            }
-        });
-
-        socket.on('bidslist', async function (data, acknowledgement) {
-            try {
-                const pageSize = data.limit || 10;
-                const sortByField = data.orderBy || "createdAt";
-                const sortOrder = data.order || -1;
-                const pageNo = data.pageNo || 1;
-
-                if (!data.limit || !data.orderBy || !data.order || !data.pageNo || !data.product) {
-                    return acknowledgement && acknowledgement({ error: "please fill required field" });
-                }
-
-                let query = {};
-
-                if (data.fieldName && data.fieldValue) {
-                    query[data.fieldName] = { $regex: data.fieldValue, $options: 'i' };
-                }
-
-                if (data.search) {
-                    data.search = data.search.trim();
-                    query['$or'] = [{ status: { $regex: data.search, $options: 'i' } }];
-                }
-
-                if (data.status) {
-                    query.status = data.status;
-                }
-
-                if (data.product) {
-                    query.product = data.product;
-                }
-
-                const count = await bidService.countData(query);
-                const aggregateList = await bidService.aggregateList(query, sortByField, sortOrder, pageNo, pageSize);
-
-                if (aggregateList.length === 0) {
-                    return acknowledgement && acknowledgement({ message: __("BIDS_LIST_EMPTY"), data: [], count: 0 });
-                }
-
-                // Send the initial list of bids
-                return acknowledgement && acknowledgement({ message: __("BIDS_LIST_SUCCESS"), data: aggregateList, count: count });
-
-            } catch (error) {
-                console.log("Error in getting bids list ======>>>>", error);
-                return acknowledgement && acknowledgement({ error: "Error in listing bids for specific products" });
             }
         });
 
@@ -777,112 +616,43 @@ module.exports.setupSocket = async (server, app) => {
             }
         });
 
-        // socket.on('updateOrderStatusByBuyer', async function (data, acknowledgement) {
-        //     try {
-        //         const orderExist = await orderService.findOneWithDetails({ _id: data.orderId });
-
-        //         if (!orderExist) {
-        //             return acknowledgement && acknowledgement({ error: __("ORDER_NOT_FOUND") });
-        //         }
-
-        //         // Fetch the related transaction
-        //         const transactionData = await transactionService.findOne({ orderId: orderExist._id });
-
-        //         // Prepare the update fields for the order
-        //         const updateFields = {};
-        //         // if (data.status) updateFields.status = data.status;
-
-        //         if (data.status === "delivered") {
-        //             // Set deliveredAt field if the status is "delivered"
-        //             updateFields.deliveredAt = new Date();
-
-        //             // Fetch the seller's current wallet balance
-        //             const sellerBalance = await userService.findOne({ _id: orderExist.seller });
-
-        //             // Ensure floating-point precision
-        //             const sellerEarning = parseFloat((sellerBalance.walletBalance + orderExist.amount).toFixed(2));
-
-        //             // Update seller's wallet balance
-        //             await userService.findAndUpdate(
-        //                 { _id: orderExist.seller },
-        //                 { $set: { walletBalance: sellerEarning } }
-        //             );
-
-        //             // Create wallet data entry for seller's earnings
-        //             await walletService.createOne({
-        //                 userId: orderExist.seller,
-        //                 order: orderExist._id,
-        //                 transactionId: transactionData?.transactionId,
-        //                 amount: orderExist.amount,
-        //                 currency: orderExist.currency,
-        //                 currencySymbol: orderExist.currencySymbol,
-        //                 type: 'EARNING',
-        //                 prevBalance: sellerBalance.walletBalance,
-        //                 newBalance: sellerEarning,
-        //                 status: 'COMPLETED'
-        //             });
-        //         }
-        //         else if (data.status === "cancelled") {
-        //             updateFields.cancelledAt = new Date();
-        //         } else if (data.status === "onTheWay") {
-        //             updateFields.onTheWayAt = new Date();
-        //         }
-
-        //         // Update the order with the new fields (like status, deliveredAt, etc.)
-        //         const updatedOrder = await orderService.findAndUpdate({ _id: orderExist._id }, { $set: updateFields });
-
-        //         console.log("updated order after set status delivered =====>>>>", updatedOrder);
-
-        //         if (updatedOrder && orderExist.seller.socketId && orderExist.seller.socketStatus === 'yes') {
-        //             io.sockets.to(orderExist.seller.socketId).emit("orderStatusByBuyer", updatedOrder);
-        //         }
-
-        //         // Acknowledge the seller that the order status was updated successfully
-        //         return acknowledgement && acknowledgement({ success: true, orderData: updatedOrder, message: __("ORDER_STATUS_UPDATED_SUCCESSFULLY") });
-
-        //     } catch (error) {
-        //         console.log("error in update order status by Buyer ======>>>>", error);
-        //         return acknowledgement && acknowledgement({ error: error });
-        //     }
-        // });
-
         socket.on('updateOrderStatusByBuyer', async function (data, acknowledgement) {
             try {
                 const { orderId, status } = data;
-        
+
                 // Validate status input
                 const validStatuses = ["delivered", "cancelled", "onTheWay"];
                 if (!validStatuses.includes(status)) {
                     return acknowledgement && acknowledgement({ error: __("INVALID_STATUS") });
                 }
-        
+
                 // Check if order exists
                 const orderExist = await orderService.findOneWithDetails({ _id: orderId });
                 if (!orderExist) {
                     return acknowledgement && acknowledgement({ error: __("ORDER_NOT_FOUND") });
                 }
-        
+
                 // Fetch the related transaction
                 const transactionData = await transactionService.findOne({ orderId: orderExist._id });
-        
+
                 // Prepare the update fields
                 const updateFields = { status }; // Always update the status
                 if (status === "delivered") {
                     updateFields.deliveredAt = new Date();
-        
+
                     // Fetch seller's wallet balance
                     const sellerBalance = await userService.findOne({ _id: orderExist.seller });
                     if (!sellerBalance) {
                         return acknowledgement && acknowledgement({ error: __("SELLER_NOT_FOUND") });
                     }
-        
+
                     // Calculate and update seller's wallet balance
                     const sellerEarning = parseFloat((sellerBalance.walletBalance + orderExist.amount).toFixed(2));
                     await userService.findAndUpdate(
                         { _id: orderExist.seller },
                         { $set: { walletBalance: sellerEarning } }
                     );
-        
+
                     // Create a wallet transaction for the seller
                     await walletService.createOne({
                         userId: orderExist.seller,
@@ -901,41 +671,41 @@ module.exports.setupSocket = async (server, app) => {
                 } else if (status === "onTheWay") {
                     updateFields.onTheWayAt = new Date();
                 }
-        
+
                 // Update the order
                 const updatedOrder = await orderService.findAndUpdate(
                     { _id: orderExist._id },
                     { $set: updateFields }
                 );
 
-                console.log("order updated when buyer change status to delivered ========>>>",updatedOrder)
-        
+                console.log("order updated when buyer change status to delivered ========>>>", updatedOrder)
+
                 if (!updatedOrder) {
                     return acknowledgement && acknowledgement({ error: __("ORDER_UPDATE_FAILED") });
                 }
-        
+
                 // Notify the seller via socket
                 if (updatedOrder && orderExist.seller.socketId && orderExist.seller.socketStatus === 'yes') {
                     io.sockets.to(orderExist.seller.socketId).emit("orderStatusByBuyer", updatedOrder);
                 }
-        
+
                 // Acknowledge success
                 return acknowledgement && acknowledgement({
                     success: true,
                     orderData: updatedOrder,
                     message: __("ORDER_STATUS_UPDATED_SUCCESSFULLY")
                 });
-        
+
             } catch (error) {
                 console.error("Error in update order status by Buyer:", error);
-        
+
                 // Respond with a user-friendly error message
                 return acknowledgement && acknowledgement({
                     error: __("ERROR_UPDATING_ORDER_STATUS")
                 });
             }
         });
-        
+
         socket.on('disconnect', async (reason) => {
             console.log("socket Disconnected", socket.id);
             await userService.findAndUpdate({

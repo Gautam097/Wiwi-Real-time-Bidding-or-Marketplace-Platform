@@ -56,7 +56,7 @@ exports.listByParentId = async (req, res) => {
         // Add parentId to the query object
         if (data.parentId) {
             obj.parentId = data.parentId;
-        } 
+        }
 
         // Additional filters
         if (data.fieldName && data.fieldValue) {
@@ -123,7 +123,7 @@ exports.list = async (req, res) => {
 
         obj.status = data.status || 'active';
 
-        if (data.parentId == null){
+        if (data.parentId == null) {
             obj.parentId = null
         }
 
@@ -144,41 +144,14 @@ exports.list = async (req, res) => {
 
 exports.adminListCategory = async (req, res) => {
     try {
-        let data = req.body;
 
-        var pageSize = data.limit || 10;
-        var sortByField = data.orderBy || "createdAt";
-        var sortOrder = data.order || -1;
-        var pageNo = data.pageNo || 1;
-
-        let obj = {};
-
-        if (data.fieldName && data.fieldValue) {
-            obj[data.fieldName] = { $regex: data.fieldValue || '', $options: 'i' };
+        let category = await service.find({});
+        if (!category) {
+            return utils.sendErrorResponse({ message: __("CATEGORY_NOT_FOUND"), status_code: 404, data: {} }, res);
         }
-
-        if (data.search) {
-            data.search = data.search.trim();
-            obj['$or'] = [{
-                name: { $regex: data.search || '', $options: 'i' }
-            },
-            {
-                status: { $regex: data.search || '', $options: 'i' }
-            }];
-        }
-
-        obj.status = data.status || 'active';
-
-        let count = await service.countData(obj);
-        let aggregateList = await service.aggregateListForAdmin(obj, sortByField, sortOrder, pageNo, pageSize);
-
-
-        if (aggregateList.length == 0) {
-            return utils.sendSuccessResponse({ message: __("CATEGORY_LIST_EMPTY"), data: [], count: 0 }, res);
-        }
-        return utils.sendSuccessResponse({ message: __("CATEGORY_LIST_SUCCESS"), data: aggregateList, count: count }, res);
+        return utils.sendSuccessResponse({ message: __("CATEGORY_LIST_SUCCESS"), data: category }, res);
     } catch (error) {
-        logger.error(req.logAction, "category list error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
+        logger.error(req.logAction, "category list For Admin error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
         error.error_description = "category controller";
         return utils.sendErrorResponse(error, res);
     }
