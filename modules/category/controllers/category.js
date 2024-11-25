@@ -144,7 +144,6 @@ exports.list = async (req, res) => {
 
 exports.adminListCategory = async (req, res) => {
     try {
-
         let category = await service.find({});
         if (!category) {
             return utils.sendErrorResponse({ message: __("CATEGORY_NOT_FOUND"), status_code: 404, data: {} }, res);

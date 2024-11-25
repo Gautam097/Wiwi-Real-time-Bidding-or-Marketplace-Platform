@@ -7,6 +7,12 @@ exports.addOnboarding = async (req, res) => {
     try {
         let data = req.body;
 
+        let onBoardingExist = await service.findOne({ title: data.title, status: 'active' });
+
+        if (onBoardingExist) {
+            return utils.sendErrorResponse({ message: __("ONBOARDING_PAGE_ALREADY_EXIST"), data: {} }, res);
+        }
+
         let result = await service.createOne(data);
         return utils.sendSuccessResponse({ message: __("ONBOARDING_PAGE_ADD_SUCCESS"), data: result }, res);
     }
@@ -35,9 +41,9 @@ exports.list = async (req, res) => {
         if (data.search) {
             data.search = data.search.trim();
             obj['$or'] = [{
-                question: { $regex: data.search || '', $options: 'i' }
+                title: { $regex: data.search || '', $options: 'i' }
             }, {
-                answer: { $regex: data.search || '', $options: 'i' }
+                subTitle: { $regex: data.search || '', $options: 'i' }
             }];
 
         }

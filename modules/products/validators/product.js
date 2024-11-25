@@ -56,6 +56,7 @@ const list = (req, res, next) => {
             orderBy: Joi.string().required(),
             order: Joi.number().required(),
             status: Joi.string().allow(null, '').optional(),
+            categoryId: Joi.array().items(Joi.string()).optional(),
         });
 
         let validFields = validateSchema(req.body, schema);

@@ -4,6 +4,7 @@ const service = require('../services/product');
 const orderService = require('../../order/services/order');
 const userService = require('../../users/services/user');
 const logger = require('../../../config/logger');
+const mongoose = require('mongoose');
 
 exports.add = async (req, res) => {
     try {
@@ -54,6 +55,15 @@ exports.list = async (req, res) => {
         if (data.status) {
             query.status = data.status;
         }
+
+          // Convert categoryId values to ObjectId and use $in
+          if (Array.isArray(data.categoryId) && data.categoryId.length > 0) {
+            query.categoryId = {
+                $in: data.categoryId.map(id => new mongoose.mongo.ObjectId(id))
+            };
+        }
+
+        console.log("Query: ", JSON.stringify(query));
 
         let count = await service.countData(query);
 

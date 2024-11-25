@@ -26,6 +26,9 @@ const subscriptionTransactionControllers = require('./controllers/subscriptionTr
 const onboardingValidators = require('../admin/validators/onboardingPage');
 const onboardingControllers = require('../admin/controllers/onboardingPage');
 
+const homeBannerValidators = require('../admin/validators/homeBanner');
+const homeBannerControllers = require('../admin/controllers/homeBanner');
+
 //admin
 router.post('/list', authenticateAdmin, adminValidators.list, adminController.list);
 router.post('/add', adminValidators.addAdmin, adminController.register);
@@ -95,5 +98,13 @@ router.put('/onboarding/edit/:_id', authenticateAdmin, onboardingValidators.upda
 router.delete('/onboarding/delete/:_id', authenticateAdmin, onboardingValidators.remove, onboardingControllers.removeOnboarding);
 router.delete('/onboarding/remove/:_id', authenticateAdmin, onboardingValidators.onboardingDelete, onboardingControllers.onboardingDelete);
 router.get('/onboarding/details/:_id', authenticate, onboardingValidators.detail, onboardingControllers.detailsOnboarding);
+
+// Home Banner page Api for uploading by admin show in frontend side
+router.post('/banner/add', authenticateAdmin, homeBannerValidators.add, homeBannerControllers.addHomeBanner);
+router.post('/banner/list', homeBannerValidators.list, homeBannerControllers.list);
+router.put('/banner/edit/:_id', authenticateAdmin, homeBannerValidators.update, homeBannerControllers.updateHomeBanner);
+router.delete('/banner/delete/:_id', authenticateAdmin, homeBannerValidators.remove, homeBannerControllers.removeHomeBanner);
+router.delete('/banner/remove/:_id', authenticateAdmin, homeBannerValidators.homeBannerDelete, homeBannerControllers.homeBannerDelete);
+router.get('/banner/details/:_id', authenticate, homeBannerValidators.detail, homeBannerControllers.detailsHomeBanner);
 
 module.exports = router;

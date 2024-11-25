@@ -6,7 +6,7 @@ const utils = require('../../../utils/globals');
 const add = (req, res, next) => {
     req.logAction = {
         uuid: req.uuid,
-        apiModule: "faq",
+        apiModule: "Onboarding Pages",
         apiHandler: "add"
     };
     try {
@@ -23,7 +23,7 @@ const add = (req, res, next) => {
         };
     }
     catch (error) {
-        logger.error(req.logAction, "faq add validation error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
+        logger.error(req.logAction, "Onboarding page add validation error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
         return utils.sendErrorResponse({ message: __(error) }, res);
     }
 };
@@ -31,7 +31,7 @@ const add = (req, res, next) => {
 const list = (req, res, next) => {
     req.logAction = {
         uuid: req.uuid,
-        apiModule: "faq",
+        apiModule: "Onboarding pages",
         apiHandler: "list"
     };
     try {
@@ -53,7 +53,7 @@ const list = (req, res, next) => {
         };
 
     } catch (error) {
-        logger.error(req.logAction, "faq List validation Error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
+        logger.error(req.logAction, "Onboarding Page List validation Error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
         return utils.sendErrorResponse({ message: __(error) }, res);
     }
 };
@@ -61,7 +61,7 @@ const list = (req, res, next) => {
 const update = (req, res, next) => {
     req.logAction = {
         uuid: req.uuid,
-        apiModule: "faq",
+        apiModule: "Onboarding pages",
         apiHandler: "update"
     };
     try {
@@ -81,7 +81,7 @@ const update = (req, res, next) => {
         };
 
     } catch (error) {
-        logger.error(req.logAction, "faq update validation Error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
+        logger.error(req.logAction, "Onboarding Page update validation Error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
         return utils.sendErrorResponse({ message: __(error) }, res);
     }
 };
@@ -89,7 +89,7 @@ const update = (req, res, next) => {
 const detail = (req, res, next) => {
     req.logAction = {
         uuid: req.uuid,
-        apiModule: "faq",
+        apiModule: "Onboarding Pages",
         apiHandler: "details"
     };
     try {
@@ -105,7 +105,7 @@ const detail = (req, res, next) => {
         };
 
     } catch (error) {
-        logger.error(req.logAction, "faq details validation Error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
+        logger.error(req.logAction, "Onboarding Page details validation Error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
         return utils.sendErrorResponse({ message: __(error) }, res);
     }
 };
@@ -113,7 +113,7 @@ const detail = (req, res, next) => {
 const remove = (req, res, next) => {
     req.logAction = {
         uuid: req.uuid,
-        apiModule: "faq",
+        apiModule: "Onboarding pages",
         apiHandler: "remove"
     };
     try {
@@ -129,7 +129,7 @@ const remove = (req, res, next) => {
         };
 
     } catch (error) {
-        logger.error(req.logAction, "faq remove validation Error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
+        logger.error(req.logAction, "Onboarding Page remove validation Error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
         return utils.sendErrorResponse({ message: __(error) }, res);
     }
 };
@@ -137,7 +137,7 @@ const remove = (req, res, next) => {
 const onboardingDelete = (req, res, next) => {
     req.logAction = {
         uuid: req.uuid,
-        apiModule: "faq",
+        apiModule: "Onboarding Pages",
         apiHandler: "Delete"
     };
     try {
@@ -153,7 +153,7 @@ const onboardingDelete = (req, res, next) => {
         };
 
     } catch (error) {
-        logger.error(req.logAction, "faq remove validation Error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
+        logger.error(req.logAction, "Onboarding Page remove validation Error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
         return utils.sendErrorResponse({ message: __(error) }, res);
     }
 }
