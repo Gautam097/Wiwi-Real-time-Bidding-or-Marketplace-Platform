@@ -4,6 +4,7 @@ const transactionSchema = new mongoose.Schema(
     {
         userId: { type: mongoose.Schema.Types.ObjectId, ref: 'user', default: null },
         orderId: { type: mongoose.Schema.Types.ObjectId, ref: 'order', default: null },
+        bidId: { type: mongoose.Schema.Types.ObjectId, ref: 'bid', default: null },
         subscriptionPlanId: { type: mongoose.Schema.Types.ObjectId, ref: 'subscriptionPlan', default: null },
         customerEmail: { type: String, default: null },
         amountPay: { type: Number, default: 0 },

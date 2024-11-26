@@ -122,7 +122,7 @@ module.exports = {
                     updatedAt: 1,
                     productDetails: {
                         _id: 1,
-                        price: 1,
+                        // price: 1,
                         quantity: 1,
                         description: 1,
                         details: 1,

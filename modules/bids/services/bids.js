@@ -12,6 +12,10 @@ module.exports = {
                 populate: {
                     path: 'bids', // populate all bids that is available in product
                     model: 'bid',
+                },
+                populate: {
+                    path: 'categoryId',  // Path to the nested field within 'product'
+                    model: 'category'   // Model to use for population
                 }
             })
             .populate({ path: 'bidder', select: "name email profileImage status socketId socketStatus  firebaseToken mobileNumber countryCode" })
@@ -129,7 +133,7 @@ module.exports = {
                         description: 1,
                         categoryId: 1,
                         title: 1,
-                        price: 1,
+                        // price: 1,
                         currency: 1,
                         currencySymbol: 1,
                         quantity: 1,

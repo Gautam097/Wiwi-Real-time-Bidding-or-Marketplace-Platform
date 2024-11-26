@@ -3,6 +3,7 @@ const utils = require('../../../utils/globals');
 const transactionService = require('../services/transaction');
 const orderService = require('../../order/services/order');
 const userService = require('../../users/services/user');
+const bidService = require('../../bids/services/bids');
 const walletService = require('../../transaction/services/wallet');
 const logger = require('../../../config/logger');
 const STRIPE = require('../../../lib/stripe');
@@ -64,6 +65,61 @@ exports.proceedToCheckout = async (req, res) => {
             let stripePayForOrderData = {
                 userId: req.buyer._id,
                 orderId: req.params.orderId,
+                transactionId: Crypto.randomUUID(),
+                amountPay: session.amount_total / 100,
+                currency: session.currency,
+                description: order.product.description || 'pay for product buy',
+                stripeSessionId: session.id,
+                transactionType: 'orderPay',
+                stripeSessionUrl: session.url,
+                customerEmail: session.customer_email,
+                status: "pending"
+            };
+            // console.log("stripePayForOrderData =====>", stripePayForOrderData);
+            let generatedLink = await transactionService.createOne(stripePayForOrderData);
+
+            return utils.sendSuccessResponse({ message: __("PAY_LINK_GENERATED_SUCCESS"), data: generatedLink }, res);
+        } else {
+            return utils.sendErrorResponse({ message: __("PAY_LINK_GENERATED_FAIL") }, res);
+        }
+
+    } catch (error) {
+        logger.error(req.logAction, "Payment Link Generated error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
+        error.error_description = "Transaction Controller";
+        return utils.sendErrorResponse(error, res);
+    }
+};
+
+exports.updatedProceedToCheckout = async (req, res) => {
+    try {
+        let bid = await bidService.findOne({ _id: req.params.bidId });
+
+        if (!bid) {
+            return utils.sendErrorResponse({ message: __("BID_NOT_FOUND !!!"), data: {} }, res);
+        }
+
+        if (bid.status !== 'sent') {
+            return utils.sendErrorResponse({ message: __(`YOUR_BID_ALREADY_PROCESSED_AND_STATUS_IS_${bid.status}`), data: bid }, res);
+
+        }
+
+        const paymentSessionData = {
+            successUrl: `https://wiwi-admin.suffescom.dev/completed_payment`,
+            cancelUrl: `https://wiwi-admin.suffescom.dev/declined_payment`,
+            amount: bid.bidAmount,
+            productName: bid?.product?.categoryId?.name,
+            productDescription: bid.product.description,
+            email: req.buyer.email,
+            userId: req.buyer._id
+        };
+
+        const session = await STRIPE.createOneTimePaymentSession(paymentSessionData);
+
+        console.log("session ------->", session);
+        if (session && session.id && session.object === "checkout.session") {
+            let stripePayForOrderData = {
+                userId: req.buyer._id,
+                bidId: req.params.bidId,
                 transactionId: Crypto.randomUUID(),
                 amountPay: session.amount_total / 100,
                 currency: session.currency,
@@ -160,6 +216,86 @@ exports.webhookForPay = async (req, res) => {
 
                 }
                 break;
+
+            // case 'checkout.session.completed':
+            //     const checkoutSessionCompleted = event.data.object;
+
+            //     // Update the subscription in the subscription service
+            //     const transactionUpdated = await transactionService.findAndUpdate({
+            //         stripeSessionId: checkoutSessionCompleted?.id
+            //     }, {
+            //         $set: {
+            //             stripePaymentIntentId: checkoutSessionCompleted?.payment_intent,
+            //             status: checkoutSessionCompleted?.payment_status === "paid" ? "success" : "failed"
+            //         }
+            //     });
+
+            //     const bid = await bidService.findOne({ _id: transactionUpdated.bidId });
+
+            //     const product = bid.product;
+            //     const buyer = bid.receiver; // Buyer
+            //     const seller = bid.bidder; // Seller
+
+            //     // Create an order
+            //     const order = await orderService.createOne({
+            //         orderID: utils.generateRandomOrderID(18),
+            //         product: product._id,
+            //         buyer: buyer._id,
+            //         seller: seller._id,
+            //         amount: bid.bidAmount,
+            //         quantity: product.quantity,
+            //         currency: product.currency,
+            //         currencySymbol: product.currencySymbol,
+            //         confirmedAt: new Date(),
+            //     });
+
+            //     console.log("order Created success ======>>>>>", order);
+
+            //     if (order) {
+            //         const bidStatusUpdated = await bidService.findAndUpdate(
+            //             { _id: bid._id },
+            //             { $set: { status: 'accepted', order: order._id } }
+            //         );
+
+            //         console.log("bid status updated ======>>>", bidStatusUpdated);
+
+            //         const transactionUpdateWithOrder = await transactionService.findAndUpdate({ _id: transactionUpdated._id },
+            //             {
+            //                 $set: {
+            //                     orderId: order._id
+            //                 }
+            //             });
+
+            //         console.log("transaction updated with order Id =====>>>>", transactionUpdateWithOrder);
+
+            //         // Here we need to call a function for emitting to seller
+
+            //         const seller = await userService.findOne({ _id: seller._id });
+
+            //         // Sending mail to the seller regarding payment Confirmation
+            //         const templatePath = path.join(__dirname, '../../../template', 'confirmOrder.html');
+            //         const htmlTemplate = readFileSync(templatePath, 'utf-8');
+            //         const placeholders = {
+            //             orderId: orderConfirm.orderID,
+            //             sellerName: seller?.name,
+            //             productName: orderConfirm?.product.title,
+            //             amount: orderConfirm.amount,
+            //             status: orderConfirm.status,
+            //             userAddress: orderConfirm.buyerAddress,
+            //             placedAt: orderConfirm.placedAt,
+            //             quantity: orderConfirm.quantity,
+            //             DateofConfirmation: orderConfirm.confirmedAt,
+            //         };
+            //         const htmlBody = utils.replacePlaceholders(htmlTemplate, placeholders);
+            //         const subject = `Order Confirmation for Order ID ${order?.orderID}`;
+
+            //         // Uncomment this block to send email to the Admin
+            //         const emailSend = await sendEmailBoth(seller?.email, subject, null, htmlBody);
+
+            //         console.log("Email sending to the seller are done ==========>>>>", emailSend);
+
+            //     }
+            //     break;
 
             case 'charge.succeeded':
                 const chargeSucceeded = event.data.object;

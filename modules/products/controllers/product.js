@@ -13,9 +13,9 @@ exports.add = async (req, res) => {
         data.buyer = req.buyer._id;
 
         // Calculate the price of one quantity and round it to two decimal places
-        const priceofOneQuantity = (data.price / data.quantity).toFixed(2);
+        // const priceofOneQuantity = (data.price / data.quantity).toFixed(2);
 
-        data.priceEachQuantity = parseFloat(priceofOneQuantity);
+        // data.priceEachQuantity = parseFloat(priceofOneQuantity);
 
         let product = await service.createOne(data);
 
