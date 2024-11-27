@@ -148,8 +148,8 @@ exports.generatePaymentLink = async (req, res) => {
 
         if (!alreadyExist) {
             let checkoutData = {
-                successUrl: `https://wiwi-landing-page-nextjs.vercel.app/#homebanner`,
-                returnUrl: `https://www.google.com/`,
+                successUrl: `https://wiwi-admin.suffescom.dev/buySubscription_successful`,
+                returnUrl: `https://wiwi-admin.suffescom.dev/buySubscription_failed`,
                 stripePriceId: plan.stripePriceId,
                 email: req.seller?.email,
                 userId: req.seller?._id,

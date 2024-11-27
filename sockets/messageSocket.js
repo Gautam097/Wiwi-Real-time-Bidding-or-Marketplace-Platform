@@ -784,40 +784,4 @@ module.exports.setupSocket = async (server, app) => {
             });
         });
     });
-
-    exports.emitSocketEvents = async (buyer, seller, product, bid, order) => {
-        try {
-
-            console.log("emitSocketEvent in exported buyer =======>>>", buyer);
-            console.log("emitSocketEvent in exported seller =======>>>", seller);
-            console.log("emitSocketEvent in exported product =======>>>", product);
-            console.log("emitSocketEvent in exported bid =======>>>", bid);
-            console.log("emitSocketEvent in exported order =======>>>", order);
-
-            // Notify the buyer that the order has been created
-            if (buyer?.socketId && buyer.socketStatus === "yes") {
-                io.sockets.to(buyer.socketId).emit("orderCreated", order);
-            }
-
-            // Notify the seller that their bid has been accepted
-            if (seller?.socketId && seller.socketStatus === "yes") {
-                io.sockets.to(seller.socketId).emit('bidAccepted', {
-                    productId: product._id,
-                    bidAmount: bid.bidAmount,
-                    buyerId: buyer._id,
-                    bidId: bid._id,
-                    orderId: order.orderID,
-                });
-            }
-
-            // Update the product availability and assign the buyer
-            await productService.findAndUpdate(
-                { _id: product._id },
-                { $set: { buyer: buyer._id, productAvailable: false } }
-            );
-
-        } catch (error) {
-            console.error("Error in emitting socket events:", error);
-        }
-    };
 }

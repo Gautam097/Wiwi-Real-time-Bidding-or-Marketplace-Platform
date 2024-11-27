@@ -46,9 +46,7 @@ exports.subscriptionWebhook = async (req, res) => {
                 // Prepare user update data
                 const userUpdateData = {
                     freeTrailDays: subscriptionPlan?.trialCount,
-                    bidBalance: subscriptionPlan?.dayCount > 1
-                        ? subscriptionPlan?.totalBidOffer
-                        : subscriptionPlan?.bidOfferPerDay,
+                    bidBalance: subscriptionPlan?.totalBidOffer || 0,
                     isSubscribed: true
                 };
 
