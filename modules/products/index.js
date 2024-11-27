@@ -11,7 +11,7 @@ const bidsControllers = require('../bids/controllers/bids');
 router.post('/seller-product-list', authenticate, productValidators.list, productControllers.list); // listing all products in seller side & and admin side also
 router.post('/listSelectedCategoryProduct', authenticateSeller, productControllers.selectedCategoryProduct);
 router.post('/seller-current-product-list', authenticateSeller, bidsValidators.sellerOwnProductList, bidsControllers.sellerCurrentProductList);
-router.post('/seller-past-product-list', authenticateSeller, bidsValidators.sellerOwnProductList, bidsControllers.sellerOwnProductHistory);
+router.post('/seller-past-product-list', authenticateSeller, bidsValidators.sellerOwnProductList, bidsControllers.sellerOwnProductHistoryUpdated);
 
 router.post('/add', authenticateBuyer, productValidators.add, productControllers.add);
 router.put('/update/:_id', authenticateBuyer, productValidators.update, productControllers.update);

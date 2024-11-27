@@ -53,35 +53,81 @@ exports.sellerCurrentProductList = async (req, res) => {
     }
 };
 
-exports.sellerOwnProductHistory = async (req, res) => {
+// exports.sellerOwnProductHistory = async (req, res) => {
+//     try {
+//         // in history I have to show that product which have order created but only status should be delivered , cancelled
+//         const sellerId = req.seller._id;
+
+//         // Fetch all orders for the buyer
+//         const orders = await orderService.findWithProducts({ seller: sellerId });
+
+//         // console.log("our order are ============>>>>>", orders)
+
+//         // Separate orders into past according to status
+//         const pastOrders = [];
+
+//         orders.forEach(order => {
+//             if (['delivered', 'cancelled'].includes(order.status)) {
+//                 pastOrders.push(order);
+//             }
+//         });
+
+//         // let count = await orderService.countData(orders);
+
+//         // Extract products from orders
+//         // const pastProducts = pastOrders.map(order => order.product);
+
+//         return utils.sendSuccessResponse({ message: __("PRODUCT_LIST_SUCCESS"), data: pastOrders, count: pastOrders.length }, res);
+
+//     } catch (error) {
+//         logger.error(req.logAction, "Past And Current Product list error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
+//         error.error_description = "Product controller";
+//         return utils.sendErrorResponse(error, res);
+//     }
+// };
+
+exports.sellerOwnProductHistoryUpdated = async (req, res) => {
     try {
-        // in history I have to show that product which have order created but only status should be delivered , cancelled
-        const sellerId = req.seller._id;
+        let data = req.body;
 
-        // Fetch all orders for the buyer
-        const orders = await orderService.findWithProducts({ seller: sellerId });
+        const pageSize = data.limit || 10;
+        const sortByField = data.orderBy || "createdAt";
+        const sortOrder = data.order || -1;
+        const pageNo = data.pageNo || 1;
 
-        // console.log("our order are ============>>>>>", orders)
+        let obj = {};
 
-        // Separate orders into past according to status
-        const pastOrders = [];
+        // Filter by seller's ID
+        obj.seller = req.seller._id;
 
-        orders.forEach(order => {
-            if (['delivered', 'cancelled'].includes(order.status)) {
-                pastOrders.push(order);
-            }
-        });
+        // Only include orders with status 'delivered' or 'cancelled'
+        obj.status = { $in: ['delivered', 'cancelled'] };
 
-        // let count = await orderService.countData(orders);
+        // Additional search/filter options
+        if (data.fieldName && data.fieldValue) {
+            obj[data.fieldName] = { $regex: data.fieldValue || '', $options: 'i' };
+        }
 
-        // Extract products from orders
-        // const pastProducts = pastOrders.map(order => order.product);
+        if (data.search) {
+            data.search = data.search.trim();
+            obj['$or'] = [
+                { status: { $regex: data.search || '', $options: 'i' } },
+                { "product.name": { $regex: data.search || '', $options: 'i' } } // Assuming product names might be searchable
+            ];
+        }
 
-        return utils.sendSuccessResponse({ message: __("PRODUCT_LIST_SUCCESS"), data: pastOrders, count: pastOrders.length }, res);
+        // Get total count and paginated data
+        let count = await orderService.countData(obj);
+        let aggregateList = await orderService.aggregateListsellerOwnProductHistory(obj, sortByField, sortOrder, pageNo, pageSize);
 
+        if (aggregateList.length === 0) {
+            return utils.sendSuccessResponse({ message: __("PRODUCT_LIST_EMPTY"), data: [], count: 0 }, res);
+        }
+
+        return utils.sendSuccessResponse({ message: __("PRODUCT_LIST_SUCCESS"), data: aggregateList, count: count }, res);
     } catch (error) {
-        logger.error(req.logAction, "Past And Current Product list error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
-        error.error_description = "Product controller";
+        logger.error(req.logAction, "Product list error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
+        error.error_description = "Product Controller";
         return utils.sendErrorResponse(error, res);
     }
 };

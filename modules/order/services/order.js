@@ -67,6 +67,23 @@ module.exports = {
     removeData: async (data) => {
         return await orderModel.findOneAndDelete(data);
     },
+    aggregateListsellerOwnProductHistory: async (obj, sortByField, sortOrder, pageNo, pageSize) => {
+        return await orderModel.aggregate([
+            { $match: obj },
+            {
+                $lookup: {
+                    from: 'products', // Join with the products collection
+                    localField: 'product',
+                    foreignField: '_id',
+                    as: 'product'
+                }
+            },
+            { $unwind: { path: "$product", preserveNullAndEmptyArrays: true } },
+            { $sort: { [sortByField]: parseInt(sortOrder) } },
+            { $skip: (pageNo - 1) * pageSize },
+            { $limit: parseInt(pageSize) }
+        ]);
+    },    
     aggregateList: async (obj, sortByField, sortOrder, pageNo, pageSize) => {
         return await orderModel.aggregate([
             {

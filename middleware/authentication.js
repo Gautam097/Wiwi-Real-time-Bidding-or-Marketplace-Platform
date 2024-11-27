@@ -81,15 +81,6 @@ const authenticateSeller = async (req, res, next) => {
             return utils.sendErrorResponse({ message: __("ACCOUNT_DELETED") }, res);
         }
 
-        // let activeSubscription = await sellerSubscription.findOne({
-        //     sellerId: user._id,
-        //     expiryAt: { $gte: new Date() },
-        //     status: { $in: ["active", "cancelled"] }
-        // });
-        // if(!activeSubscription){
-        //     return utils.sendSubscriptionExpiryResponse({ message: __("ACCOUNT_SUBSCRIPTION_EXPIRED") }, res);
-        // }
-
         req.seller = user;
         req.token = token;
 
@@ -139,7 +130,7 @@ const authenticateSellerForPurchase = async (req, res, next) => {
             expiryAt: { $gte: new Date() },
             status: { $in: ["active", "cancelled"] }
         });
-        if(activeSubscription){
+        if (activeSubscription) {
             return utils.sendErrorResponse({ message: __("ACCOUNT_SUBSCRIPTION_ACTIVE") }, res);
         }
 
@@ -299,10 +290,10 @@ const authenticate = async (req, res, next) => {
             if (user.status === "deleted") {
                 return utils.sendErrorResponse({ message: __("ACCOUNT_DELETED") }, res);
             }
-            if(user.role === "Seller"){
+            if (user.role === "Seller") {
                 req.seller = user;
             }
-            else if(user.role === "Buyer"){
+            else if (user.role === "Buyer") {
                 req.buyer = user;
             }
             req.user = user;
@@ -317,5 +308,7 @@ const authenticate = async (req, res, next) => {
     }
 };
 
-module.exports = { authenticateUser, authenticateAdmin, authenticate, authenticateBuyer, 
-    authenticateSeller, authenticateSellerForPurchase };
+module.exports = {
+    authenticateUser, authenticateAdmin, authenticate, authenticateBuyer,
+    authenticateSeller, authenticateSellerForPurchase
+};
