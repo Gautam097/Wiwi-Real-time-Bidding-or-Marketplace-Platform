@@ -444,6 +444,12 @@ exports.buyerOwnTransactionList = async (req, res) => {
             query.status = data.status;
         }
 
+        if(data.transactionType){
+            query.transactionType = data.transactionType;
+        }else{
+            query.transactionType = 'orderPay'
+        }
+
         const transactionHistory = await transactionService.aggregateList(query, sortByField, sortOrder, pageNo, pageSize);
 
         if (transactionHistory.length === 0) {

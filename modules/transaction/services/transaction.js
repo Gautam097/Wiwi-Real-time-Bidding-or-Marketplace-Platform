@@ -43,22 +43,29 @@ module.exports = {
             { $match: obj },
             {
                 $lookup: {
-                    from: 'users',
-                    localField: 'user',
-                    foreignField: '_id',
-                    as: 'user'
-                }
-            },
-            { $unwind: { path: "$user", preserveNullAndEmptyArrays: true } },
-            {
-                $lookup: {
                     from: 'orders',
-                    localField: 'order',
+                    localField: 'orderId',
                     foreignField: '_id',
                     as: 'order'
                 }
             },
             { $unwind: { path: "$order", preserveNullAndEmptyArrays: true } },
+            {
+                $lookup: {
+                    from: 'products',
+                    localField: 'order.product', // Reference product inside the order
+                    foreignField: '_id',
+                    as: 'order.productDetails'
+                }
+            },
+            {
+                $lookup: {
+                    from: 'users',
+                    localField: 'order.seller', // Reference seller inside the order
+                    foreignField: '_id',
+                    as: 'order.sellerDetails'
+                }
+            },
             { $sort: { [sortByField]: parseInt(sortOrder) } },
             { $skip: (pageNo - 1) * pageSize },
             { $limit: parseInt(pageSize) }
