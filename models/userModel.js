@@ -38,7 +38,7 @@ let userSchema = mongoose.Schema(
         loginDateTime: { type: Date, default: null },
         logoutDateTime: { type: Date, default: null },
 
-        // subscriptioin related Details 
+        // subscriptioin related Details
         currentPlan: { type: mongoose.Schema.Types.ObjectId, ref: 'sellerSubscription', default: null },
         trialExpDate: { type: Date, default: null },
         isTrialTaken: { type: Boolean, enum: [true, false], default: false },

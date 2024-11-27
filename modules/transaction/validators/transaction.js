@@ -142,6 +142,7 @@ const UpdatedProceedCheckout = (req, res, next) => {
             email: Joi.string().email().optional(),
             amount: Joi.number().optional(),
             userAddress: Joi.string().optional(),
+            description: Joi.string().optional(),
         });
 
         // Validation schema for req.params

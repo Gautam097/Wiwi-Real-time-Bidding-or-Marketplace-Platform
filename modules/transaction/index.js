@@ -10,7 +10,7 @@ const withDrawalControllers = require('./controllers/wallet');
 
 router.post('/ownTransaction-list', authenticateBuyer, transactionValidators.transactionList, transactionControllers.buyerOwnTransactionList);
 router.post('/generateLink/:orderId', authenticateBuyer, transactionValidators.proceedCheckout, transactionControllers.proceedToCheckout);
-router.post('/generatePayLink/bidId', authenticateBuyer, transactionValidators.UpdatedProceedCheckout, transactionControllers.updatedProceedToCheckout);
+router.post('/generatePayLink/:bidId', authenticateBuyer, transactionValidators.UpdatedProceedCheckout, transactionControllers.updatedProceedToCheckout);
 router.get('/detail/:_id', authenticate, transactionValidators.detail, transactionControllers.detail);
 router.post('/payForOrders/webhook', transactionControllers.webhookForPay);
 

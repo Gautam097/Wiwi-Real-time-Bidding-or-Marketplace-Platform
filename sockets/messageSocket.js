@@ -526,14 +526,79 @@ module.exports.setupSocket = async (server, app) => {
         });
 
         socket.on('buyerPayBidAmount', async function (data, acknowledgement) {
-            if (!data.bidId) {
-                return acknowledgement && acknowledgement({ error: __("BID_NOT_FOUND") });
+            try {
+                // here i want to get product buyer and seller which i am passing their
+
+                const product = bid.product;
+                const buyer = bid.receiver; // Buyer
+                const seller = bid.bidder; // Seller
+
+                // Notify bidders whose bids were not accepted
+                if (bidStatusUpdated && bidStatusUpdated.product) {
+                    const allBids = bidStatusUpdated.product.bids; // Assuming this is an array of bids
+                    const notAcceptedBids = allBids.filter(bid => bid.status === 'sent');
+
+                    // Update the status of 'sent' bids to 'not_accepted'
+                    await Promise.all(
+                        notAcceptedBids.map(async bid => {
+                            await bidService.findAndUpdate({ _id: bid._id }, { $set: { status: 'not_accepted' } });
+
+                            // Emit a message to the bidder about the status change
+                            if (bid.bidder?.socketId && bid.bidder.socketStatus === "yes") {
+                                io.sockets.to(bid.bidder.socketId).emit("bidNotAccepted", "Your bid was not accepted.");
+                                console.log(`Message sent to bidder: ${bid.bidder.name} (${bid.bidder.socketId})`);
+                            } else {
+                                console.warn(`Bidder for bid ID ${bid._id} does not have a valid socketId.`);
+                            }
+                        })
+                    );
+                }
+
+                // Notify buyer and seller about order creation
+                if (order && buyer?.socketId && buyer.socketStatus === "yes") {
+                    io.sockets.to(buyer.socketId).emit("orderCreated", order);
+                }
+
+                if (order && seller?.socketId && seller.socketStatus === "yes") {
+                    io.sockets.to(seller.socketId).emit("orderCreated", order);
+                }
+
+                // Update product availability and notify the seller
+                const productClose = await productService.findAndUpdate(
+                    { _id: product._id },
+                    { $set: { buyer: buyer._id, productAvailable: false } }
+                );
+
+                // Send a notification to the seller
+                // const sellerUser = await userService.findOne({ _id: seller._id });
+                // if (sellerUser && sellerUser.firebaseToken) {
+                //     await sendBidAcceptedNotification(sellerUser.firebaseToken, bid._id, seller._id, buyer._id);
+                // }
+
+                if (productClose && seller?.socketId && seller.socketStatus === "yes") {
+                    io.sockets.to(seller.socketId).emit('bidAccepted', {
+                        productId: product._id,
+                        bidAmount: bid.bidAmount,
+                        buyerId: buyer._id,
+                        bidId: bid._id,
+                        orderId: order.orderID,
+                    });
+                }
+
+                // Acknowledge success
+                return acknowledgement && acknowledgement({
+                    success: true,
+                    bidId: bid._id,
+                    orderCreated: order,
+                    message: "Your bid has been accepted",
+                });
+
+            } catch (error) {
+                console.error("Error in accepting bids of buyer:", error);
+                return acknowledgement && acknowledgement({
+                    error: "Error occurred while accepting the bid",
+                });
             }
-
-            const bid = await bidService.findOne({ _id: data.bidId });
-
-
-
         });
 
         socket.on('buyerRejectBids', async function (data, acknowledgement) {
@@ -719,4 +784,40 @@ module.exports.setupSocket = async (server, app) => {
             });
         });
     });
+
+    exports.emitSocketEvents = async (io, buyer, seller, product, bid, order) => {
+        try {
+
+            console.log("emitSocketEvent in exported buyer =======>>>", buyer);
+            console.log("emitSocketEvent in exported seller =======>>>", seller);
+            console.log("emitSocketEvent in exported product =======>>>", product);
+            console.log("emitSocketEvent in exported bid =======>>>", bid);
+            console.log("emitSocketEvent in exported order =======>>>", order);
+            
+            // Notify the buyer that the order has been created
+            if (buyer?.socketId && buyer.socketStatus === "yes") {
+                io.sockets.to(buyer.socketId).emit("orderCreated", order);
+            }
+
+            // Notify the seller that their bid has been accepted
+            if (seller?.socketId && seller.socketStatus === "yes") {
+                io.sockets.to(seller.socketId).emit('bidAccepted', {
+                    productId: product._id,
+                    bidAmount: bid.bidAmount,
+                    buyerId: buyer._id,
+                    bidId: bid._id,
+                    orderId: order.orderID,
+                });
+            }
+
+            // Update the product availability and assign the buyer
+            await productService.findAndUpdate(
+                { _id: product._id },
+                { $set: { buyer: buyer._id, productAvailable: false } }
+            );
+
+        } catch (error) {
+            console.error("Error in emitting socket events:", error);
+        }
+    };
 }
