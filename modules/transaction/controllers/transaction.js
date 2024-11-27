@@ -241,8 +241,8 @@ exports.webhookForPay = async (req, res) => {
                 const seller = bid.bidder; // Seller
 
                 console.log("prouduct in webhooks =====j>>>", product);
-                console.log("prouduct in webhooks =====j>>>", buyer);
-                console.log("prouduct in webhooks =====j>>>", seller);
+                console.log("buyer in webhooks =====j>>>", buyer);
+                console.log("seller in webhooks =====j>>>", seller);
 
                 // Create an order
                 const order = await orderService.createOne({
@@ -278,7 +278,7 @@ exports.webhookForPay = async (req, res) => {
 
                     // Here we need to call a function for emitting to seller
                     // Emit socket events to buyer and seller
-                    emitSocketEvents(io, buyer, seller, product, bid, order);
+                    emitSocketEvents(buyer, seller, product, bid, order);
 
                     console.log("socket events emitted  in webhooks");
 

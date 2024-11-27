@@ -785,7 +785,7 @@ module.exports.setupSocket = async (server, app) => {
         });
     });
 
-    exports.emitSocketEvents = async (io, buyer, seller, product, bid, order) => {
+    exports.emitSocketEvents = async (buyer, seller, product, bid, order) => {
         try {
 
             console.log("emitSocketEvent in exported buyer =======>>>", buyer);
@@ -793,7 +793,7 @@ module.exports.setupSocket = async (server, app) => {
             console.log("emitSocketEvent in exported product =======>>>", product);
             console.log("emitSocketEvent in exported bid =======>>>", bid);
             console.log("emitSocketEvent in exported order =======>>>", order);
-            
+
             // Notify the buyer that the order has been created
             if (buyer?.socketId && buyer.socketStatus === "yes") {
                 io.sockets.to(buyer.socketId).emit("orderCreated", order);
