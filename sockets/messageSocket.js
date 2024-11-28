@@ -51,7 +51,7 @@ module.exports.setupSocket = async (server, app) => {
                     message: data.message,
                     buyerId: data.buyerId,
                     sellerId: data.sellerId,
-                    type: 'text',
+                    type: data.type,
                     chatId: chatExists?._id,
                     sentBy: data.sentBy,
                     createdAt: new Date()
@@ -95,7 +95,7 @@ module.exports.setupSocket = async (server, app) => {
                     sellerId: data.sellerId,
                     buyerId: data.buyerId,
                     chatId: chatExists._id,
-                    type: 'text',
+                    type: data.type,
                     sentBy: data.sentBy,
                     createdAt: new Date()
                 }
@@ -123,13 +123,125 @@ module.exports.setupSocket = async (server, app) => {
 
         });
 
+        // previous sendMessage Listener
+        // socket.on("sendMessage", async (data, acknowledgement) => {
+        //     try {
+        //         // Validate required fields
+        //         if (!data.sellerId || !data.buyerId || !data.message || !data.productId || !data.sentBy) {
+        //             return acknowledgement({ message: "Please fill all required fields." });
+        //         }
+
+        //         // Check if chat already exists
+        //         let chatExists = null;
+        //         if (data.chatId) {
+        //             chatExists = await ChatService.findOne({ _id: data.chatId });
+        //         } else {
+        //             chatExists = await ChatService.findOne({
+        //                 buyerId: data.buyerId,
+        //                 sellerId: data.sellerId,
+        //                 productId: data.productId,
+        //                 status: "active"
+        //             });
+        //         }
+
+        //         let messageResponse = null;
+        //         let messageData = {
+        //             message: data.message,
+        //             buyerId: data.buyerId,
+        //             sellerId: data.sellerId,
+        //             type: data.type,
+        //             sentBy: data.sentBy,
+        //             createdAt: new Date(),
+        //         };
+
+        //         if (chatExists) {
+        //             // Increment unread count for the opposite party
+        //             const key = data.sentBy === "buyer" ? "sellerUnreadCount" : "buyerUnreadCount";
+
+        //             // Save message with existing chatId
+        //             messageData.chatId = chatExists._id;
+        //             const message = await chatMessageServices.createOne(messageData);
+        //             messageResponse = await chatMessageServices.findOne({ _id: message._id });
+
+        //             // Update chat's last message and unread count
+        //             await ChatService.updateById({
+        //                 _id: chatExists._id
+        //             }, {
+        //                 $set: { lastMessage: data.message },
+        //                 $inc: { [key]: 1 }
+        //             });
+
+        //             acknowledgement && acknowledgement(messageResponse);
+        //         } else {
+        //             // Creating a new chat if one doesn't exist
+        //             const chatData = {
+        //                 buyerId: data.buyerId,
+        //                 sellerId: data.sellerId,
+        //                 productId: data.productId, // Ensure productId is included
+        //                 status: "active",
+        //                 lastMessage: data.message,
+        //                 buyerUnreadCount: data.sentBy === "seller" ? 1 : 0,
+        //                 sellerUnreadCount: data.sentBy === "buyer" ? 1 : 0,
+        //             };
+
+        //             chatExists = await ChatService.createOne(chatData);
+
+        //             // Save the first message in the newly created chat
+        //             messageData.chatId = chatExists._id;
+        //             const message = await chatMessageServices.createOne(messageData);
+        //             messageResponse = await chatMessageServices.findOne({ _id: message._id });
+
+        //             acknowledgement && acknowledgement(messageResponse);
+        //         }
+
+        //         // console.log("Message response: ", messageResponse);
+
+        //         // Emit real-time message to the receiver
+        //         if (messageResponse.sellerId && messageResponse.sentBy === "buyer" &&
+        //             messageResponse.sellerId?.socketStatus === "yes" && messageResponse.sellerId?.socketId) {
+        //             io.sockets.to(messageResponse.sellerId.socketId).emit("newMessage", messageResponse);
+        //             // console.log("newMessage socket emitted to seller.");
+        //         } else if (messageResponse.buyerId && messageResponse.sentBy === "seller" &&
+        //             messageResponse.buyerId?.socketStatus === "yes" && messageResponse.buyerId?.socketId) {
+        //             io.sockets.to(messageResponse.buyerId.socketId).emit("newMessage", messageResponse);
+        //             // console.log("newMessage socket emitted to buyer.");
+        //         }
+
+        //         // Optional: Handle push notifications for chat (if implemented)
+
+        //     } catch (error) {
+        //         console.error("Error in sendMessage socket: ", error);
+        //         acknowledgement && acknowledgement({ error: "Failed to send message." });
+        //     }
+        // });
+
+        // updated sendMessage Listener with audio video and text
         socket.on("sendMessage", async (data, acknowledgement) => {
             try {
                 // Validate required fields
-                // if (!data.sellerId || !data.buyerId || !data.message || !data.productId || !data.sentBy) {
-                //     return acknowledgement({ message: "Please fill all required fields." });
-                // }
-
+                if (!data.sellerId || !data.buyerId || !data.type || !data.sentBy) {
+                    return acknowledgement({ message: "Please fill all required fields." });
+                }
+        
+                // Validate type and corresponding field
+                const validTypes = ['text', 'bid', 'image', 'video', 'audio'];
+                if (!validTypes.includes(data.type)) {
+                    return acknowledgement({ message: "Invalid message type provided." });
+                }
+        
+                // Ensure the corresponding field for the type is present in the data
+                const typeFieldMap = {
+                    text: 'message',
+                    bid: 'bid',
+                    image: 'image',
+                    video: 'video',
+                    audio: 'audio',
+                };
+                const fieldToUpdate = typeFieldMap[data.type];
+                if (!data[fieldToUpdate]) {
+                    return acknowledgement({ message: `Field '${fieldToUpdate}' is required for type '${data.type}'.` });
+                }
+        
                 // Check if chat already exists
                 let chatExists = null;
                 if (data.chatId) {
@@ -142,120 +254,72 @@ module.exports.setupSocket = async (server, app) => {
                         status: "active"
                     });
                 }
-
+        
                 let messageResponse = null;
                 let messageData = {
-                    message: data.message,
                     buyerId: data.buyerId,
                     sellerId: data.sellerId,
-                    type: 'text',
+                    type: data.type,
                     sentBy: data.sentBy,
+                    [fieldToUpdate]: data[fieldToUpdate], // Dynamically assign the correct field
                     createdAt: new Date(),
                 };
-
+        
                 if (chatExists) {
                     // Increment unread count for the opposite party
                     const key = data.sentBy === "buyer" ? "sellerUnreadCount" : "buyerUnreadCount";
-
+        
                     // Save message with existing chatId
                     messageData.chatId = chatExists._id;
                     const message = await chatMessageServices.createOne(messageData);
                     messageResponse = await chatMessageServices.findOne({ _id: message._id });
-
+        
                     // Update chat's last message and unread count
-                    await ChatService.updateById({
-                        _id: chatExists._id
-                    }, {
-                        $set: { lastMessage: data.message },
-                        $inc: { [key]: 1 }
-                    });
-
+                    const lastMessagePreview = data.type === 'text' ? data.message : `[${data.type.toUpperCase()}]`;
+                    await ChatService.updateById(
+                        { _id: chatExists._id },
+                        {
+                            $set: { lastMessage: lastMessagePreview },
+                            $inc: { [key]: 1 }
+                        }
+                    );
+        
                     acknowledgement && acknowledgement(messageResponse);
                 } else {
                     // Creating a new chat if one doesn't exist
+                    const lastMessagePreview = data.type === 'text' ? data.message : `[${data.type.toUpperCase()}]`;
                     const chatData = {
                         buyerId: data.buyerId,
                         sellerId: data.sellerId,
                         productId: data.productId, // Ensure productId is included
                         status: "active",
-                        lastMessage: data.message,
+                        lastMessage: lastMessagePreview,
                         buyerUnreadCount: data.sentBy === "seller" ? 1 : 0,
                         sellerUnreadCount: data.sentBy === "buyer" ? 1 : 0,
                     };
-
+        
                     chatExists = await ChatService.createOne(chatData);
-
+        
                     // Save the first message in the newly created chat
                     messageData.chatId = chatExists._id;
                     const message = await chatMessageServices.createOne(messageData);
                     messageResponse = await chatMessageServices.findOne({ _id: message._id });
-
+        
                     acknowledgement && acknowledgement(messageResponse);
                 }
-
-                // console.log("Message response: ", messageResponse);
-
+        
                 // Emit real-time message to the receiver
                 if (messageResponse.sellerId && messageResponse.sentBy === "buyer" &&
                     messageResponse.sellerId?.socketStatus === "yes" && messageResponse.sellerId?.socketId) {
                     io.sockets.to(messageResponse.sellerId.socketId).emit("newMessage", messageResponse);
-                    // console.log("newMessage socket emitted to seller.");
                 } else if (messageResponse.buyerId && messageResponse.sentBy === "seller" &&
                     messageResponse.buyerId?.socketStatus === "yes" && messageResponse.buyerId?.socketId) {
                     io.sockets.to(messageResponse.buyerId.socketId).emit("newMessage", messageResponse);
-                    // console.log("newMessage socket emitted to buyer.");
                 }
-
-                // Optional: Handle push notifications for chat (if implemented)
-
+        
             } catch (error) {
                 console.error("Error in sendMessage socket: ", error);
                 acknowledgement && acknowledgement({ error: "Failed to send message." });
-            }
-        });
-
-        socket.on("messagesList", async function (data, acknowledgement) {
-            try {
-                if (!data.buyerId || !data.sellerId || !data.productId) {
-                    return acknowledgement && acknowledgement({ message: "Please fill all required fields." });
-                }
-
-                // Find the chat between buyer and seller for the given product
-                const chat = await ChatService.findOne({
-                    buyerId: data.buyerId,
-                    sellerId: data.sellerId,
-                    productId: data.productId
-                });
-
-                // If no chat found, return an empty messages array
-                if (!chat) {
-                    return acknowledgement && acknowledgement({ messages: [] });
-                }
-
-                // Retrieve all messages for this chat
-                const messages = await chatMessageServices.find({ chatId: chat._id });
-
-                // Mark unread messages as read for the opposite party (not the sender)
-                const senderRole = data.sender; // 'buyer' or 'seller'
-                await chatMessageServices.updateMany({
-                    chatId: chat._id,
-                    read: false,
-                    sentBy: { $ne: senderRole }  // Messages not sent by the current user
-                }, { $set: { read: true } });
-
-                // Update unread counts in the chat for the buyer or seller
-                if (senderRole === 'buyer') {
-                    await ChatService.updateById({ _id: chat._id }, { $set: { buyerUnreadCount: 0 } });
-                } else if (senderRole === 'seller') {
-                    await ChatService.updateById({ _id: chat._id }, { $set: { sellerUnreadCount: 0 } });
-                }
-
-                // Return the list of messages
-                acknowledgement && acknowledgement(messages);
-
-            } catch (error) {
-                console.error("Error in messagesList:", error);
-                acknowledgement({ error: "Failed to fetch messages." });
             }
         });
 

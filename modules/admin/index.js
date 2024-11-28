@@ -101,7 +101,8 @@ router.get('/onboarding/details/:_id', authenticate, onboardingValidators.detail
 
 // Home Banner page Api for uploading by admin show in frontend side
 router.post('/banner/add', authenticateAdmin, homeBannerValidators.add, homeBannerControllers.addHomeBanner);
-router.post('/banner/list', homeBannerValidators.list, homeBannerControllers.list);
+router.post('/banner/listForAdmin', authenticateAdmin, homeBannerValidators.list, homeBannerControllers.list);
+router.get('/banner/list', authenticate, homeBannerControllers.getListBanner);
 router.put('/banner/edit/:_id', authenticateAdmin, homeBannerValidators.update, homeBannerControllers.updateHomeBanner);
 router.delete('/banner/delete/:_id', authenticateAdmin, homeBannerValidators.remove, homeBannerControllers.removeHomeBanner);
 router.delete('/banner/remove/:_id', authenticateAdmin, homeBannerValidators.homeBannerDelete, homeBannerControllers.homeBannerDelete);

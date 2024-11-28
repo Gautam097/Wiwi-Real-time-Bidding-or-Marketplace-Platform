@@ -71,6 +71,22 @@ exports.list = async (req, res) => {
     }
 }
 
+exports.getListBanner = async (req, res) => {
+    try {
+        let homeBanner = await service.list({});
+
+        if (!homeBanner) {
+            return utils.sendErrorResponse({ message: __("HOME_PAGE_BANNER_DOES_NOT_EXIST") });
+        }
+        return utils.sendSuccessResponse({ message: __("HOME_PAGE_BANNER_LIST"), data: homeBanner }, res);
+    }
+    catch (error) {
+        logger.error(req.logAction, "Home Page Banner update error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
+        error.error_description = "Home Page Banner Page controller";
+        return utils.sendErrorResponse(error, res);
+    }
+}
+
 exports.updateHomeBanner = async (req, res) => {
     try {
         let data = req.body;
