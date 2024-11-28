@@ -49,6 +49,7 @@ router.get('/pages/byname/:name', contenPageValidators.getPageByName, contentPag
 // FAQS
 router.post('/faq/add', authenticateAdmin, faqValidators.add, faqController.add);
 router.post('/faq/list', authenticate, faqValidators.list, faqController.list);
+router.get('/faq/list', authenticate, faqController.getFaqList);
 router.put('/faq/:_id', authenticateAdmin, faqValidators.update, faqController.update);
 router.get('/faq/:_id', authenticate, faqValidators.detail, faqController.detail);
 router.delete('/faq/:_id', authenticateAdmin, faqValidators.remove, faqController.remove);

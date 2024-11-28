@@ -72,6 +72,22 @@ exports.list = async (req, res) => {
     }
 }
 
+exports.getFaqList = async (req, res) => {
+    try {
+        let faqList = await service.list({});
+
+        if (!faqList) {
+            return utils.sendErrorResponse({ message: __("FAQS_DOES_NOT_EXIST") });
+        }
+        return utils.sendSuccessResponse({ message: __("FAQS_LIST"), data: faqList }, res);
+    }
+    catch (error) {
+        logger.error(req.logAction, "Faqs List error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
+        error.error_description = "faqs controller";
+        return utils.sendErrorResponse(error, res);
+    }
+}
+
 exports.update = async (req, res) => {
     try {
         let data = req.body;
