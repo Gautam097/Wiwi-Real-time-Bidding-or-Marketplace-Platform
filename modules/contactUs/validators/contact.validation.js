@@ -12,8 +12,7 @@ const submitContact = (req, res, next) => {
     try {
         logger.info(req.logAction, { REQUEST_BODY: req.body });
         const schema = Joi.object().keys({
-            name: Joi.string().required(),
-            email: Joi.string().required(),
+            subject: Joi.string().required(),
             description : Joi.string().required(),
         });
         let validFields = validateSchema(req.body, schema);

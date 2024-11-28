@@ -11,14 +11,15 @@ const add = (req, res, next) => {
     };
     try {
         logger.info(req.logAction, { REQUEST_BODY: req.body });
-        const schema = Joi.object().keys({
-            userId: Joi.string().optional(),
-            rating: Joi.number().required(),
-            comments: Joi.string().required(),
-            reviewed: Joi.boolean().optional(),
-            addressed: Joi.boolean().optional(),
-            status: Joi.string().optional(),
+        const schema = Joi.object({
+            rating: Joi.number().integer().min(1).max(5).required(), // Validate rating within the range 1-5
+            comments: Joi.string().max(500).required(), // Ensure comments don't exceed 500 characters
+            reviewed: Joi.boolean().optional(), // Optional boolean
+            addressed: Joi.boolean().optional(), // Optional boolean
+            status: Joi.string().valid('active', 'deleted').optional(), // Validate against allowed enum values
+            likedFeature: Joi.string().allow(null).optional() // Optional, can be null or a string
         });
+
         let validFields = validateSchema(req.body, schema);
         if (validFields) {
             return next();
@@ -70,12 +71,12 @@ const edit = (req, res, next) => {
         logger.info(req.logAction, { REQUEST_BODY: req.body, PATH_PARAMS: req.params });
         const schema = Joi.object().keys({
             _id: Joi.string().required(),
-            userId: Joi.string().optional(),
-            rating: Joi.number().optional(),
-            comments: Joi.string().optional(),
+            rating: Joi.number().integer().min(1).max(5).optional(),
+            comments: Joi.string().max(500).optional(),
             reviewed: Joi.boolean().optional(),
             addressed: Joi.boolean().optional(),
-            status: Joi.string().optional(),
+            status: Joi.string().valid('active', 'deleted').optional(),
+            likedFeature: Joi.string().allow(null).optional()
         });
         req.body._id = req.params._id;
         let validFields = validateSchema(req.body, schema);

@@ -2,8 +2,7 @@ const mongoose = require('mongoose');
 
 let contactUsSchema = mongoose.Schema({
     userId: { type: mongoose.Schema.Types.ObjectId, ref: 'user', default: null },
-    name: { type: String, default: null },
-    email: { type: String, default: null },
+    subject: { type: String, default: null },
     description: { type: String, default: null }
 }, {
     versionKey: false,

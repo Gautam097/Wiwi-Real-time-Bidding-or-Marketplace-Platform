@@ -45,9 +45,9 @@ exports.list = async (req, res) => {
         if (data.search) {
             data.search = data.search.trim();
             obj['$or'] = [{
-                "name": { $regex: data.search || '', $options: 'i' }
+                "subject": { $regex: data.search || '', $options: 'i' }
             }, {
-                "email": { $regex: data.search || '', $options: 'i' }
+                "description": { $regex: data.search || '', $options: 'i' }
             }];
         }
         let count = await service.countData(obj);

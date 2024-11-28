@@ -6,11 +6,6 @@ const feedbackService = require('../services/feedback');
 exports.add = async (req, res) => {
     try {
         let data = req.body;
-        // Validate rating is a number and within range (e.g., 1-5)
-        if (typeof data.rating !== 'number' || data.rating < 1 || data.rating > 5) {
-            return utils.sendErrorResponse({ message: __("INVALID_RATING"), data: {} }, res);
-        }
-
         let feedbackData = {
             userId: req.user._id,
             rating: data.rating,
@@ -18,7 +13,6 @@ exports.add = async (req, res) => {
         }
 
         let feedback = await feedbackService.createOne(feedbackData);
-
         return utils.sendSuccessResponse({ message: __("FEEDBACK_SUBMITTED"), data: feedback }, res);
     }
     catch (error) {
