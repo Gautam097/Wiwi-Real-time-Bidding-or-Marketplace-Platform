@@ -138,8 +138,8 @@ exports.getPageByName = async (req, res) => {
             return utils.sendErrorResponse({ message: __("PAGE_NOT_EXIST") }, res);
         }
 
-        return res.render('page', { title: name.replace(/_/g, ' '), content: page.content, languageCode: languageCode });
-        // return utils.sendSuccessResponse({ message:__("PAGE_DETAILS_SUCCESS"), data: page.content }, res);
+        // return res.render('page', { title: name.replace(/_/g, ' '), content: page.content, languageCode: languageCode });
+        return utils.sendSuccessResponse({ message:__("PAGE_DETAILS_SUCCESS"), data: page.content }, res);
     }
     catch (error) {
         logger.error(req.logAction, "Page detail error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
