@@ -146,9 +146,30 @@ exports.detail = async (req, res) => {
 exports.remove = async (req, res) => {
     try {
         let bankAccount = await service.findOne({ "_id": req.params._id });
+
         if (!bankAccount) {
             return utils.sendErrorResponse({ message: __("BANK_ACCOUNT_NOT_EXIST") });
         }
+
+        // If the bank account to be deleted is the default one (setDefaultBank: true)
+        if (bankAccount.setDefaultBank) {
+            // Find another bank account for the same user to set as default
+            let nextDefaultBankAccount = await service.findOne({
+                userId: req.user._id,
+                _id: { $ne: bankAccount._id } // Exclude the account being deleted
+            });
+
+            if (nextDefaultBankAccount) {
+                // Set the found account as the new default
+                await service.updateById(nextDefaultBankAccount._id, { setDefaultBank: true });
+                // console.log("Updated new default bank account after deletion: ", nextDefaultBankAccount);
+            } else {
+                // Handle the case when there is no other bank account to set as default
+                console.log("No other bank accounts to set as default.");
+            }
+        }
+
+        // Delete the bank account
         await service.removeData({ "_id": req.params._id });
 
         return utils.sendSuccessResponse({ message: __("BANK_ACCOUNT_REMOVE_SUCCESS"), data: {} }, res);
