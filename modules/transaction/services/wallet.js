@@ -452,7 +452,7 @@ module.exports = {
         return await wallet.aggregate([
             {
                 $match: {
-                    userId:userId,  // Match the seller's userId
+                    userId: userId,  // Match the seller's userId
                     type: type,  // Filter for 'EARNING' type
                     createdAt: {
                         $gte: startOfYear,
@@ -477,6 +477,31 @@ module.exports = {
                 }
             }
         ]);
+    },
+    receivedMoney: async (userId) => {
+        const receivedMoneyData = await wallet.aggregate([
+            {
+                $match: {
+                    userId: userId,
+                    type: "WITHDRAWAL",
+                    status: "COMPLETED"
+                }
+            },
+            {
+                $group: {
+                    _id: null,
+                    totalReceived: { $sum: "$amount" }
+                }
+            },
+            {
+                $project: {
+                    _id: 0,
+                    totalReceived: 1
+                }
+            }
+        ]);
+
+        return receivedMoneyData?.[0]?.totalReceived || 0; // Return 0 if no data found
     },
 
 };

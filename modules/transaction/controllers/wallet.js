@@ -246,7 +246,7 @@ exports.sellerTransactionList = async (req, res) => {
     }
 }
 
-exports.sellerEarning = async (req, res) => {
+exports.sellerEarningForAdmin = async (req, res) => {
     try {
         const year = req.body.year || new Date().getFullYear(); // Default to the current year if not provided
         const userId = req.seller._id;  // Seller's userId from middleware
@@ -298,3 +298,55 @@ exports.sellerEarning = async (req, res) => {
         return utils.sendErrorResponse(error, res);
     }
 }
+
+exports.sellerEarning = async (req, res) => {
+    try {
+        const year = req.body.year || new Date().getFullYear(); // Default to the current year if not provided
+        const userId = req.seller._id;  // Seller's userId from middleware
+
+        // Fetch total earnings where type === 'EARNING' for this seller
+        let earnings = await withdrawalService.sumOfEarning(userId, 'EARNING');  
+        let totalEarning = earnings?.[0]?.totalEarning || 0;
+
+        // Fetch today's earnings where type === 'EARNING' for this seller
+        let todayEarningArray = await withdrawalService.todayEarning(userId, 'EARNING');
+        let todayEarning = todayEarningArray?.[0] || { totalEarning: 0 }; // Convert array to object
+
+        // Fetch weekly earnings where type === 'EARNING' for this seller
+        let weeklyEarningArray = await withdrawalService.weeklyEarning(userId, 'EARNING');
+        let weeklyEarning = weeklyEarningArray?.[0] || { totalEarning: 0 }; // Convert array to object
+
+        // Fetch monthly earnings for the specified year where type === 'EARNING' for this seller
+        let monthlyEarningArray = await withdrawalService.monthlyEarning(year, userId, 'EARNING');
+        let currentMonth = new Date().getMonth() + 1; // Get current month (1-indexed)
+        let monthlyEarning = monthlyEarningArray.find(entry => entry.month === currentMonth) || { totalAmount: 0, year, month: currentMonth };
+
+        // Fetch yearly earnings where type === 'EARNING' for this seller
+        let yearlyEarningArray = await withdrawalService.yearlyEarning(year, userId, 'EARNING');
+        let yearlyEarning = yearlyEarningArray?.[0] || { totalAmount: 0, year };
+
+        // Fetch received money
+        const receivedMoney = await withdrawalService.receivedMoney(userId);
+
+        // Calculate hold money
+        const holdMoney = totalEarning - receivedMoney;
+
+        return utils.sendSuccessResponse({
+            message: __("SELLER_EARNING_DATA_SUCCESS"),
+            data: {
+                totalEarning,
+                todayEarning,
+                weeklyEarning,
+                monthlyEarning,
+                yearlyEarning,
+                receivedMoney,
+                holdMoney
+            }
+        }, res);
+    } catch (error) {
+        console.log("Error occurred: ", error);  // Add this for debugging
+        logger.error(req.logAction, "Seller Earning list error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
+        error.error_description = "Wallet seller Earning controller";
+        return utils.sendErrorResponse(error, res);
+    }
+};

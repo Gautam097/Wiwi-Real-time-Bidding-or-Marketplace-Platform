@@ -20,6 +20,7 @@ router.put('/update-withdraw/:_id', authenticateAdmin, withDrawalValidators.upda
 router.post('/withdrawalList', authenticate, withDrawalValidators.list, withDrawalControllers.withDrawRequestList);
 router.post('/sellerTransactionList', authenticateSeller, withDrawalValidators.sellerTransactionList, withDrawalControllers.sellerTransactionList);
 
+router.post('/admin/sellerEarning', authenticateSeller, withDrawalValidators.sellerEarningValidate, withDrawalControllers.sellerEarningForAdmin);
 router.post('/sellerEarning', authenticateSeller, withDrawalValidators.sellerEarningValidate, withDrawalControllers.sellerEarning);
 
 module.exports = router;
