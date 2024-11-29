@@ -215,6 +215,13 @@ exports.sellerTransactionList = async (req, res) => {
         // Ensure to filter TransactionHistory by the specific User's ID
         query.userId = req.seller._id;
 
+        // If the `data.type` is an array, filter by any of the types
+        if (Array.isArray(data.type)) {
+            query.type = { $in: data.type };  // Match any of the provided types
+        } else if (data.type) {
+            query.type = data.type;  // If it's not an array, just match the single value
+        }
+
         if (data.fieldName && data.fieldValue) {
             query[data.fieldName] = { $regex: data.fieldValue || '', $options: 'i' };
         }
@@ -230,10 +237,6 @@ exports.sellerTransactionList = async (req, res) => {
         // Filter by status
         if (data.status) {
             query.status = data.status;
-        }
-
-        if (data.type) {
-            query.type = data.type;
         }
 
         let count = await withdrawalService.countData(query);

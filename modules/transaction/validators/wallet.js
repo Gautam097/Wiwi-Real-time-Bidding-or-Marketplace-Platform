@@ -169,20 +169,22 @@ const sellerTransactionList = (req, res, next) => {
     req.logAction = {
         uuid: req.uuid,
         apiModule: "transaction/wallet",
-        apiHandler: "Seller Own Trasaction Request"
+        apiHandler: "Seller Own Transaction Request"
     };
     try {
-
         logger.info(req.logAction, { REQUEST_BODY: req.body });
 
         const schema = Joi.object().keys({
-            search: Joi.string().allow(null, '').optional(),
-            pageNo: Joi.number().required(),
-            limit: Joi.number().required(),
-            orderBy: Joi.string().required(),
-            order: Joi.number().required(),
-            status: Joi.string().allow(null, '').optional(),
-            type: Joi.string().allow(null, '').optional().valid("DEPOSITED", "WITHDRAWAL", "EXPENDITURE", "EARNING", "REFUND", "WITHDRAWAL_REJECTED"),
+            search: Joi.string().allow(null, '').optional(), // Optional search field
+            pageNo: Joi.number().integer().min(1).required(), // Ensure pageNo is a positive integer
+            limit: Joi.number().integer().min(1).required(), // Ensure limit is a positive integer
+            orderBy: Joi.string().valid("createdAt", "updatedAt").required(), // Only allow valid fields for ordering
+            order: Joi.number().valid(-1, 1).required(), // Ensure order is either -1 (descending) or 1 (ascending)
+            status: Joi.string().allow(null, '').optional(), // Optional status filter
+            type: Joi.alternatives().try(
+                Joi.string().valid("DEPOSITED", "WITHDRAWAL", "EXPENDITURE", "EARNING", "REFUND", "WITHDRAWAL_REJECTED").optional(),
+                Joi.array().items(Joi.string().valid("DEPOSITED", "WITHDRAWAL", "EXPENDITURE", "EARNING", "REFUND", "WITHDRAWAL_REJECTED")).optional()
+            ), // type can be a string or an array of valid types
         });
 
         let validFields = validateSchema(req.body, schema);
@@ -195,7 +197,7 @@ const sellerTransactionList = (req, res, next) => {
         logger.error(req.logAction, "Seller Transaction List validation Error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
         return utils.sendErrorResponse({ message: __(error) }, res);
     }
-}
+};
 
 const sellerEarningValidate = (req, res, next) => {
     req.logAction = {
