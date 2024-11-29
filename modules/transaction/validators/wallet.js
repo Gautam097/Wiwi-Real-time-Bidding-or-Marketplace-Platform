@@ -63,30 +63,50 @@ const withDrawRequest = (req, res, next) => {
     req.logAction = {
         uuid: req.uuid,
         apiModule: "transaction/wallet",
-        apiHandler: "withDrawal Request"
+        apiHandler: "withdrawal Request"
     };
+
     try {
         logger.info(req.logAction, { REQUEST_BODY: req.body });
-        const schema = Joi.object().keys({
-            // userId, amount, currency, details
-            amount: Joi.number().required(),
-            currency: Joi.string().optional(),
-            currencySymbol: Joi.string().optional(),
-            details: Joi.string().optional()
 
+        // Define the Joi schema for validation
+        const schema = Joi.object().keys({
+            // The amount should be a positive number, not equal to zero, and required
+            amount: Joi.number().positive().not(0).required().messages({
+                'number.base': 'Amount should be a number',
+                'number.positive': 'Amount should be a positive number',
+                'number.not': 'Amount should not be equal to zero',
+                'any.required': 'Amount is required'
+            }),
+
+            // Currency is an optional string, but if provided, it should be a valid string
+            currency: Joi.string().optional().messages({
+                'string.base': 'Currency should be a string'
+            }),
+
+            // Currency Symbol is also optional but should be a valid string if provided
+            currencySymbol: Joi.string().optional().messages({
+                'string.base': 'Currency symbol should be a string'
+            }),
+
+            // Details is an optional field, and if provided, it should be a string
+            details: Joi.string().optional().messages({
+                'string.base': 'Details should be a string'
+            })
         });
 
+        // Validate the schema against the request body
         let validFields = validateSchema(req.body, schema);
 
         if (validFields) {
             return next();
-        };
-    }
-    catch (error) {
-        logger.error(req.logAction, "WithDraw Request Creation Error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
+        }
+
+    } catch (error) {
+        logger.error(req.logAction, "Withdraw Request Creation Error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
         return utils.sendErrorResponse({ message: __(error) }, res);
     }
-}
+};
 
 const updateWithDrawRequest = (req, res, next) => {
     req.logAction = {
@@ -162,7 +182,7 @@ const sellerTransactionList = (req, res, next) => {
             orderBy: Joi.string().required(),
             order: Joi.number().required(),
             status: Joi.string().allow(null, '').optional(),
-            type: Joi.string().allow(null, '').optional(),
+            type: Joi.string().allow(null, '').optional().valid("DEPOSITED", "WITHDRAWAL", "EXPENDITURE", "EARNING", "REFUND", "WITHDRAWAL_REJECTED"),
         });
 
         let validFields = validateSchema(req.body, schema);
@@ -184,7 +204,7 @@ const sellerEarningValidate = (req, res, next) => {
         apiHandler: "Seller Earning Transaction List"
     };
     try {
-        
+
         logger.info(req.logAction, { REQUEST_BODY: req.body });
 
         const schema = Joi.object().keys({

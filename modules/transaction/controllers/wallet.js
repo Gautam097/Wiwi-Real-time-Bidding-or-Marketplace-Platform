@@ -232,13 +232,19 @@ exports.sellerTransactionList = async (req, res) => {
             query.status = data.status;
         }
 
+        if (data.type) {
+            query.type = data.type;
+        }
+
+        let count = await withdrawalService.countData(query);
+
         const transactionHistory = await withdrawalService.aggregateList(query, sortByField, sortOrder, pageNo, pageSize);
 
         if (transactionHistory.length === 0) {
             return utils.sendSuccessResponse({ message: __("TRANSACTION_HISTORY_LIST_EMPTY"), data: [], count: 0 }, res);
         }
 
-        return utils.sendSuccessResponse({ message: __("TRANSACTION_HISTORY_LIST_SUCCESS"), data: transactionHistory, count: transactionHistory.length + 1 }, res);
+        return utils.sendSuccessResponse({ message: __("TRANSACTION_HISTORY_LIST_SUCCESS"), data: transactionHistory, count: count }, res);
     } catch (error) {
         logger.error(req.logAction, "Transaction History list error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
         error.error_description = "Wallet Transaction Histroy controller";
@@ -252,7 +258,7 @@ exports.sellerEarningForAdmin = async (req, res) => {
         const userId = req.seller._id;  // Seller's userId from middleware
 
         // Fetch total earnings where type === 'EARNING' for this seller
-        let earnings = await withdrawalService.sumOfEarning(userId, 'EARNING');  
+        let earnings = await withdrawalService.sumOfEarning(userId, 'EARNING');
         let totalEarning = earnings?.[0]?.totalEarning || 0;
 
         // Fetch today's earnings where type === 'EARNING' for this seller
@@ -305,7 +311,7 @@ exports.sellerEarning = async (req, res) => {
         const userId = req.seller._id;  // Seller's userId from middleware
 
         // Fetch total earnings where type === 'EARNING' for this seller
-        let earnings = await withdrawalService.sumOfEarning(userId, 'EARNING');  
+        let earnings = await withdrawalService.sumOfEarning(userId, 'EARNING');
         let totalEarning = earnings?.[0]?.totalEarning || 0;
 
         // Fetch today's earnings where type === 'EARNING' for this seller
