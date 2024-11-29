@@ -5,6 +5,9 @@ const validators = require('./validators/user');
 const userController = require('./controllers/user');
 const importFileOnLocal = require('../../lib/multer');
 
+const bankValidators = require('./validators/bankAccount');
+const bankControllers = require('./controllers/bankAccount');
+
 // authRoot of user
 router.post('/register', validators.register, userController.register);
 router.post('/login', validators.login, userController.login);
@@ -34,5 +37,13 @@ router.post('/import-user', importFileOnLocal, userController.importUserData);
 // Rest Route According to Requirement of Project
 
 router.get('/details/:_id', authenticate, userController.detailsForAdmin);
+
+// Routes for handle Bank Acccount Apis for user :- 
+router.post('/bank/add', authenticate, bankValidators.addBankAccount, bankControllers.addBankAccount);
+router.post('/bank/list', authenticate, bankValidators.list, bankControllers.list);
+router.get('/bank/list', authenticate, bankControllers.getFaqList);
+router.put('/bank/:_id', authenticate, bankValidators.update, bankControllers.update);
+router.get('/bank/:_id', authenticate, bankValidators.detail, bankControllers.detail);
+router.delete('/bank/:_id', authenticate, bankValidators.remove, bankControllers.remove);
 
 module.exports = router;

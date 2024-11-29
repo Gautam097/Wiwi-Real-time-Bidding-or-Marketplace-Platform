@@ -131,15 +131,15 @@ exports.remove = async (req, res) => {
 exports.getPageByName = async (req, res) => {
     try {
         const { name } = req.params;
-        const languageCode = req.headers['accept-language'] || 'en'; // Default to 'en' if header is not provided
-        let page = await service.findOne({ "name": name, "languageCode": languageCode });
+        // const languageCode = req.headers['accept-language'] || 'en'; // Default to 'en' if header is not provided
+        let page = await service.findOne({ "name": name });
 
         if (!page) {
             return utils.sendErrorResponse({ message: __("PAGE_NOT_EXIST") }, res);
         }
 
         // return res.render('page', { title: name.replace(/_/g, ' '), content: page.content, languageCode: languageCode });
-        return utils.sendSuccessResponse({ message:__("PAGE_DETAILS_SUCCESS"), data: page.content }, res);
+        return utils.sendSuccessResponse({ message: __("PAGE_DETAILS_SUCCESS"), data: page.content }, res);
     }
     catch (error) {
         logger.error(req.logAction, "Page detail error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
