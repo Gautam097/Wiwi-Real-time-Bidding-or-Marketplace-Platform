@@ -27,6 +27,12 @@ module.exports = {
     countData: async (obj = {}) => {
         return await bankAccountModel.countDocuments(obj);
     },
+    removeData: async (data) => {
+        return await bankAccountModel.findByIdAndDelete(data);
+    },
+    updateMany: async (filter, updateData, options = {}) => {
+        return await bankAccountModel.updateMany(filter, updateData, options);
+    },
     aggregateList: async (obj, sortByField, sortOrder, pageNo, pageSize) => {
         return await bankAccountModel.aggregate([
             { $match: obj },

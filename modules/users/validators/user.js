@@ -138,55 +138,6 @@ const register = (req, res, next) => {
                 remove: Joi.boolean().optional(),
             }).optional(),
 
-            // Bank Accounts Validation
-            bankAccount: Joi.object().keys({
-                _id: Joi.string().optional(), // ID for updating/removing an account
-                accountHolderName: Joi.string()
-                    .min(2)
-                    .max(100)
-                    .optional()
-                    .messages({
-                        "string.min": "Account holder name must be at least 2 characters long",
-                        "string.max": "Account holder name cannot exceed 100 characters",
-                    }),
-                accountNumber: Joi.string()
-                    .pattern(/^\d+$/)
-                    .optional()
-                    .messages({
-                        "string.pattern.base": "Account number must contain only numbers",
-                    }),
-                bankName: Joi.string()
-                    .min(2)
-                    .max(100)
-                    .optional()
-                    .messages({
-                        "string.min": "Bank name must be at least 2 characters long",
-                        "string.max": "Bank name cannot exceed 100 characters",
-                    }),
-                ifscCode: Joi.string()
-                    .pattern(/^[A-Za-z]{4}\d{7}$/)
-                    .optional()
-                    .messages({
-                        "string.pattern.base": "Invalid IFSC code format",
-                    }),
-                branchName: Joi.string()
-                    .min(2)
-                    .max(100)
-                    .optional()
-                    .messages({
-                        "string.min": "Branch name must be at least 2 characters long",
-                        "string.max": "Branch name cannot exceed 100 characters",
-                    }),
-                setDefaultBank: Joi.boolean().optional(), // Whether to set this as default
-                accountType: Joi.string()
-                    .valid('Savings', 'Current', 'Salary', 'Fixed')
-                    .optional()
-                    .messages({
-                        "string.valid": "Account type must be one of ['Savings', 'Current', 'Salary', 'Fixed']",
-                    }),
-                remove: Joi.boolean().optional() // For removing an account
-            }).optional(),
-
         });
 
         // Validate input against schema
@@ -306,55 +257,6 @@ const editData = (req, res, next) => {
                 remove: Joi.boolean().optional() // To handle address removal
             }).optional(),
             sellerSelectedCategories: Joi.array().items(Joi.string()).optional(), // Validate category IDs
-
-            // Bank Accounts Validation
-            bankAccount: Joi.object().keys({
-                _id: Joi.string().optional(), // ID for updating/removing an account
-                accountHolderName: Joi.string()
-                    .min(2)
-                    .max(100)
-                    .optional()
-                    .messages({
-                        "string.min": "Account holder name must be at least 2 characters long",
-                        "string.max": "Account holder name cannot exceed 100 characters",
-                    }),
-                accountNumber: Joi.string()
-                    .pattern(/^\d+$/)
-                    .optional()
-                    .messages({
-                        "string.pattern.base": "Account number must contain only numbers",
-                    }),
-                bankName: Joi.string()
-                    .min(2)
-                    .max(100)
-                    .optional()
-                    .messages({
-                        "string.min": "Bank name must be at least 2 characters long",
-                        "string.max": "Bank name cannot exceed 100 characters",
-                    }),
-                ifscCode: Joi.string()
-                    .pattern(/^[A-Za-z]{4}\d{7}$/)
-                    .optional()
-                    .messages({
-                        "string.pattern.base": "Invalid IFSC code format",
-                    }),
-                branchName: Joi.string()
-                    .min(2)
-                    .max(100)
-                    .optional()
-                    .messages({
-                        "string.min": "Branch name must be at least 2 characters long",
-                        "string.max": "Branch name cannot exceed 100 characters",
-                    }),
-                setDefaultBank: Joi.boolean().optional(), // Whether to set this as default
-                accountType: Joi.string()
-                    .valid('Savings', 'Current', 'Salary', 'Fixed')
-                    .optional()
-                    .messages({
-                        "string.valid": "Account type must be one of ['Savings', 'Current', 'Salary', 'Fixed']",
-                    }),
-                remove: Joi.boolean().optional() // For removing an account
-            }).optional()
 
         });
 

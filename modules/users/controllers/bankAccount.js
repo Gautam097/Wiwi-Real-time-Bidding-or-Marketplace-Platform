@@ -7,16 +7,26 @@ exports.addBankAccount = async (req, res) => {
     try {
         let data = req.body;
 
-        // Check if the bank account already exists
+        // Check if the bank account already exists for the user
         let alreadyExist = await service.findOne({
             accountNumber: data.accountNumber,
             userId: req.user._id, // Ensure uniqueness per user
-            // setDefaultBank: true,
         });
 
         if (alreadyExist) {
             return utils.sendErrorResponse({ message: __("BANK_ACCOUNT_ALREADY_EXISTS"), data: {} }, res);
         }
+
+        // If this account is set as default, update all other accounts to setDefaultBank: false
+        if (data.setDefaultBank) {
+            await service.updateMany(
+                { userId: req.user._id, setDefaultBank: true },
+                { $set: { setDefaultBank: false } }
+            );
+        }
+
+        // Associate the account with the logged-in user
+        data.userId = req.user._id;
 
         // Create a new bank account
         let result = await service.createOne(data);
@@ -28,6 +38,7 @@ exports.addBankAccount = async (req, res) => {
         return utils.sendErrorResponse(error, res);
     }
 };
+
 
 exports.list = async (req, res) => {
     try {
@@ -51,9 +62,7 @@ exports.list = async (req, res) => {
             }, {
                 bankName: { $regex: data.search || '', $options: 'i' }
             }];
-
         }
-
 
         let count = await service.countData(obj);
 
@@ -72,12 +81,12 @@ exports.list = async (req, res) => {
 
 exports.getFaqList = async (req, res) => {
     try {
-        let faqList = await service.list({});
+        let bankAccount = await service.list({ userId: req.user._id });
 
-        if (!faqList) {
+        if (!bankAccount) {
             return utils.sendErrorResponse({ message: __("BANK_ACCOUNT_DOES_NOT_EXIST") });
         }
-        return utils.sendSuccessResponse({ message: __("BANK_ACCOUNT_LIST"), data: faqList }, res);
+        return utils.sendSuccessResponse({ message: __("BANK_ACCOUNT_LIST"), data: bankAccount }, res);
     }
     catch (error) {
         logger.error(req.logAction, "Bank Account List error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
@@ -89,32 +98,43 @@ exports.getFaqList = async (req, res) => {
 exports.update = async (req, res) => {
     try {
         let data = req.body;
+        let bankAccountId = req.params._id;
 
-        let faqExist = await service.findOne({ _id: req.params._id });
+        // Find the bank account by ID
+        let bankAccountExist = await service.findOne({ _id: bankAccountId });
 
-        if (!faqExist) {
+        if (!bankAccountExist) {
             return utils.sendErrorResponse({ message: __("BANK_ACCOUNT_DOES_NOT_EXIST"), data: {} }, res);
         }
 
-        let updatedResult = await service.updateById({ _id: faqExist._id }, { $set: data });
+        // If the user is setting this account as default, update all other accounts to setDefaultBank: false
+        if (data.setDefaultBank === true && bankAccountExist.setDefaultBank !== true) {
+            await service.updateMany(
+                { userId: bankAccountExist.userId, setDefaultBank: true },
+                { $set: { setDefaultBank: false } }
+            );
+        }
+
+        // Update the bank account with the new data
+        let updatedResult = await service.updateById({ _id: bankAccountExist._id }, { $set: data });
 
         return utils.sendSuccessResponse({ message: __("BANK_ACCOUNT_UPDATE_SUCCESS"), data: updatedResult }, res);
-    }
-    catch (error) {
+    } catch (error) {
         logger.error(req.logAction, "Bank Account update error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
         error.error_description = "Bank Account controller";
         return utils.sendErrorResponse(error, res);
     }
-}
+};
+
 
 exports.detail = async (req, res) => {
     try {
-        let faq = await service.findOne({ "_id": req.params._id });
+        let bankAccount = await service.findOne({ "_id": req.params._id });
 
-        if (!faq) {
+        if (!bankAccount) {
             return utils.sendErrorResponse({ message: __("BANK_ACCOUNT_NOT_EXIST") });
         }
-        return utils.sendSuccessResponse({ message: __("BANK_ACCOUNT_DETAILS_SUCCESS"), data: faq }, res);
+        return utils.sendSuccessResponse({ message: __("BANK_ACCOUNT_DETAILS_SUCCESS"), data: bankAccount }, res);
     }
     catch (error) {
         logger.error(req.logAction, "Bank Account detail error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
@@ -125,15 +145,11 @@ exports.detail = async (req, res) => {
 
 exports.remove = async (req, res) => {
     try {
-        let faq = await service.findOne({ "_id": req.params._id });
-        if (!faq) {
+        let bankAccount = await service.findOne({ "_id": req.params._id });
+        if (!bankAccount) {
             return utils.sendErrorResponse({ message: __("BANK_ACCOUNT_NOT_EXIST") });
         }
-        let updateFaqs = await service.findAndUpdate({
-            "_id": req.params._id
-        }, {
-            status: "deleted"
-        });
+        await service.removeData({ "_id": req.params._id });
 
         return utils.sendSuccessResponse({ message: __("BANK_ACCOUNT_REMOVE_SUCCESS"), data: {} }, res);
     }

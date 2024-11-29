@@ -13,7 +13,7 @@ const bankAccountSchema = mongoose.Schema(
         accountType: { type: String, enum: ['Savings', 'Current', 'Salary', 'Fixed'], default: 'Savings' },
     },
     {
-        timestamps: true, 
+        timestamps: true,
     }
 );
 
