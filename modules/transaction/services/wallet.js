@@ -429,7 +429,7 @@ module.exports = {
             {
                 $group: {
                     _id: { year: { $year: "$createdAt" }, month: { $month: "$createdAt" } },
-                    totalAmount: { $sum: "$amount" }
+                    totalEarning: { $sum: "$amount" }
                 }
             },
             {
@@ -440,7 +440,7 @@ module.exports = {
                     _id: 0,
                     year: "$_id.year",
                     month: "$_id.month",
-                    totalAmount: 1
+                    totalEarning: 1
                 }
             }
         ]);
@@ -463,7 +463,7 @@ module.exports = {
             {
                 $group: {
                     _id: { year: { $year: "$createdAt" } },
-                    totalAmount: { $sum: "$amount" }
+                    totalEarning: { $sum: "$amount" }
                 }
             },
             {
@@ -473,7 +473,7 @@ module.exports = {
                 $project: {
                     _id: 0,
                     year: "$_id.year",
-                    totalAmount: 1
+                    totalEarning: 1
                 }
             }
         ]);
