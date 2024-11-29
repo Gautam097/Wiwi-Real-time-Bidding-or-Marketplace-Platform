@@ -184,6 +184,18 @@ exports.list = async (req, res) => {
 //                         { _id: userExist._id, 'userAddress._id': data.userAddress._id },
 //                         { $set: { 'userAddress.$': data.userAddress } }
 //                     );
+
+//                     // If the updated address has setDefaultAddress: true
+//                     if (data.userAddress.setDefaultAddress) {
+//                         await service.findAndUpdate(
+//                             { _id: userExist._id },
+//                             { $set: { 'userAddress.$[].setDefaultAddress': false } } // Reset all addresses
+//                         );
+//                         await service.findAndUpdate(
+//                             { _id: userExist._id, 'userAddress._id': data.userAddress._id },
+//                             { $set: { 'userAddress.$.setDefaultAddress': true } } // Re-enable default for current address
+//                         );
+//                     }
 //                 }
 //             } else {
 //                 // Push new address
@@ -191,6 +203,18 @@ exports.list = async (req, res) => {
 //                     { _id: userExist._id },
 //                     { $push: { userAddress: data.userAddress } }
 //                 );
+
+//                 // If the new address has setDefaultAddress: true
+//                 if (data.userAddress.setDefaultAddress) {
+//                     await service.findAndUpdate(
+//                         { _id: userExist._id },
+//                         { $set: { 'userAddress.$[].setDefaultAddress': false } } // Reset all addresses
+//                     );
+//                     await service.findAndUpdate(
+//                         { _id: userExist._id, 'userAddress.addressLine1': data.userAddress.addressLine1 },
+//                         { $set: { 'userAddress.$.setDefaultAddress': true } } // Re-enable default for the new address
+//                     );
+//                 }
 //             }
 //             // Remove userAddress from data to avoid overriding the whole array
 //             delete data.userAddress;
@@ -290,6 +314,57 @@ exports.edit = async (req, res) => {
             }
             // Remove userAddress from data to avoid overriding the whole array
             delete data.userAddress;
+        }
+
+        // Handle bankAccounts
+        if (data.bankAccount) {
+            if (data.bankAccount._id) {
+                if (data.bankAccount.remove) {
+                    // Remove existing bank account
+                    await service.findAndUpdate(
+                        { _id: userExist._id },
+                        { $pull: { bankAccounts: { _id: data.bankAccount._id } } }
+                    );
+                } else {
+                    // Update existing bank account
+                    await service.findAndUpdate(
+                        { _id: userExist._id, 'bankAccounts._id': data.bankAccount._id },
+                        { $set: { 'bankAccounts.$': data.bankAccount } }
+                    );
+
+                    // If the updated bank account has setDefaultBank: true
+                    if (data.bankAccount.setDefaultBank) {
+                        await service.findAndUpdate(
+                            { _id: userExist._id },
+                            { $set: { 'bankAccounts.$[].setDefaultBank': false } } // Reset all bank accounts
+                        );
+                        await service.findAndUpdate(
+                            { _id: userExist._id, 'bankAccounts._id': data.bankAccount._id },
+                            { $set: { 'bankAccounts.$.setDefaultBank': true } } // Re-enable default for current bank account
+                        );
+                    }
+                }
+            } else {
+                // Push new bank account
+                await service.findAndUpdate(
+                    { _id: userExist._id },
+                    { $push: { bankAccounts: data.bankAccount } }
+                );
+
+                // If the new bank account has setDefaultBank: true
+                if (data.bankAccount.setDefaultBank) {
+                    await service.findAndUpdate(
+                        { _id: userExist._id },
+                        { $set: { 'bankAccounts.$[].setDefaultBank': false } } // Reset all bank accounts
+                    );
+                    await service.findAndUpdate(
+                        { _id: userExist._id, 'bankAccounts.accountNumber': data.bankAccount.accountNumber },
+                        { $set: { 'bankAccounts.$.setDefaultBank': true } } // Re-enable default for the new bank account
+                    );
+                }
+            }
+            // Remove bankAccount from data to avoid overriding the whole array
+            delete data.bankAccount;
         }
 
         // Update userLocation field if provided

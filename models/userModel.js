@@ -49,6 +49,17 @@ let userSchema = mongoose.Schema(
         //Google Lens Token
         googleLensToken: { type: String, default: null },
 
+        //Bank Account Details of User
+        bankAccounts: [{
+            accountHolderName: { type: String, default: null },
+            accountNumber: { type: String, default: null },
+            bankName: { type: String, default: null },
+            ifscCode: { type: String, default: null },
+            branchName: { type: String, default: null },
+            setDefaultBank: { type: Boolean, default: false },
+            accountType: { type: String, enum: ['Savings', 'Current', 'Salary', 'Fixed'], default: 'Savings' }
+        }],
+
     },
     {
         versionKey: false,
