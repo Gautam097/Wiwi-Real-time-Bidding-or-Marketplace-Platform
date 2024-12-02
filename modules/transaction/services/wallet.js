@@ -503,5 +503,30 @@ module.exports = {
 
         return receivedMoneyData?.[0]?.totalReceived || 0; // Return 0 if no data found
     },
+    holdMoney: async (userId) => {
+        const holdMoneyData = await wallet.aggregate([
+            {
+                $match: {
+                    userId: userId,
+                    type: "WITHDRAWAL",
+                    status: "PENDING"
+                }
+            },
+            {
+                $group: {
+                    _id: null,
+                    totalHold: { $sum: "$amount" }
+                }
+            },
+            {
+                $project: {
+                    _id: 0,
+                    totalHold: 1
+                }
+            }
+        ]);
+
+        return holdMoneyData?.[0]?.totalHold || 0; // Return 0 if no data found
+    },
 
 };

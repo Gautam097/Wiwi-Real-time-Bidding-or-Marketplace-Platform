@@ -338,7 +338,8 @@ exports.sellerEarning = async (req, res) => {
         const receivedMoney = await withdrawalService.receivedMoney(userId);
 
         // Calculate hold money
-        const holdMoney = totalEarning - receivedMoney;
+        // const holdMoney = totalEarning - receivedMoney;
+        let holdMoney = await withdrawalService.holdMoney(userId);
 
         return utils.sendSuccessResponse({
             message: __("SELLER_EARNING_DATA_SUCCESS"),
