@@ -6,7 +6,7 @@ module.exports = {
         return await transactionModel.findOne(data);
     },
     findOneAndPopulate: async (data) => {
-        return await transactionModel.findOne(data);
+        return await transactionModel.findOne(data).populate('subscriptionPlanId');
     },
     find: async (data) => {
         return await transactionModel.find(data);

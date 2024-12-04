@@ -4,12 +4,13 @@ const userModel = require('../../../models/userModel');
 module.exports = {
     findOne: async (data) => {
         return await userModel.findOne(data)
-        .populate({
-            path : 'currentPlan',
-            populate : {
-                path : 'subscriptionPlanId'
-            }
-        });
+            .populate({
+                path: 'currentPlan',
+                populate: {
+                    path: 'subscriptionPlanId'
+                }
+            })
+            .populate('languageId')
     },
     findOneWithDetails: async (data) => {
         return await userModel.findOne(data).populate("sellerSelectedCategories");
@@ -40,12 +41,13 @@ module.exports = {
     },
     findAndUpdate: async (find, data) => {
         return await userModel.findOneAndUpdate(find, data, { new: true })
-        .populate({
-            path : 'currentPlan',
-            populate : {
-                path : 'subscriptionPlanId'
-            }
-        });
+            .populate({
+                path: 'currentPlan',
+                populate: {
+                    path: 'subscriptionPlanId'
+                }
+            })
+            .populate('languageId')
     },
     getData: async (current_page, row_per_page, obj = {}) => {
         const documentToSkip = row_per_page * (((current_page > 0 && current_page) || 1) - 1);

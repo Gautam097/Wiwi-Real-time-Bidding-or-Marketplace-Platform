@@ -9,7 +9,11 @@ const walletService = require('../../transaction/services/wallet');
 const logger = require('../../../config/logger');
 const STRIPE = require('../../../lib/stripe');
 const Crypto = require('crypto');
-const { sendEmailBoth } = require('../../../lib/ses')
+const { sendEmailBoth } = require('../../../lib/ses');
+const sellerSubscriptionService = require('../../admin/services/sellerSubscription.js');
+const subscriptionPlanService = require('../../admin/services/subscriptionPlan.js');
+const moment = require('moment');
+const { getPaymentIntentChargeId, getSubscriptionChargeId } = require('../../../lib/stripe.js');
 
 exports.proceedToCheckout = async (req, res) => {
     try {
@@ -222,123 +226,162 @@ exports.webhookForPay = async (req, res) => {
             case 'checkout.session.completed':
                 const checkoutSessionCompleted = event.data.object;
 
-                // Update the subscription in the subscription service
-                const transactionUpdated = await transactionService.findAndUpdate({
-                    stripeSessionId: checkoutSessionCompleted?.id
-                }, {
-                    $set: {
-                        stripePaymentIntentId: checkoutSessionCompleted?.payment_intent,
-                        status: checkoutSessionCompleted?.payment_status === "paid" ? "success" : "failed"
-                    }
-                });
-
-                console.log("transaction updated ======>>>>>", transactionUpdated);
-
-                // Access metadata
-                const userAddressId = checkoutSessionCompleted.metadata?.userAddressId;
-
-                console.log("User Address ID from Metadata:", userAddressId);
-
-                if (!userAddressId) {
-                    console.error("User Address ID is missing in metadata.");
-                    return utils.sendErrorResponse({ message: "USER_ADDRESS_ID_NOT_FOUND" }, res);
-                }
-
-                // Fetch user address or perform necessary actions
-                const buyerData = await userService.findOne(
-                    { _id: checkoutSessionCompleted.client_reference_id, "userAddress._id": userAddressId },
-                    { "userAddress.$": 1 }
-                );
-
-                const buyerAddress = buyerData?.userAddress?.[0];
-
-                if (!buyerAddress) {
-                    return utils.sendErrorResponse({ message: "ADDRESS_NOT_FOUND" }, res);
-                }
-
-                const bid = await bidService.findOne({ _id: transactionUpdated.bidId });
-
-                const product = bid.product;
-                const buyer = bid.receiver; // Buyer
-                const seller = bid.bidder; // Seller
-
-                // console.log("prouduct in webhooks =====j>>>", product);
-                // console.log("buyer in webhooks =====j>>>", buyer);
-                // console.log("seller in webhooks =====j>>>", seller);
-
-                // Create an order
-                const order = await orderService.createOne({
-                    orderID: utils.generateRandomOrderID(18),
-                    product: product._id,
-                    buyer: buyer._id,
-                    seller: seller._id,
-                    amount: bid.bidAmount,
-                    quantity: product.quantity,
-                    currency: product.currency,
-                    currencySymbol: product.currencySymbol,
-                    buyerAddress: buyerAddress,
-                    confirmedAt: new Date(),
-                    status: "confirmed",
-                });
-
-                // console.log("order Created success in Webhooks ======>>>>>", order);
-
-                if (order) {
-                    await transactionService.findAndUpdate({ _id: transactionUpdated._id },
-                        {
-                            $set: {
-                                orderId: order._id
-                            }
-                        });
-
-                    const bidStatusUpdated = await bidService.findAndUpdate(
-                        { _id: bid._id },
-                        { $set: { status: 'accepted', order: order._id } }
-                    );
-
-                    // Here we need to call a function for emitting to seller
-                    const io = req.app.get('socketio');
-                    // console.log("io here we get from which is set in app =====>>", io);
-
-                    // Notify bidders whose bids were not accepted
-                    if (bidStatusUpdated && bidStatusUpdated.product) {
-                        const allBids = bidStatusUpdated.product.bids; // Assuming this is an array of bids
-                        const notAcceptedBids = allBids.filter(bid => bid.status === 'sent');
-
-                        console.log("not Accepted bids ===>>>>>", notAcceptedBids);
-                        // Update the status of 'sent' bids to 'not_accepted'
-                        await Promise.all(
-                            notAcceptedBids.map(async bid => {
-                                await bidService.findAndUpdate({ _id: bid._id }, { $set: { status: 'not_accepted' } });
-
-                                // Emit a message to the bidder about the status change
-                                if (bid.bidder?.socketId) {
-                                    io.to(bid.bidder.socketId).emit("bidNotAccepted", "Your bid was not accepted.");
-                                    console.log(`Message sent to bidder: ${bid.bidder.name} (${bid.bidder.socketId})`);
-                                } else {
-                                    console.warn(`Bidder for bid ID ${bid._id} does not have a valid socketId.`);
-                                }
-                            })
-                        );
-                    }
-
-                    io.to(seller.socketId).emit('bidAccepted', {
-                        productId: product._id,
-                        bidAmount: bid.bidAmount,
-                        buyerId: buyer._id,
-                        bidId: bid._id,
-                        orderId: order.orderID
+                const paymentType = checkoutSessionCompleted.metadata?.paymentType;
+                console.log("payment type in this webhooks are ======>>>", paymentType);
+                if (paymentType === "orderPayment") {
+                    const transactionUpdated = await transactionService.findAndUpdate({
+                        stripeSessionId: checkoutSessionCompleted?.id
+                    }, {
+                        $set: {
+                            stripePaymentIntentId: checkoutSessionCompleted?.payment_intent,
+                            status: checkoutSessionCompleted?.payment_status === "paid" ? "success" : "failed"
+                        }
                     });
 
-                    // Update product availability and notify the seller
-                    await productService.findAndUpdate(
-                        { _id: product._id },
-                        { $set: { buyer: buyer._id, productAvailable: false } }
+                    console.log("transaction updated ======>>>>>", transactionUpdated);
+
+                    // Access metadata
+                    const userAddressId = checkoutSessionCompleted.metadata?.userAddressId;
+
+                    console.log("User Address ID from Metadata:", userAddressId);
+
+                    if (!userAddressId) {
+                        console.error("User Address ID is missing in metadata.");
+                        return utils.sendErrorResponse({ message: "USER_ADDRESS_ID_NOT_FOUND" }, res);
+                    }
+
+                    // Fetch user address or perform necessary actions
+                    const buyerData = await userService.findOne(
+                        { _id: checkoutSessionCompleted.client_reference_id, "userAddress._id": userAddressId },
+                        { "userAddress.$": 1 }
                     );
 
-                    // console.log("Product which is availabel are close through webhooks =====>>>>", productClose);
+                    const buyerAddress = buyerData?.userAddress?.[0];
 
+                    if (!buyerAddress) {
+                        return utils.sendErrorResponse({ message: "ADDRESS_NOT_FOUND" }, res);
+                    }
 
+                    const bid = await bidService.findOne({ _id: transactionUpdated.bidId });
+
+                    const product = bid.product;
+                    const buyer = bid.receiver; // Buyer
+                    const seller = bid.bidder; // Seller
+
+                    // console.log("prouduct in webhooks =====j>>>", product);
+                    // console.log("buyer in webhooks =====j>>>", buyer);
+                    // console.log("seller in webhooks =====j>>>", seller);
+
+                    // Create an order
+                    const order = await orderService.createOne({
+                        orderID: utils.generateRandomOrderID(18),
+                        product: product._id,
+                        buyer: buyer._id,
+                        seller: seller._id,
+                        amount: bid.bidAmount,
+                        quantity: product.quantity,
+                        currency: product.currency,
+                        currencySymbol: product.currencySymbol,
+                        buyerAddress: buyerAddress,
+                        confirmedAt: new Date(),
+                        status: "confirmed",
+                    });
+
+                    // console.log("order Created success in Webhooks ======>>>>>", order);
+
+                    if (order) {
+                        await transactionService.findAndUpdate({ _id: transactionUpdated._id },
+                            {
+                                $set: {
+                                    orderId: order._id
+                                }
+                            });
+
+                        const bidStatusUpdated = await bidService.findAndUpdate(
+                            { _id: bid._id },
+                            { $set: { status: 'accepted', order: order._id } }
+                        );
+
+                        // Here we need to call a function for emitting to seller
+                        const io = req.app.get('socketio');
+                        // console.log("io here we get from which is set in app =====>>", io);
+
+                        // Notify bidders whose bids were not accepted
+                        if (bidStatusUpdated && bidStatusUpdated.product) {
+                            const allBids = bidStatusUpdated.product.bids; // Assuming this is an array of bids
+                            const notAcceptedBids = allBids.filter(bid => bid.status === 'sent');
+
+                            console.log("not Accepted bids ===>>>>>", notAcceptedBids);
+                            // Update the status of 'sent' bids to 'not_accepted'
+                            await Promise.all(
+                                notAcceptedBids.map(async bid => {
+                                    await bidService.findAndUpdate({ _id: bid._id }, { $set: { status: 'not_accepted' } });
+
+                                    // Emit a message to the bidder about the status change
+                                    if (bid.bidder?.socketId) {
+                                        io.to(bid.bidder.socketId).emit("bidNotAccepted", "Your bid was not accepted.");
+                                        console.log(`Message sent to bidder: ${bid.bidder.name} (${bid.bidder.socketId})`);
+                                    } else {
+                                        console.warn(`Bidder for bid ID ${bid._id} does not have a valid socketId.`);
+                                    }
+                                })
+                            );
+                        }
+
+                        io.to(seller.socketId).emit('bidAccepted', {
+                            productId: product._id,
+                            bidAmount: bid.bidAmount,
+                            buyerId: buyer._id,
+                            bidId: bid._id,
+                            orderId: order.orderID
+                        });
+
+                        // Update product availability and notify the seller
+                        await productService.findAndUpdate(
+                            { _id: product._id },
+                            { $set: { buyer: buyer._id, productAvailable: false } }
+                        );
+
+                        // console.log("Product which is available are close through webhooks =====>>>>", productClose);
+
+                    }
+                }
+                else if (paymentType === "subscriptionPayment") {
+                    // Update transaction status based on the payment status
+                    const transactionUpdate = await transactionService.findAndUpdate({
+                        stripeSessionId: checkoutSessionCompleted?.id
+                    }, {
+                        $set: {
+                            stripeSubscriptionId: checkoutSessionCompleted?.subscription,
+                            status: checkoutSessionCompleted?.payment_status === "paid" ? "success" : "failed"
+                        }
+                    });
+                    console.log("Transaction updated from subscription webhook ======>>>>>>", transactionUpdate);
+
+                    // Retrieve subscription plan details
+                    const subscriptionPlan = await subscriptionPlanService.findOne({ _id: transactionUpdate.subscriptionPlanId });
+                    console.log("Subscription plan in webhook ====>>>>", subscriptionPlan);
+
+                    let userLeftBids = await userService.findOne({ _id: transactionUpdate.userId });
+                    console.log("when updating subscription payment then user Prev left Bids are ====>>>>", userLeftBids.bidBalance);
+
+                    // Prepare user update data
+                    const userUpdateData = {
+                        freeTrailDays: subscriptionPlan?.trialCount,
+                        bidBalance: ((userLeftBids.bidBalance || 0) + (subscriptionPlan?.totalBidOffer || 0)),
+                        isSubscribed: true
+                    };
+
+                    // Update user based on transaction
+                    const userUpdate = await userService.findAndUpdate({
+                        _id: transactionUpdate.userId,
+                    }, {
+                        $set: userUpdateData
+                    });
+                    console.log("User updated by subscription payment ========>>>>>", userUpdate);
+                }
+                else {
+                    console.log("Error in payment Type get");
                 }
                 break;
 
@@ -354,9 +397,215 @@ exports.webhookForPay = async (req, res) => {
                         stripeChargeId: chargeSucceeded.id
                     }
                 });
-
                 break;
 
+            case 'customer.subscription.created':
+                const customerSubscriptionCreated = event.data.object;
+                console.log("customerSubscriptionCreated ====>", customerSubscriptionCreated);
+                let transaction = await transactionService.findOneAndPopulate({
+                    stripeSubscriptionId: customerSubscriptionCreated.id,
+                });
+                console.log("408 transaction ====>", transaction);
+                console.log("409 transaction in subscription create with populate subscriptionPlanId ====>>>", transaction?.subscriptionPlanId);
+                console.log("410 subsciptionPlanId days count in subscription Create webhooks ======>>>", transaction?.subscriptionPlanId?.dayCount);
+
+                if (transaction) {
+                    let seller = await userService.findOne({
+                        _id: transaction?.userId
+                    });
+                    if (seller) {
+                        let dataToUpdate = {};
+                        console.log("Seller ====>", seller?.isTrialTaken);
+                        if (!seller.isTrialTaken) {
+                            dataToUpdate.isTrialTaken = true;
+                            dataToUpdate.trialExpDate = new Date(moment().add(transaction?.subscriptionPlanId?.trialCount, 'days'));
+
+                            let sellerSubscriptionData = {
+                                subscriptionPlanId: transaction?.subscriptionPlanId?._id,
+                                sellerId: transaction?.userId,
+                                boughtAt: new Date(),
+                                expiryAt: new Date(moment().add(
+                                    transaction?.subscriptionPlanId?.dayCount
+                                    + transaction?.subscriptionPlanId?.trialCount, 'days')
+                                    .endOf('day')
+                                ),
+                                paymentStatus: "success",
+                                stripeSubscriptionId: customerSubscriptionCreated.id,
+                                status: "active"
+                            }
+                            console.log("SellerSubscriptionData-------->", sellerSubscriptionData);
+                            let sellerSubscription = await sellerSubscriptionService.createOne(sellerSubscriptionData);
+                            dataToUpdate.currentPlan = sellerSubscription._id;
+                        }
+                        else {
+                            let sellerSubscriptionData = {
+                                subscriptionPlanId: transaction?.subscriptionPlanId?._id,
+                                sellerId: transaction?.userId,
+                                boughtAt: new Date(),
+                                expiryAt: new Date(moment().add(transaction?.subscriptionPlanId?.dayCount, 'days').endOf('day')),
+                                paymentStatus: "success",
+                                stripeSubscriptionId: customerSubscriptionCreated.id,
+                                status: "active"
+                            }
+                            console.log("Seller stripeSubscription Id SubscriptionData-------->", sellerSubscriptionData);
+                            let sellerSubscription = await sellerSubscriptionService.findAndCreate({
+                                stripeSubscriptionId: sellerSubscriptionData.stripeSubscriptionId
+                            }, sellerSubscriptionData);
+                            dataToUpdate.currentPlan = sellerSubscription._id;
+                        }
+                        console.log("dataToUpdate ------->", dataToUpdate);
+                        await userService.findAndUpdate({ _id: seller._id }, { $set: dataToUpdate });
+
+                    }
+                    await transactionService.findAndUpdate({
+                        _id: transaction._id
+                    }, {
+                        $set: {
+                            startTime: new Date(customerSubscriptionCreated.current_period_start * 1000),
+                            endTime: new Date(customerSubscriptionCreated.current_period_end * 1000),
+                        }
+                    })
+                }
+                break;
+
+            case 'customer.subscription.updated':
+                const customerSubscriptionUpdated = event.data.object;
+                console.log("customerSubscriptionUpdated ====>", customerSubscriptionUpdated);
+                if (customerSubscriptionUpdated.cancel_at && customerSubscriptionUpdated.cancel_at_period_end) {
+                    //subscription cancelled and cancelled at cancel_at 
+                    let transaction = await transactionService.findOne({
+                        stripeSubscriptionId: customerSubscriptionUpdated.id
+                    });
+                    //update subscription
+                    await sellerSubscriptionService.findAndUpdate({
+                        subscriptionPlanId: transaction?.subscriptionPlanId,
+                        sellerId: transaction?.userId,
+                        stripeSubscriptionId: customerSubscriptionUpdated.id
+                    }, {
+                        expiryAt: new Date(customerSubscriptionUpdated.cancel_at * 1000),
+                        status: "cancelled",
+                        cancelledAt: new Date()
+                    });
+                }
+                break;
+
+            case 'customer.subscription.deleted':
+                const customerSubscriptionDeleted = event.data.object;
+                console.log("customerSubscriptionDeleted ====>", customerSubscriptionDeleted);
+                let transactionDeleted = await transactionService.findOne({
+                    stripeSubscriptionId: customerSubscriptionDeleted.id
+                });
+                console.log("transactionDeleted ====>", transactionDeleted?._id); // Here I am getting undefined
+                if (transactionDeleted) {
+                    //update subscription status
+                    await sellerSubscriptionService.findAndUpdate({
+                        subscriptionPlanId: transactionDeleted?.subscriptionPlanId,
+                        sellerId: transactionDeleted?.userId,
+                        stripeSubscriptionId: transactionDeleted?.stripeSubscriptionId
+                    }, {
+                        status: "cancelled",
+                        cancelledAt: new Date(),
+                        expiryAt: new Date()
+                    });
+                }
+                break;
+
+            case 'customer.subscription.trial_will_end':
+                const sellerSubscriptionTrialWillEnd = event.data.object;
+                console.log("Seller SubscriptionTrialWillEnd ====>", sellerSubscriptionTrialWillEnd);
+
+                let transactionWillEnd = await transactionService.findOne({
+                    stripeSubscriptionId: sellerSubscriptionTrialWillEnd.id
+                });
+                console.log("transactionWillEnd ====>", transactionWillEnd?._id);
+                if (transactionWillEnd) {
+                    //notify if needed
+                }
+                break;
+
+            // case 'invoice.payment_succeeded':
+            //     const invoice = event.data.object;
+            //     const amountPaid = invoice.amount_paid / 100;
+            //     // Save the amountPaid to your database
+            //     console.log(`Invoice payment succeeded: ${amountPaid}`);
+
+            //     await transactionService.findAndUpdate({
+            //         stripeSessionId: invoice.id,
+            //         amountPay: amountPaid
+            //     })
+            //     break;
+
+            case 'invoice.paid':
+                const sellerInvoicePaid = event.data.object;
+                console.log("in invoice paid event data object ====>>>>", sellerInvoicePaid);
+                const invoiceId = sellerInvoicePaid.id;
+                console.log("invoice id in invoice.paid ===>>>", invoiceId);
+
+                // Retrieve the chargeId for the invoice
+                const chargeId = await getSubscriptionChargeId(invoiceId)
+                    .catch(err => {
+                        console.error("Error fetching chargeId: ", err);
+                    });
+                console.log("our charge Id ==========>>>>$$$$$$$", chargeId);
+
+                console.log("customerInvoicePaid ====>", sellerInvoicePaid);
+                let seller = await userService.findOne({
+                    email: sellerInvoicePaid?.customer_email,
+                    role: "Seller",
+                    status: "active"
+                });
+                console.log("find seller in invoice paid ====>", seller?._id);
+                let sellerSubscriptionPlan = await sellerSubscriptionService.findOne({
+                    stripeSubscriptionId: sellerInvoicePaid?.subscription,
+                    sellerId: seller?._id,
+                });
+                console.log("Seller subscription plan id in invoice ====>", sellerSubscriptionPlan?._id);
+                let timePeriod = sellerInvoicePaid?.lines?.data?.[0]?.period;
+                console.log("timePeriod ====>", timePeriod);
+                //create new transaction for invoice
+                console.log("amount_paid ====>", sellerInvoicePaid?.amount_paid);
+
+                if (sellerInvoicePaid?.amount_paid > 0) {
+                    await transactionService.findAndCreate({
+                        stripeSubscriptionId: sellerInvoicePaid.subscription,
+                        startTime: new Date(timePeriod?.start * 1000),
+                        endTime: new Date(timePeriod?.end * 1000)
+                    }, {
+                        $set: {
+                            userId: seller?._id,
+                            subscriptionPlanId: sellerSubscriptionPlan?.subscriptionPlanId,
+                            status: "success",
+                            stripeSubscriptionId: sellerInvoicePaid?.subscription,
+                            transactionId: Crypto.randomUUID(),
+                            amountPay: sellerInvoicePaid?.amount_paid / 100,
+                            currency: sellerInvoicePaid?.currency,
+                            stripeInvoiceId: sellerInvoicePaid.id,
+                            stripeChargeId: chargeId || null,
+                            startTime: new Date(timePeriod?.start * 1000),
+                            endTime: new Date(timePeriod?.end * 1000)
+                        }
+                    });
+                    //update subscription expiry date
+                    await sellerSubscriptionService.findAndUpdate({
+                        _id: sellerSubscriptionPlan._id
+                    }, {
+                        expiryAt: new Date(timePeriod?.end * 1000)
+                    });
+                }
+                // else {
+                //     //update start and end time in transaction
+                //     await findAndUpdate({
+                //         stripeSubscriptionId: customerInvoicePaid.subscription,
+                //         sellerId: userId?._id,
+                //         amount: 0,
+                //     }, {
+                //         $set: {
+                //             startTime: new Date(timePeriod?.start * 1000),
+                //             endTime: new Date(timePeriod?.end * 1000)
+                //         }
+                //     });
+                // }
+                break;
             case 'checkout.session.expired':
                 const checkoutSessionExpired = event.data.object;
                 console.log("checkoutSessionExpired ====>", checkoutSessionExpired);

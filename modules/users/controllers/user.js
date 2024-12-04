@@ -11,6 +11,7 @@ const path = require('path');
 const ObjectsToCsv = require('objects-to-csv');
 const { uploadToS3 } = require('../../../lib/s3');
 const { sendTwilioMessage } = require('../../../lib/twilio');
+const language = require('../../admin/services/language');
 const publicDirectoryPath = path.join(__dirname, '../../../public/');
 
 exports.register = async (req, res) => {
@@ -239,6 +240,10 @@ exports.edit = async (req, res) => {
             );
             // Remove sellerSelectedCategories from data to avoid overriding the whole array
             delete data.sellerSelectedCategories;
+        }
+
+        if (data.languageId) {
+            data.languageId = data.languageId
         }
 
         const user = await service.findAndUpdate({ _id: userExist._id }, { $set: data });

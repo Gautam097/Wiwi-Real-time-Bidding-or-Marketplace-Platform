@@ -85,7 +85,7 @@ router.delete('/subscriptionPlans/:_id', authenticateAdmin, subscriptionValidato
 router.post('/subscriptionPlans/generateLink', authenticateSellerForPurchase, subscriptionValidators.generatePaymentLink, subscriptionControllers.generatePaymentLink);
 
 // Transaction Management ||  Stripe Transaction webHook
-router.post('/subscription/webhook', subscriptionTransactionControllers.subscriptionWebhook);
+// router.post('/subscription/webhook', subscriptionTransactionControllers.subscriptionWebhook);
 router.post('/subscription/list', authenticate, subscriptionTransactionValidators.transactionListValidator, subscriptionTransactionControllers.transactionList);
 
 // Landing Page MailChimp Api for Subscribed User

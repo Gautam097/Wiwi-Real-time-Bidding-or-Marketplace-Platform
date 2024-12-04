@@ -105,6 +105,7 @@ const register = (req, res, next) => {
                     .required(),
             }).optional(),
             addressName: Joi.string().optional(),
+            languageId: Joi.string().optional(),
             countryCode: Joi.string()
                 .length(2)
                 .pattern(/^[A-Z]{2}$/)
@@ -239,6 +240,7 @@ const editData = (req, res, next) => {
             socketStatus: Joi.string().optional(),
             firebaseToken: Joi.string().optional(),
             apnsToken: Joi.string().optional(),
+            languageId: Joi.string().optional(),
             country: Joi.string().optional(),
             userAddress: Joi.object().keys({
                 _id: Joi.string().optional(), // Include this if you want to allow updating existing addresses

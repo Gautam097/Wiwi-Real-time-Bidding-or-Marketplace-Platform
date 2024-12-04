@@ -13,16 +13,14 @@ const list = (req, res, next) => {
 
         logger.info(req.logAction, { REQUEST_BODY: req.body });
         const schema = Joi.object().keys({
-            search: Joi.string().optional(),
+            search: Joi.string().optional().allow(null, ""),
             pageNo: Joi.number().required(),
             limit: Joi.number().required(),
             orderBy: Joi.string().required(),
             order: Joi.number().required(),
-            fieldName: Joi.string().optional(),
-            fieldValue: Joi.string().optional(),
             status: Joi.string().optional(),
-            sellerId: Joi.string().optional(),
-            buyerId: Joi.string().optional(),
+            sellerId: Joi.string().optional().allow(null, ''),
+            buyerId: Joi.string().optional().allow(null, ''),
         });
 
         let validFields = validateSchema(req.body, schema);
@@ -47,17 +45,15 @@ const messageList = (req, res, next) => {
 
         logger.info(req.logAction, { REQUEST_BODY: req.body });
         const schema = Joi.object().keys({
-            search: Joi.string().optional(),
+            search: Joi.string().optional().allow(null, ''),
             pageNo: Joi.number().required(),
             limit: Joi.number().required(),
             orderBy: Joi.string().required(),
             order: Joi.number().required(),
-            fieldName: Joi.string().optional(),
-            fieldValue: Joi.string().optional(),
-            chatId: Joi.string().optional(),
-            sellerId: Joi.string().optional(),
-            buyerId: Joi.string().optional(),
-            productId: Joi.string().optional(),
+            chatId: Joi.string().optional().allow(null, ''),
+            sellerId: Joi.string().optional().allow(null, ''),
+            buyerId: Joi.string().optional().allow(null, ''),
+            productId: Joi.string().optional().allow(null, ''),
         });
 
         let validFields = validateSchema(req.body, schema);

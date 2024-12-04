@@ -7,7 +7,6 @@ let subscriptionPlanSchema = new mongoose.Schema(
         planType: { type: String, enum: ['days', 'week', 'month', 'year'], default: 'days' },
         trialCount: { type: Number, default: 0 },
         totalBidOffer: { type: Number, default: 0 },
-        // bidOfferPerDay: { type: Number, default: 0 },
         currency: { type: String, default: 'USD' },
         currencySymbol: { type: String, default: '$' },
         dayCount: { type: Number, default: 0 },

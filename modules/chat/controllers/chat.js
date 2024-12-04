@@ -9,10 +9,10 @@ exports.chatList = async (req, res) => {
     try {
         let data = req.body;
 
-        var pageSize = parseInt(data.limit) || 10;
-        var sortByField = data.orderBy || "createdAt";
-        var sortOrder = parseInt(data.order) || -1;
-        var pageNo = parseInt(data.pageNo) || 1;
+        let pageSize = parseInt(data.limit) || 10;
+        let sortByField = data.orderBy || "createdAt";
+        let sortOrder = parseInt(data.order) || -1;
+        let pageNo = parseInt(data.pageNo) || 1;
 
         let obj = {};
 

@@ -18,6 +18,7 @@ let userSchema = mongoose.Schema(
         status: { type: String, enum: ['inactive', 'active', 'blocked', 'pending', 'deleted'], default: 'pending' },
         OTP: { type: String, default: null },
         OTPExp: { type: Date, default: null },
+        languageId: { type: mongoose.Schema.Types.ObjectId, ref: 'language', default: "66d546852672517691d8dd0c" },
         socketId: { type: String, default: null },
         socketConnectedAt: { type: Date, default: null },
         socketStatus: { type: String, enum: ["yes", "no"], default: "no" },
@@ -48,7 +49,7 @@ let userSchema = mongoose.Schema(
 
         //Google Lens Token
         googleLensToken: { type: String, default: null },
-        
+
     },
     {
         versionKey: false,
