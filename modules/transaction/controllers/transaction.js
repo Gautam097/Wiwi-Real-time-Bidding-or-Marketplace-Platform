@@ -228,6 +228,8 @@ exports.webhookForPay = async (req, res) => {
 
                 const paymentType = checkoutSessionCompleted.metadata?.paymentType;
                 console.log("payment type in this webhooks are ======>>>", paymentType);
+
+                console.log("checkoutSessionCompleted =====>>>>", checkoutSessionCompleted);
                 if (paymentType === "orderPayment") {
                     const transactionUpdated = await transactionService.findAndUpdate({
                         stripeSessionId: checkoutSessionCompleted?.id
@@ -405,9 +407,9 @@ exports.webhookForPay = async (req, res) => {
                 let transaction = await transactionService.findOneAndPopulate({
                     stripeSubscriptionId: customerSubscriptionCreated.id,
                 });
-                console.log("408 transaction ====>", transaction);
-                console.log("409 transaction in subscription create with populate subscriptionPlanId ====>>>", transaction?.subscriptionPlanId);
-                console.log("410 subsciptionPlanId days count in subscription Create webhooks ======>>>", transaction?.subscriptionPlanId?.dayCount);
+                // console.log("408 transaction ====>", transaction);
+                // console.log("409 transaction in subscription create with populate subscriptionPlanId ====>>>", transaction?.subscriptionPlanId);
+                // console.log("410 subsciptionPlanId days count in subscription Create webhooks ======>>>", transaction?.subscriptionPlanId?.dayCount);
 
                 if (transaction) {
                     let seller = await userService.findOne({
@@ -535,77 +537,77 @@ exports.webhookForPay = async (req, res) => {
             //     })
             //     break;
 
-            case 'invoice.paid':
-                const sellerInvoicePaid = event.data.object;
-                console.log("in invoice paid event data object ====>>>>", sellerInvoicePaid);
-                const invoiceId = sellerInvoicePaid.id;
-                console.log("invoice id in invoice.paid ===>>>", invoiceId);
+            // case 'invoice.paid':
+            //     const sellerInvoicePaid = event.data.object;
+            //     console.log("in invoice paid event data object ====>>>>", sellerInvoicePaid);
+            //     const invoiceId = sellerInvoicePaid.id;
+            //     console.log("invoice id in invoice.paid ===>>>", invoiceId);
 
-                // Retrieve the chargeId for the invoice
-                const chargeId = await getSubscriptionChargeId(invoiceId)
-                    .catch(err => {
-                        console.error("Error fetching chargeId: ", err);
-                    });
-                console.log("our charge Id ==========>>>>$$$$$$$", chargeId);
+            //     // Retrieve the chargeId for the invoice
+            //     const chargeId = await getSubscriptionChargeId(invoiceId)
+            //         .catch(err => {
+            //             console.error("Error fetching chargeId: ", err);
+            //         });
+            //     console.log("our charge Id ==========>>>>$$$$$$$", chargeId);
 
-                console.log("customerInvoicePaid ====>", sellerInvoicePaid);
-                let seller = await userService.findOne({
-                    email: sellerInvoicePaid?.customer_email,
-                    role: "Seller",
-                    status: "active"
-                });
-                console.log("find seller in invoice paid ====>", seller?._id);
-                let sellerSubscriptionPlan = await sellerSubscriptionService.findOne({
-                    stripeSubscriptionId: sellerInvoicePaid?.subscription,
-                    sellerId: seller?._id,
-                });
-                console.log("Seller subscription plan id in invoice ====>", sellerSubscriptionPlan?._id);
-                let timePeriod = sellerInvoicePaid?.lines?.data?.[0]?.period;
-                console.log("timePeriod ====>", timePeriod);
-                //create new transaction for invoice
-                console.log("amount_paid ====>", sellerInvoicePaid?.amount_paid);
+            //     console.log("customerInvoicePaid ====>", sellerInvoicePaid);
+            //     let seller = await userService.findOne({
+            //         email: sellerInvoicePaid?.customer_email,
+            //         role: "Seller",
+            //         status: "active"
+            //     });
+            //     console.log("find seller in invoice paid ====>", seller?._id);
+            //     let sellerSubscriptionPlan = await sellerSubscriptionService.findOne({
+            //         stripeSubscriptionId: sellerInvoicePaid?.subscription,
+            //         sellerId: seller?._id,
+            //     });
+            //     console.log("Seller subscription plan id in invoice ====>", sellerSubscriptionPlan?._id);
+            //     let timePeriod = sellerInvoicePaid?.lines?.data?.[0]?.period;
+            //     console.log("timePeriod ====>", timePeriod);
+            //     //create new transaction for invoice
+            //     console.log("amount_paid ====>", sellerInvoicePaid?.amount_paid);
 
-                if (sellerInvoicePaid?.amount_paid > 0) {
-                    await transactionService.findAndCreate({
-                        stripeSubscriptionId: sellerInvoicePaid.subscription,
-                        startTime: new Date(timePeriod?.start * 1000),
-                        endTime: new Date(timePeriod?.end * 1000)
-                    }, {
-                        $set: {
-                            userId: seller?._id,
-                            subscriptionPlanId: sellerSubscriptionPlan?.subscriptionPlanId,
-                            status: "success",
-                            stripeSubscriptionId: sellerInvoicePaid?.subscription,
-                            transactionId: Crypto.randomUUID(),
-                            amountPay: sellerInvoicePaid?.amount_paid / 100,
-                            currency: sellerInvoicePaid?.currency,
-                            stripeInvoiceId: sellerInvoicePaid.id,
-                            stripeChargeId: chargeId || null,
-                            startTime: new Date(timePeriod?.start * 1000),
-                            endTime: new Date(timePeriod?.end * 1000)
-                        }
-                    });
-                    //update subscription expiry date
-                    await sellerSubscriptionService.findAndUpdate({
-                        _id: sellerSubscriptionPlan._id
-                    }, {
-                        expiryAt: new Date(timePeriod?.end * 1000)
-                    });
-                }
-                // else {
-                //     //update start and end time in transaction
-                //     await findAndUpdate({
-                //         stripeSubscriptionId: customerInvoicePaid.subscription,
-                //         sellerId: userId?._id,
-                //         amount: 0,
-                //     }, {
-                //         $set: {
-                //             startTime: new Date(timePeriod?.start * 1000),
-                //             endTime: new Date(timePeriod?.end * 1000)
-                //         }
-                //     });
-                // }
-                break;
+            //     if (sellerInvoicePaid?.amount_paid > 0) {
+            //         await transactionService.findAndCreate({
+            //             stripeSubscriptionId: sellerInvoicePaid.subscription,
+            //             startTime: new Date(timePeriod?.start * 1000),
+            //             endTime: new Date(timePeriod?.end * 1000)
+            //         }, {
+            //             $set: {
+            //                 userId: seller?._id,
+            //                 subscriptionPlanId: sellerSubscriptionPlan?.subscriptionPlanId,
+            //                 status: "success",
+            //                 stripeSubscriptionId: sellerInvoicePaid?.subscription,
+            //                 transactionId: Crypto.randomUUID(),
+            //                 amountPay: sellerInvoicePaid?.amount_paid / 100,
+            //                 currency: sellerInvoicePaid?.currency,
+            //                 stripeInvoiceId: sellerInvoicePaid.id,
+            //                 stripeChargeId: chargeId || null,
+            //                 startTime: new Date(timePeriod?.start * 1000),
+            //                 endTime: new Date(timePeriod?.end * 1000)
+            //             }
+            //         });
+            //         //update subscription expiry date
+            //         await sellerSubscriptionService.findAndUpdate({
+            //             _id: sellerSubscriptionPlan._id
+            //         }, {
+            //             expiryAt: new Date(timePeriod?.end * 1000)
+            //         });
+            //     }
+            //     // else {
+            //     //     //update start and end time in transaction
+            //     //     await findAndUpdate({
+            //     //         stripeSubscriptionId: customerInvoicePaid.subscription,
+            //     //         sellerId: userId?._id,
+            //     //         amount: 0,
+            //     //     }, {
+            //     //         $set: {
+            //     //             startTime: new Date(timePeriod?.start * 1000),
+            //     //             endTime: new Date(timePeriod?.end * 1000)
+            //     //         }
+            //     //     });
+            //     // }
+            //     break;
             case 'checkout.session.expired':
                 const checkoutSessionExpired = event.data.object;
                 console.log("checkoutSessionExpired ====>", checkoutSessionExpired);

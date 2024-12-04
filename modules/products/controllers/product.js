@@ -56,8 +56,8 @@ exports.list = async (req, res) => {
             query.status = data.status;
         }
 
-          // Convert categoryId values to ObjectId and use $in
-          if (Array.isArray(data.categoryId) && data.categoryId.length > 0) {
+        // Convert categoryId values to ObjectId and use $in
+        if (Array.isArray(data.categoryId) && data.categoryId.length > 0) {
             query.categoryId = {
                 $in: data.categoryId.map(id => new mongoose.mongo.ObjectId(id))
             };
@@ -339,7 +339,7 @@ exports.detail = async (req, res) => {
         if (!product) {
             return utils.sendErrorResponse({ message: __("PRODUCT_DOES_NOT_EXIST"), data: {} }, res);
         }
-        let order = await orderService.findOne({ product: product._id });
+        let order = await orderService.findOne({ product: product._id, status: 'confirmed' });
         let trackData = null;
         if (order) {
             trackData = {
