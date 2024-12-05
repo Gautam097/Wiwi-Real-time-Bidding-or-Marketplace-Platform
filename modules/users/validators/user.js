@@ -106,13 +106,14 @@ const register = (req, res, next) => {
             }).optional(),
             addressName: Joi.string().optional(),
             languageId: Joi.string().optional(),
-            countryCode: Joi.string()
-                .length(2)
-                .pattern(/^[A-Z]{2}$/)
-                .optional()
-                .messages({
-                    "string.pattern.base": "Country code must be a valid 2-letter ISO code",
-                }),
+            // countryCode: Joi.string()
+            //     .length(2)
+            //     .pattern(/^[A-Z]{2}$/)
+            //     .optional()
+            //     .messages({
+            //         "string.pattern.base": "Country code must be a valid 2-letter ISO code",
+            //     }),
+            countryCode: Joi.string().optional(),
             country: Joi.string().optional(),
             firebaseToken: Joi.string().optional(),
             userAddress: Joi.object({
@@ -215,13 +216,14 @@ const editData = (req, res, next) => {
                     "string.empty": "Email is required",
                 }),
             profileImage: Joi.string().optional(),
-            countryCode: Joi.string()
-                .length(2)
-                .pattern(/^[A-Z]{2}$/)
-                .optional()
-                .messages({
-                    "string.pattern.base": "Country code must be a valid 2-letter ISO code",
-                }),
+            // countryCode: Joi.string()
+            //     .length(2)
+            //     .pattern(/^[A-Z]{2}$/)
+            //     .optional()
+            //     .messages({
+            //         "string.pattern.base": "Country code must be a valid 2-letter ISO code",
+            //     }),
+            countryCode: Joi.string().optional(),
             password: Joi.string().optional().custom(password),
             confirmPassword: Joi.string().optional().custom(password),
             role: Joi.string()
