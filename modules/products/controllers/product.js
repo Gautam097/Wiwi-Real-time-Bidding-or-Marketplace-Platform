@@ -339,7 +339,7 @@ exports.detail = async (req, res) => {
         if (!product) {
             return utils.sendErrorResponse({ message: __("PRODUCT_DOES_NOT_EXIST"), data: {} }, res);
         }
-        let order = await orderService.findOne({ product: product._id, status: 'confirmed' });
+        let order = await orderService.findOne({ product: product._id });
         let trackData = null;
         if (order) {
             trackData = {
