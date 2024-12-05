@@ -13,8 +13,8 @@ const productSchema = mongoose.Schema(
         // priceEachQuantity: { type: Number, default: 0 },
         images: [{ type: String, default: null }],
         features: [{ type: String, default: [] }],
-        bids: [{ type: mongoose.Schema.Types.ObjectId, ref: 'bid', default: [] }],
-        productAvailable: { type: Boolean, enum: [true, false], default: true },
+        bids: [{ type: mongoose.Schema.Types.ObjectId, ref: 'bid' }],
+        productAvailable: { type: Boolean, enum: [true, false] },
         startingBid: { type: Number, default: 0 },
         latestBid: { type: Number, default: 0 }
     },
