@@ -38,48 +38,6 @@ module.exports = {
     countData: async (obj = {}) => {
         return await transactionModel.countDocuments(obj);
     },
-    // aggregateList: async (obj, sortByField, sortOrder, pageNo, pageSize) => {
-    //     return await transactionModel.aggregate([
-    //         { $match: obj },
-    //         {
-    //             $lookup: {
-    //                 from: 'orders',
-    //                 localField: 'orderId',
-    //                 foreignField: '_id',
-    //                 as: 'order'
-    //             }
-    //         },
-    //         { $unwind: { path: "$order", preserveNullAndEmptyArrays: true } },
-    //         {
-    //             $lookup: {
-    //                 from: 'products',
-    //                 localField: 'order.product', // Reference product inside the order
-    //                 foreignField: '_id',
-    //                 as: 'productDetails'
-    //             }
-    //         },
-    //         { $unwind: { path: "$productDetails", preserveNullAndEmptyArrays: true } }, // Convert productDetails to an object
-    //         {
-    //             $lookup: {
-    //                 from: 'users',
-    //                 localField: 'order.seller', // Reference seller inside the order
-    //                 foreignField: '_id',
-    //                 as: 'sellerDetails'
-    //             }
-    //         },
-    //         { $unwind: { path: "$sellerDetails", preserveNullAndEmptyArrays: true } }, // Convert sellerDetails to an object
-    //         { $sort: { [sortByField]: parseInt(sortOrder) } },
-    //         { $skip: (pageNo - 1) * pageSize },
-    //         { $limit: parseInt(pageSize) },
-    //         {
-    //             $project: {
-    //                 productDetails: 1,
-    //                 order: 1,
-    //                 sellerDetails: 1
-    //             }
-    //         }
-    //     ]);
-    // },
     aggregateList: async (obj, sortByField, sortOrder, pageNo, pageSize) => {
         return await transactionModel.aggregate([
             { $match: obj },
@@ -97,21 +55,64 @@ module.exports = {
                     from: 'products',
                     localField: 'order.product', // Reference product inside the order
                     foreignField: '_id',
-                    as: 'order.productDetails'
+                    as: 'productDetails'
                 }
             },
+            { $unwind: { path: "$productDetails", preserveNullAndEmptyArrays: true } }, // Convert productDetails to an object
             {
                 $lookup: {
                     from: 'users',
                     localField: 'order.seller', // Reference seller inside the order
                     foreignField: '_id',
-                    as: 'order.sellerDetails'
+                    as: 'sellerDetails'
                 }
             },
+            { $unwind: { path: "$sellerDetails", preserveNullAndEmptyArrays: true } }, // Convert sellerDetails to an object
             { $sort: { [sortByField]: parseInt(sortOrder) } },
             { $skip: (pageNo - 1) * pageSize },
             { $limit: parseInt(pageSize) },
+            {
+                $project: {
+                    productDetails: 1,
+                    order: 1,
+                    sellerDetails: 1
+                }
+            }
         ]);
-    }
+    },
+
+    // aggregateList: async (obj, sortByField, sortOrder, pageNo, pageSize) => {
+    //     return await transactionModel.aggregate([
+    //         { $match: obj },
+    //         {
+    //             $lookup: {
+    //                 from: 'orders',
+    //                 localField: 'orderId',
+    //                 foreignField: '_id',
+    //                 as: 'order'
+    //             }
+    //         },
+    //         { $unwind: { path: "$order", preserveNullAndEmptyArrays: true } },
+    //         {
+    //             $lookup: {
+    //                 from: 'products',
+    //                 localField: 'order.product', // Reference product inside the order
+    //                 foreignField: '_id',
+    //                 as: 'order.productDetails'
+    //             }
+    //         },
+    //         {
+    //             $lookup: {
+    //                 from: 'users',
+    //                 localField: 'order.seller', // Reference seller inside the order
+    //                 foreignField: '_id',
+    //                 as: 'order.sellerDetails'
+    //             }
+    //         },
+    //         { $sort: { [sortByField]: parseInt(sortOrder) } },
+    //         { $skip: (pageNo - 1) * pageSize },
+    //         { $limit: parseInt(pageSize) },
+    //     ]);
+    // }
 
 };
