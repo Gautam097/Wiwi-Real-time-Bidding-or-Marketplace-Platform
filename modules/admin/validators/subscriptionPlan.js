@@ -176,7 +176,7 @@ const generatePaymentLink = (req, res, next) => {
 const upgradeSubscription = (req, res, next) => {
     req.logAction = {
         uuid: req.uuid,
-        apiModule: "headcoach",
+        apiModule: "Seller Upgrade Subscription",
         apiHandler: "upgrade subscription"
     };
     try {
@@ -190,8 +190,8 @@ const upgradeSubscription = (req, res, next) => {
         };
     }
     catch (error) {
-        _error(req.logAction, "coach change for all users validation error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
-        return sendErrorResponse({ message: __(error) }, res);
+        logger.error(req.logAction, "Subscription Upgrade plan validation Error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
+        return utils.sendErrorResponse({ message: __(error) }, res);
     }
 }
 

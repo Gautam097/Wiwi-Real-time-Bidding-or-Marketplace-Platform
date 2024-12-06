@@ -470,26 +470,99 @@ exports.webhookForPay = async (req, res) => {
                 }
                 break;
 
-            case 'customer.subscription.updated':
+            case 'customer.subscription.updated': {
                 const customerSubscriptionUpdated = event.data.object;
                 console.log("customerSubscriptionUpdated ====>", customerSubscriptionUpdated);
+
                 if (customerSubscriptionUpdated.cancel_at && customerSubscriptionUpdated.cancel_at_period_end) {
-                    //subscription cancelled and cancelled at cancel_at 
-                    let transaction = await transactionService.findOne({
-                        stripeSubscriptionId: customerSubscriptionUpdated.id
+                    // If subscription is cancelled
+                    const transaction = await transactionService.findOne({
+                        stripeSubscriptionId: customerSubscriptionUpdated.id,
                     });
-                    //update subscription
-                    await sellerSubscriptionService.findAndUpdate({
-                        subscriptionPlanId: transaction?.subscriptionPlanId,
-                        sellerId: transaction?.userId,
-                        stripeSubscriptionId: customerSubscriptionUpdated.id
-                    }, {
-                        expiryAt: new Date(customerSubscriptionUpdated.cancel_at * 1000),
-                        status: "cancelled",
-                        cancelledAt: new Date()
+
+                    if (transaction) {
+                        // Update seller subscription status
+                        await sellerSubscriptionService.findAndUpdate(
+                            {
+                                subscriptionPlanId: transaction?.subscriptionPlanId,
+                                sellerId: transaction?.userId,
+                                stripeSubscriptionId: customerSubscriptionUpdated.id,
+                            },
+                            {
+                                expiryAt: new Date(customerSubscriptionUpdated.cancel_at * 1000),
+                                status: "cancelled",
+                                cancelledAt: new Date(),
+                            }
+                        );
+
+                        // Update user model
+                        await userService.updateById(
+                            { _id: transaction.userId },
+                            {
+                                currentPlan: null,
+                                isSubscribed: false,
+                                bidBalance: 0, // Reset bid balance when User Cancel Their Plan
+                            }
+                        );
+                    }
+                } else if (customerSubscriptionUpdated.status === "active") {
+                    // Subscription is active, fetch details of the updated plan
+                    const transaction = await transactionService.findOne({
+                        stripeSubscriptionId: customerSubscriptionUpdated.id,
                     });
+
+                    const updatedPlan = await subscriptionPlanService.findOne({
+                        stripePriceId: customerSubscriptionUpdated.items.data[0]?.price.id,
+                    });
+
+                    if (transaction && updatedPlan) {
+                        // Update seller subscription details
+                        let sellerUpdated = await sellerSubscriptionService.findAndUpdate(
+                            {
+                                subscriptionPlanId: transaction?.subscriptionPlanId,
+                                sellerId: transaction?.userId,
+                                stripeSubscriptionId: customerSubscriptionUpdated.id,
+                            },
+                            {
+                                expiryAt: new Date(customerSubscriptionUpdated.current_period_end * 1000),
+                                status: "active",
+                            }
+                        );
+
+                        console.log("seller subscription updated in customer.subscription.updated ==> 532", sellerUpdated);
+
+                        const remainBids = await userService.findOne({ _id: transaction.userId });
+                        console.log("our remaining Bids are ===>>>", remainBids);
+
+                        // Update user model
+                        let userUpdated = await userService.updateById(
+                            { _id: transaction.userId },
+                            {
+                                currentPlan: updatedPlan._id,
+                                isSubscribed: true,
+                                freeTrailDays: updatedPlan.trialCount,
+                                bidBalance: ((remainBids.bidBalance) + (updatedPlan.totalBidOffer)),
+                                trialExpDate: new Date(customerSubscriptionUpdated.current_period_end * 1000),
+                            }
+                        );
+
+                        console.log("our Seller User Model updated in customer.subscription.updated ==>> 549 ", userUpdated);
+                        // Update Transaction Model also
+                        let transactionupdated = await transactionService.findAndUpdate({ _id: transaction._id },
+                            {
+                                subscriptionPlanId: updatedPlan._id,
+                                stripeSubscriptionId: customerSubscriptionUpdated.id,
+                                startTime: new Date(customerSubscriptionUpdated.current_period_start * 1000),
+                                endTime: new Date(customerSubscriptionUpdated.current_period_end * 1000),
+                                status: 'success'
+                            }
+                        );
+
+                        console.log("our existing transaction updated customer.subscription.updated ===>>>> 561 ", transactionupdated);
+                    }
                 }
                 break;
+            }
 
             case 'customer.subscription.deleted':
                 const customerSubscriptionDeleted = event.data.object;
@@ -509,6 +582,18 @@ exports.webhookForPay = async (req, res) => {
                         cancelledAt: new Date(),
                         expiryAt: new Date()
                     });
+
+                    // Update user model
+                    let updatedUserDeleted = await userService.updateById(
+                        { _id: transaction.userId },
+                        {
+                            currentPlan: null,
+                            isSubscribed: false,
+                            bidBalance: 0, // Reset bid balance when User Cancel Their Plan
+                        }
+                    );
+
+                    console.log("our Seller Subscription Deleted customer.subscription.deleted ====> 596", updatedUserDeleted);
                 }
                 break;
 
@@ -525,89 +610,77 @@ exports.webhookForPay = async (req, res) => {
                 }
                 break;
 
-            // case 'invoice.payment_succeeded':
-            //     const invoice = event.data.object;
-            //     const amountPaid = invoice.amount_paid / 100;
-            //     // Save the amountPaid to your database
-            //     console.log(`Invoice payment succeeded: ${amountPaid}`);
+            case 'invoice.paid':
+                const sellerInvoicePaid = event.data.object;
+                console.log("in invoice paid event data object ====>>>>", sellerInvoicePaid);
+                const invoiceId = sellerInvoicePaid.id;
+                console.log("invoice id in invoice.paid ===>>>", invoiceId);
 
-            //     await transactionService.findAndUpdate({
-            //         stripeSessionId: invoice.id,
-            //         amountPay: amountPaid
-            //     })
-            //     break;
+                // Retrieve the chargeId for the invoice
+                const chargeId = await getSubscriptionChargeId(invoiceId)
+                    .catch(err => {
+                        console.error("Error fetching chargeId: ", err);
+                    });
+                console.log("our charge Id ==========>>>>$$$$$$$", chargeId);
 
-            // case 'invoice.paid':
-            //     const sellerInvoicePaid = event.data.object;
-            //     console.log("in invoice paid event data object ====>>>>", sellerInvoicePaid);
-            //     const invoiceId = sellerInvoicePaid.id;
-            //     console.log("invoice id in invoice.paid ===>>>", invoiceId);
+                console.log("customerInvoicePaid ====>", sellerInvoicePaid);
+                let seller = await userService.findOne({
+                    email: sellerInvoicePaid?.customer_email,
+                    role: "Seller",
+                    status: "active"
+                });
+                console.log("find seller in invoice paid ====>", seller?._id);
+                let sellerSubscriptionPlan = await sellerSubscriptionService.findOne({
+                    stripeSubscriptionId: sellerInvoicePaid?.subscription,
+                    sellerId: seller?._id,
+                });
+                console.log("Seller subscription plan id in invoice ====>", sellerSubscriptionPlan?._id);
+                let timePeriod = sellerInvoicePaid?.lines?.data?.[0]?.period;
+                console.log("timePeriod ====>", timePeriod);
+                //create new transaction for invoice
+                console.log("amount_paid ====>", sellerInvoicePaid?.amount_paid);
 
-            //     // Retrieve the chargeId for the invoice
-            //     const chargeId = await getSubscriptionChargeId(invoiceId)
-            //         .catch(err => {
-            //             console.error("Error fetching chargeId: ", err);
-            //         });
-            //     console.log("our charge Id ==========>>>>$$$$$$$", chargeId);
-
-            //     console.log("customerInvoicePaid ====>", sellerInvoicePaid);
-            //     let seller = await userService.findOne({
-            //         email: sellerInvoicePaid?.customer_email,
-            //         role: "Seller",
-            //         status: "active"
-            //     });
-            //     console.log("find seller in invoice paid ====>", seller?._id);
-            //     let sellerSubscriptionPlan = await sellerSubscriptionService.findOne({
-            //         stripeSubscriptionId: sellerInvoicePaid?.subscription,
-            //         sellerId: seller?._id,
-            //     });
-            //     console.log("Seller subscription plan id in invoice ====>", sellerSubscriptionPlan?._id);
-            //     let timePeriod = sellerInvoicePaid?.lines?.data?.[0]?.period;
-            //     console.log("timePeriod ====>", timePeriod);
-            //     //create new transaction for invoice
-            //     console.log("amount_paid ====>", sellerInvoicePaid?.amount_paid);
-
-            //     if (sellerInvoicePaid?.amount_paid > 0) {
-            //         await transactionService.findAndCreate({
-            //             stripeSubscriptionId: sellerInvoicePaid.subscription,
-            //             startTime: new Date(timePeriod?.start * 1000),
-            //             endTime: new Date(timePeriod?.end * 1000)
-            //         }, {
-            //             $set: {
-            //                 userId: seller?._id,
-            //                 subscriptionPlanId: sellerSubscriptionPlan?.subscriptionPlanId,
-            //                 status: "success",
-            //                 stripeSubscriptionId: sellerInvoicePaid?.subscription,
-            //                 transactionId: Crypto.randomUUID(),
-            //                 amountPay: sellerInvoicePaid?.amount_paid / 100,
-            //                 currency: sellerInvoicePaid?.currency,
-            //                 stripeInvoiceId: sellerInvoicePaid.id,
-            //                 stripeChargeId: chargeId || null,
-            //                 startTime: new Date(timePeriod?.start * 1000),
-            //                 endTime: new Date(timePeriod?.end * 1000)
-            //             }
-            //         });
-            //         //update subscription expiry date
-            //         await sellerSubscriptionService.findAndUpdate({
-            //             _id: sellerSubscriptionPlan._id
-            //         }, {
-            //             expiryAt: new Date(timePeriod?.end * 1000)
-            //         });
-            //     }
-            //     // else {
-            //     //     //update start and end time in transaction
-            //     //     await findAndUpdate({
-            //     //         stripeSubscriptionId: customerInvoicePaid.subscription,
-            //     //         sellerId: userId?._id,
-            //     //         amount: 0,
-            //     //     }, {
-            //     //         $set: {
-            //     //             startTime: new Date(timePeriod?.start * 1000),
-            //     //             endTime: new Date(timePeriod?.end * 1000)
-            //     //         }
-            //     //     });
-            //     // }
-            //     break;
+                if (sellerInvoicePaid?.amount_paid > 0) {
+                    await transactionService.findAndCreate({
+                        stripeSubscriptionId: sellerInvoicePaid.subscription,
+                        startTime: new Date(timePeriod?.start * 1000),
+                        endTime: new Date(timePeriod?.end * 1000)
+                    }, {
+                        $set: {
+                            userId: seller?._id,
+                            subscriptionPlanId: sellerSubscriptionPlan?.subscriptionPlanId,
+                            status: "success",
+                            stripeSubscriptionId: sellerInvoicePaid?.subscription,
+                            transactionId: Crypto.randomUUID(),
+                            amountPay: sellerInvoicePaid?.amount_paid / 100,
+                            currency: sellerInvoicePaid?.currency,
+                            stripeInvoiceId: sellerInvoicePaid.id,
+                            stripeChargeId: chargeId || null,
+                            startTime: new Date(timePeriod?.start * 1000),
+                            endTime: new Date(timePeriod?.end * 1000)
+                        }
+                    });
+                    //update subscription expiry date
+                    await sellerSubscriptionService.findAndUpdate({
+                        _id: sellerSubscriptionPlan._id
+                    }, {
+                        expiryAt: new Date(timePeriod?.end * 1000)
+                    });
+                }
+                // else {
+                //     //update start and end time in transaction
+                //     await findAndUpdate({
+                //         stripeSubscriptionId: customerInvoicePaid.subscription,
+                //         sellerId: userId?._id,
+                //         amount: 0,
+                //     }, {
+                //         $set: {
+                //             startTime: new Date(timePeriod?.start * 1000),
+                //             endTime: new Date(timePeriod?.end * 1000)
+                //         }
+                //     });
+                // }
+                break;
             case 'checkout.session.expired':
                 const checkoutSessionExpired = event.data.object;
                 console.log("checkoutSessionExpired ====>", checkoutSessionExpired);

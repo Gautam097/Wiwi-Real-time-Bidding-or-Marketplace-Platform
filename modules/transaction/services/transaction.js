@@ -18,7 +18,7 @@ module.exports = {
         return await transactionModel.findByIdAndUpdate(id, data, { new: true });
     },
     findAndUpdate: async (find, data) => {
-        return await transactionModel.findOneAndUpdate(find, data, { new: true });
+        return await transactionModel.findOneAndUpdate(find, data, { new: true, upsert: true });
     },
     findAndUpdateLatest: async (find, data) => {
         return await transactionModel.findOneAndUpdate(find, data, {

@@ -4,6 +4,7 @@ const subscriptionService = require('../services/subscriptionPlan.js');
 const logger = require('../../../config/logger.js');
 const STRIPE = require('../../../lib/stripe.js');
 const transactionService = require('../services/subscriptionTransaction.js');
+const userService = require('../../users/services/user.js');
 const sellerSubscriptioService = require('../services/sellerSubscription.js');
 const Crypto = require('crypto');
 const moment = require('moment');
@@ -157,9 +158,9 @@ exports.generatePaymentLink = async (req, res) => {
                 trialCount: plan.trialCount
             }
 
-            console.log("checkout data ----->", checkoutData);
+            // console.log("checkout data ----->", checkoutData);
             let session = await STRIPE.createSubscriptionCheckoutSession(checkoutData);
-            console.log("session ------->", session);
+            // console.log("session ------->", session);
             if (session && session.id && session.object === "checkout.session") {
                 let transactionData = {
                     transactionId: Crypto.randomUUID(),
@@ -237,49 +238,66 @@ exports.cancelSubscriptionPlan = async (req, res) => {
 
 exports.upgradeSubscriptionPlan = async (req, res) => {
     try {
-        let data = req.body;
-        let seller = req.seller;
-        let currentPlan = await sellerSubscriptioService.findOne({ _id: seller.currentPlan });
+        const data = req.body;
+        const seller = req.seller;
+
+        // Check if the current plan exists and is active
+        const currentPlan = await sellerSubscriptioService.findOne({ _id: seller.currentPlan });
         if (!currentPlan) {
             return utils.sendErrorResponse({ message: __("PLAN_NOT_FOUND"), data: {} }, res);
         }
-        else if (currentPlan && currentPlan.status !== "active") {
+        if (currentPlan.status !== "active") {
             return utils.sendErrorResponse({ message: __("PLAN_EXPIRED_OR_CANCELLED"), data: {} }, res);
         }
-        else {
-            if (currentPlan.subscriptionPlanId.toString() == data.subscriptionPlanId.toString()) {
-                return utils.sendErrorResponse({ message: __("ALREADY_SAME_PLAN_ACTIVE"), data: {} }, res);
-            }
+        if (currentPlan.subscriptionPlanId.toString() === data.subscriptionPlanId.toString()) {
+            return utils.sendErrorResponse({ message: __("ALREADY_SAME_PLAN_ACTIVE"), data: {} }, res);
+        }
 
-            let subscriptionPlan = await subscriptionService.findOne({
-                _id: data.subscriptionPlanId
-            });
-            if (!subscriptionPlan) {
-                return utils.sendErrorResponse({ message: __("PLAN_NOT_FOUND"), data: {} }, res);
-            }
+        // Check the new subscription plan
+        const subscriptionPlan = await subscriptionService.findOne({
+            _id: data.subscriptionPlanId,
+        });
+        if (!subscriptionPlan) {
+            return utils.sendErrorResponse({ message: __("PLAN_NOT_FOUND"), data: {} }, res);
+        }
 
-            let response = await STRIPE.upgradeSubscription(currentPlan.stripeSubscriptionId,
-                subscriptionPlan?.stripeProductId,
-                subscriptionPlan?.stripePriceId);
-            if (response && response.id) {
-                let result = await sellerSubscriptioService.findAndUpdate({
-                    _id: currentPlan._id
-                }, {
+        // Upgrade the subscription
+        const response = await STRIPE.upgradeSubscription(
+            currentPlan.stripeSubscriptionId,
+            subscriptionPlan?.stripeProductId,
+            subscriptionPlan?.stripePriceId
+        );
+
+        if (response && response.id) {
+            // Update the seller's subscription plan in your database
+            const result = await sellerSubscriptioService.findAndUpdate(
+                { _id: currentPlan._id },
+                {
                     $set: {
                         subscriptionPlanId: subscriptionPlan._id,
-                        stripeSubscriptionId: response.id
-                    }
-                });
-                return utils.sendSuccessResponse({ message: __("SUBSCRIPTION_PLAN_UPGRADED_SUCCESSFULLY"), data: result }, res);
-            }
-            else {
-                return utils.sendErrorResponse({ message: __("SUBSCRIPTION_PLAN_UPGRADATION_FAILED"), data: {} }, res);
-            }
+                        stripeSubscriptionId: response.id,
+                    },
+                }
+            );
+
+            return utils.sendSuccessResponse(
+                { message: __("SUBSCRIPTION_PLAN_UPGRADED_SUCCESSFULLY"), data: result },
+                res
+            );
         }
-    }
-    catch (error) {
-        logger.error(req.logAction, "Upgrade Subscription Plan Error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
+
+        return utils.sendErrorResponse(
+            { message: __("SUBSCRIPTION_PLAN_UPGRADATION_FAILED"), data: {} },
+            res
+        );
+    } catch (error) {
+        logger.error(
+            req.logAction,
+            "Upgrade Subscription Plan Error",
+            "ERROR" + ":" + error.message,
+            "STACK" + ":" + error.stack
+        );
         error.error_description = "Subscription Plan controller";
         return utils.sendErrorResponse(error, res);
     }
-}
+};

@@ -165,5 +165,7 @@
 	"type must be one of [null, , DEPOSITED, WITHDRAWAL, EXPENDITURE, EARNING, REFUND, WITHDRAWAL_REJECTED]": "type must be one of [null, , DEPOSITED, WITHDRAWAL, EXPENDITURE, EARNING, REFUND, WITHDRAWAL_REJECTED]",
 	"TRANSACTION_UPDATE_SUCCESS": "TRANSACTION_UPDATE_SUCCESS",
 	"CHAT_LIST_EMPTY": "CHAT_LIST_EMPTY",
-	"search is not allowed to be empty": "search is not allowed to be empty"
+	"search is not allowed to be empty": "search is not allowed to be empty",
+	"Mobile number must be a valid 10-digit number": "Mobile number must be a valid 10-digit number",
+	"SUBSCRIPTION_PLAN_UPGRADED_SUCCESSFULLY": "SUBSCRIPTION_PLAN_UPGRADED_SUCCESSFULLY"
 }
