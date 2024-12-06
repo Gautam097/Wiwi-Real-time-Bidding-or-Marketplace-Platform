@@ -6,6 +6,7 @@ const STRIPE = require('../../../lib/stripe.js');
 const transactionService = require('../services/subscriptionTransaction.js');
 const userService = require('../../users/services/user.js');
 const sellerSubscriptioService = require('../services/sellerSubscription.js');
+const mongoose = require('mongoose');
 const Crypto = require('crypto');
 const moment = require('moment');
 
@@ -202,7 +203,12 @@ exports.generatePaymentLink = async (req, res) => {
 exports.cancelSubscriptionPlan = async (req, res) => {
     try {
         let seller = req.seller;
-        let currentPlan = await sellerSubscriptioService.findOne({ _id: seller.currentPlan });
+        console.log("Seller in cancelSubscription Plan ====>>", seller);
+
+        const currentPlan = await sellerSubscriptioService.findOne({
+            subscriptionPlanId: new mongoose.Types.ObjectId(seller.currentPlan),
+            sellerId: seller._id,
+        });
 
         console.log("our current plan for Seller is ====>>>", currentPlan);
         if (!currentPlan) {
@@ -230,6 +236,7 @@ exports.cancelSubscriptionPlan = async (req, res) => {
         }
     }
     catch (error) {
+        console.log("error in cancel Subscription =====>>>>", error);
         logger.error(req.logAction, "Cancellation of Seller Subscription", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
         error.error_description = "Subscription Plan controller";
         return utils.sendErrorResponse(error, res);

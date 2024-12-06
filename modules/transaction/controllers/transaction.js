@@ -505,7 +505,9 @@ exports.webhookForPay = async (req, res) => {
                             }
                         );
                     }
-                } else if (customerSubscriptionUpdated.status === "active") {
+                } else if (customerSubscriptionUpdated.status === "trialing") {
+
+                    console.log("I just want to check status her when we are upgrade our plan ====>>>", customerSubscriptionUpdated.status);
                     // Subscription is active, fetch details of the updated plan
                     const transaction = await transactionService.findOne({
                         stripeSubscriptionId: customerSubscriptionUpdated.id,
@@ -552,6 +554,7 @@ exports.webhookForPay = async (req, res) => {
                             {
                                 subscriptionPlanId: updatedPlan._id,
                                 stripeSubscriptionId: customerSubscriptionUpdated.id,
+                                amountPay: customerSubscriptionUpdated.plan.amount / 100,
                                 startTime: new Date(customerSubscriptionUpdated.current_period_start * 1000),
                                 endTime: new Date(customerSubscriptionUpdated.current_period_end * 1000),
                                 status: 'success'
@@ -585,11 +588,14 @@ exports.webhookForPay = async (req, res) => {
 
                     // Update user model
                     let updatedUserDeleted = await userService.updateById(
-                        { _id: transaction.userId },
+                        { _id: transactionDeleted.userId },
                         {
                             currentPlan: null,
                             isSubscribed: false,
                             bidBalance: 0, // Reset bid balance when User Cancel Their Plan
+                            isTrialTaken: false,
+                            trialExpDate: null,
+                            freeTrailDays: 0,
                         }
                     );
 
@@ -606,24 +612,14 @@ exports.webhookForPay = async (req, res) => {
                 });
                 console.log("transactionWillEnd ====>", transactionWillEnd?._id);
                 if (transactionWillEnd) {
-                    //notify if needed
+                    //notify Seller if needed
                 }
                 break;
 
             case 'invoice.paid':
                 const sellerInvoicePaid = event.data.object;
                 console.log("in invoice paid event data object ====>>>>", sellerInvoicePaid);
-                const invoiceId = sellerInvoicePaid.id;
-                console.log("invoice id in invoice.paid ===>>>", invoiceId);
 
-                // Retrieve the chargeId for the invoice
-                const chargeId = await getSubscriptionChargeId(invoiceId)
-                    .catch(err => {
-                        console.error("Error fetching chargeId: ", err);
-                    });
-                console.log("our charge Id ==========>>>>$$$$$$$", chargeId);
-
-                console.log("customerInvoicePaid ====>", sellerInvoicePaid);
                 let seller = await userService.findOne({
                     email: sellerInvoicePaid?.customer_email,
                     role: "Seller",

@@ -2,6 +2,9 @@
 const userModel = require('../../../models/userModel');
 
 module.exports = {
+    findOneMiddle: async (data) => {
+        return await userModel.findOne(data)
+    },
     findOne: async (data) => {
         return await userModel.findOne(data)
             .populate({

@@ -67,7 +67,7 @@ const authenticateSeller = async (req, res, next) => {
             authToken: token,
             role: "Seller"
         };
-        const user = await userService.findOne(userConditions);
+        const user = await userService.findOneMiddle(userConditions);
         if (!user) {
             return utils.sendErrorResponse({ message: __("NOT_AUTHORIZED"), status_code: 401 }, res);
         }
