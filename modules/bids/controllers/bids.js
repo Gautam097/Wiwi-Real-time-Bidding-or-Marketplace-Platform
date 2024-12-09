@@ -5,7 +5,6 @@ const productService = require('../../products/services/product');
 const orderService = require('../../order/services/order');
 const userService = require('../../users/services/user');
 const logger = require('../../../config/logger');
-const { sendBidAcceptedNotification } = require('../../notification/services/notificationServices');
 
 exports.sellerCurrentProductList = async (req, res) => {
     try {
