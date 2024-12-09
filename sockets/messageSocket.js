@@ -309,38 +309,47 @@ module.exports.setupSocket = async (server, app) => {
                 }
 
                 // Emit real-time message to the receiver
-                // if (messageResponse.sellerId && messageResponse.sentBy === "buyer" &&
-                //     messageResponse.sellerId?.socketStatus === "yes" && messageResponse.sellerId?.socketId) {
-                //     io.sockets.to(messageResponse.sellerId.socketId).emit("newMessage", messageResponse);
+                if (messageResponse.sellerId && messageResponse.sentBy === "buyer" &&
+                    messageResponse.sellerId?.socketStatus === "yes" && messageResponse.sellerId?.socketId) {
+                    io.sockets.to(messageResponse.sellerId.socketId).emit("newMessage", messageResponse);
 
-                //     //Notification Send to the Seller for chat optional
-                //     sendNotification(messageResponse.firebaseToken, "New Message Received", messageResponse.data[fieldToUpdate], {
-                //         type: "New_chat_message",
-                //         data: messageResponse
-                //     });
-                // } else if (messageResponse.buyerId && messageResponse.sentBy === "seller" &&
-                //     messageResponse.buyerId?.socketStatus === "yes" && messageResponse.buyerId?.socketId) {
-                //     io.sockets.to(messageResponse.buyerId.socketId).emit("newMessage", messageResponse);
+                    //Notification Send to the Seller for chat optional
+                    if (messageResponse.sellerId.firebaseToken) {
+                        console.log("in sent msg from msgRes in seller firbase token are 318 ===>>>", messageResponse.sellerId.firebaseToken);
+                        const receiverMessage = data.type === 'text' ? data.message : `[${data.type.toUpperCase()}]`;
+                        sendNotification(messageResponse.sellerId.firebaseToken, "New Message Received", receiverMessage, {
+                            type: "New_chat_message",
+                            data: messageResponse
+                        });
+                    }
 
-                //     // Notification send to the Buyer for chat optional
-                //     sendNotification(messageResponse.firebaseToken, "New Message Received", messageResponse.data[fieldToUpdate], {
-                //         type: "New_chat_message",
-                //         data: messageResponse
-                //     })
-                // }
+                } else if (messageResponse.buyerId && messageResponse.sentBy === "seller" &&
+                    messageResponse.buyerId?.socketStatus === "yes" && messageResponse.buyerId?.socketId) {
+                    io.sockets.to(messageResponse.buyerId.socketId).emit("newMessage", messageResponse);
+
+                    // Notification send to the Buyer for chat optional
+                    if (messageResponse.buyerId.firebaseToken) {
+                        console.log("in sent msg from msgRes in buyer firbase token are 332 ===>>>", messageResponse.buyerId.firebaseToken);
+                        const receiverMessage = data.type === 'text' ? data.message : `[${data.type.toUpperCase()}]`;
+                        sendNotification(messageResponse.buyerId.firebaseToken, "New Message Received", receiverMessage, {
+                            type: "New_chat_message",
+                            data: messageResponse
+                        })
+                    }
+                }
 
                 // New way to emit and send Notification 9 Dec
                 // Emit real-time message
-                io.sockets.to(messageResponse.sentBy === "buyer" ? messageResponse.sellerId?.socketId : messageResponse.buyerId.socketId).emit("newMessage", messageResponse);
+                // io.sockets.to(messageResponse.sentBy === "buyer" ? messageResponse.sellerId?.socketId : messageResponse.buyerId.socketId).emit("newMessage", messageResponse);
 
-                // Send Notification to the Receiver
-                const receiverToken = data.sentBy === "buyer" ? messageResponse.sellerId.firebaseToken : messageResponse.buyerId.firebaseToken;
-                const receiverTitle = "New Message Received";
-                const receiverMessage = data.type === 'text' ? data.message : `[${data.type.toUpperCase()}]`;
-                await sendNotification([receiverToken], receiverTitle, receiverMessage, {
-                    type: "chat_Notify",
-                    data: messageResponse,
-                });
+                // // Send Notification to the Receiver
+                // const receiverToken = data.sentBy === "buyer" ? messageResponse.sellerId.firebaseToken : messageResponse.buyerId.firebaseToken;
+                // const receiverTitle = "New Message Received";
+                // const receiverMessage = data.type === 'text' ? data.message : `[${data.type.toUpperCase()}]`;
+                // await sendNotification([receiverToken], receiverTitle, receiverMessage, {
+                //     type: "chat_Notify",
+                //     data: messageResponse,
+                // });
 
                 // Here I Also want to save notification Data in my Database
 
