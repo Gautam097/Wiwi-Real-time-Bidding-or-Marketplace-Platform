@@ -309,47 +309,47 @@ module.exports.setupSocket = async (server, app) => {
                 }
 
                 // Emit real-time message to the receiver
-                if (messageResponse.sellerId && messageResponse.sentBy === "buyer" &&
-                    messageResponse.sellerId?.socketStatus === "yes" && messageResponse.sellerId?.socketId) {
-                    io.sockets.to(messageResponse.sellerId.socketId).emit("newMessage", messageResponse);
+                // if (messageResponse.sellerId && messageResponse.sentBy === "buyer" &&
+                //     messageResponse.sellerId?.socketStatus === "yes" && messageResponse.sellerId?.socketId) {
+                //     io.sockets.to(messageResponse.sellerId.socketId).emit("newMessage", messageResponse);
 
-                    //Notification Send to the Seller for chat optional
-                    if (messageResponse.sellerId.firebaseToken) {
-                        console.log("in sent msg from msgRes in seller firbase token are 318 ===>>>", messageResponse.sellerId.firebaseToken);
-                        const receiverMessage = data.type === 'text' ? data.message : `[${data.type.toUpperCase()}]`;
-                        sendNotification(messageResponse.sellerId.firebaseToken, "New Message Received", receiverMessage, {
-                            type: "New_chat_message",
-                            data: messageResponse
-                        });
-                    }
+                //     //Notification Send to the Seller for chat optional
+                //     if (messageResponse.sellerId.firebaseToken) {
+                //         console.log("in sent msg from msgRes in seller firbase token are 318 ===>>>", messageResponse.sellerId.firebaseToken);
+                //         const receiverMessage = data.type === 'text' ? data.message : `[${data.type.toUpperCase()}]`;
+                //         sendNotification(messageResponse.sellerId.firebaseToken, "New Message Received", receiverMessage, {
+                //             type: "New_chat_message",
+                //             data: messageResponse
+                //         });
+                //     }
 
-                } else if (messageResponse.buyerId && messageResponse.sentBy === "seller" &&
-                    messageResponse.buyerId?.socketStatus === "yes" && messageResponse.buyerId?.socketId) {
-                    io.sockets.to(messageResponse.buyerId.socketId).emit("newMessage", messageResponse);
+                // } else if (messageResponse.buyerId && messageResponse.sentBy === "seller" &&
+                //     messageResponse.buyerId?.socketStatus === "yes" && messageResponse.buyerId?.socketId) {
+                //     io.sockets.to(messageResponse.buyerId.socketId).emit("newMessage", messageResponse);
 
-                    // Notification send to the Buyer for chat optional
-                    if (messageResponse.buyerId.firebaseToken) {
-                        console.log("in sent msg from msgRes in buyer firbase token are 332 ===>>>", messageResponse.buyerId.firebaseToken);
-                        const receiverMessage = data.type === 'text' ? data.message : `[${data.type.toUpperCase()}]`;
-                        sendNotification(messageResponse.buyerId.firebaseToken, "New Message Received", receiverMessage, {
-                            type: "New_chat_message",
-                            data: messageResponse
-                        })
-                    }
-                }
+                //     // Notification send to the Buyer for chat optional
+                //     if (messageResponse.buyerId.firebaseToken) {
+                //         console.log("in sent msg from msgRes in buyer firbase token are 332 ===>>>", messageResponse.buyerId.firebaseToken);
+                //         const receiverMessage = data.type === 'text' ? data.message : `[${data.type.toUpperCase()}]`;
+                //         sendNotification(messageResponse.buyerId.firebaseToken, "New Message Received", receiverMessage, {
+                //             type: "New_chat_message",
+                //             data: messageResponse
+                //         })
+                //     }
+                // }
 
                 // New way to emit and send Notification 9 Dec
                 // Emit real-time message
-                // io.sockets.to(messageResponse.sentBy === "buyer" ? messageResponse.sellerId?.socketId : messageResponse.buyerId.socketId).emit("newMessage", messageResponse);
+                io.sockets.to(messageResponse.sentBy === "buyer" ? messageResponse.sellerId?.socketId : messageResponse.buyerId.socketId).emit("newMessage", messageResponse);
 
-                // // Send Notification to the Receiver
-                // const receiverToken = data.sentBy === "buyer" ? messageResponse.sellerId.firebaseToken : messageResponse.buyerId.firebaseToken;
-                // const receiverTitle = "New Message Received";
-                // const receiverMessage = data.type === 'text' ? data.message : `[${data.type.toUpperCase()}]`;
-                // await sendNotification([receiverToken], receiverTitle, receiverMessage, {
-                //     type: "chat_Notify",
-                //     data: messageResponse,
-                // });
+                // Send Notification to the Receiver
+                const receiverToken = data.sentBy === "buyer" ? messageResponse.sellerId.firebaseToken : messageResponse.buyerId.firebaseToken;
+                const receiverTitle = "New Message Received";
+                const receiverMessage = data.type === 'text' ? data.message : `[${data.type.toUpperCase()}]`;
+                await sendNotification(receiverToken, receiverTitle, receiverMessage, {
+                    type: "chatNotify",
+                    data: messageResponse,
+                });
 
                 // Here I Also want to save notification Data in my Database
 
@@ -407,11 +407,18 @@ module.exports.setupSocket = async (server, app) => {
 
                     if (updatedBid && updatedBid?.receiver?.socketStatus === "yes" && updatedBid?.receiver?.socketId) {
                         io.sockets.to(updatedBid.receiver.socketId).emit("updatedBidIncoming", updatedBid);
-                        console.log("updatedBidIncoming socket emitted to Buyer");
+                        // console.log("updatedBidIncoming socket emitted to Buyer");
+
                     }
                     else {
                         console.log("Something went wrong");
                     }
+
+                    // Notification Send to the Buyer
+                    await sendNotification(updatedBid?.receiver?.firebaseToken, "Updated Bid Received", `A Updated bid of ${data.bidAmount} has been re-placed on your product.`, {
+                        type: "updatedBid",
+                        data: updatedBid
+                    });
 
                     return acknowledgement && acknowledgement({ success: true, bidsData: updatedBid, message: "Bids Updated Succesfully" });
 
@@ -464,14 +471,14 @@ module.exports.setupSocket = async (server, app) => {
                 if (bidData.receiver && bidData?.receiver?.socketStatus === "yes" && bidData?.receiver?.socketId) {
                     io.sockets.to(bidData.receiver.socketId).emit("newBidIncoming", bidData);
                     console.log("newBidIncoming socket emitted to Buyer");
+
                 }
 
-
                 // Send notification to buyer about the new bid
-                // const buyer = await userService.findOne({ _id: product.buyer });
-                // if (buyer && buyer.firebaseToken) {
-                //     await sendBidReceivedNotification(buyer.firebaseToken, bid._id, product, data.bidAmount, product.buyer, req.seller._id);
-                // }
+                await sendNotification(bidData?.receiver?.firebaseToken, "New Bid Received", `A new bid of ${data.bidAmount} has been placed on your product.`, {
+                    type: "placeBid",
+                    data: bidData
+                });
 
                 // Acknowledge the seller that the bid was placed successfully
                 return acknowledgement && acknowledgement({ success: true, bidsData: bid, message: "Bids Placed Succesfully" });
@@ -503,10 +510,16 @@ module.exports.setupSocket = async (server, app) => {
                     }
                 });
 
-                // Emit a real-time update to the seller's socket
+                // Emit a real-time update to the buyer's socket
                 if (bidCancelled && bid.receiver && bid.receiver.socketId && bid.receiver.socketStatus === "yes") {
                     io.sockets.to(bid.receiver.socketId).emit("bidCancelled", bidCancelled); // in frontend side (.emit) will the listener && in backend side (.emit) will be emitter or emit
                 }
+
+                // Notification send Buyer about Bid Cancellation
+                await sendNotification(bid.receiver.firebaseToken, "Bid Cancelled", `A bid of ${bid.bidAmount} has been cancelled by Bidder on your product.`, {
+                    type: "bidCancelled",
+                    data: bidCancelled
+                });
 
                 // Acknowledge the buyer that the bid was rejected successfully
                 return acknowledgement && acknowledgement({ success: true, bidData: bid, message: __("YOUR_BID_HAS_BEEN_CANCELLED") });
@@ -643,18 +656,16 @@ module.exports.setupSocket = async (server, app) => {
                 // Update the bid status to 'rejected'
                 const bidRejected = await bidService.findAndUpdate({ _id: bid._id }, { $set: { status: 'rejected' } });
 
-                // Fetch the seller's details to send the notification
-                // const sellerUser = await userService.findOne({ _id: bid.bidder });
-
-                // if (sellerUser && sellerUser.firebaseToken) {
-                //     // Send the notification to the seller
-                //     await sendBidRejectedNotification(sellerUser.firebaseToken, bid._id, sellerUser._id, bid.receiver._id);
-                // }
-
                 // Emit a real-time update to the seller's socket
                 if (bidRejected && bid.bidder.socketId && bid.bidder.socketStatus === "yes") {
                     io.sockets.to(bid.bidder.socketId).emit("bidRejected", bid);
                 }
+
+                // SendNotification to the BidRejection to Seller :- 
+                await sendNotification(bid.bidder.firebaseToken, "Bid Rejected", `Your bid of Price ${bid.bidAmount} has been rejected.`, {
+                    type: "bidReject",
+                    data: bid
+                });
 
                 // Acknowledge the buyer that the bid was rejected successfully
                 return acknowledgement && acknowledgement({ success: true, bidData: bid, message: __("YOUR_BID_HAS_BEEN_REJECTED") });
@@ -697,6 +708,12 @@ module.exports.setupSocket = async (server, app) => {
                 if (updatedOrder && orderExist.buyer.socketId && orderExist.buyer.socketStatus === 'yes') {
                     io.sockets.to(orderExist.buyer.socketId).emit("orderStatusBySeller", updatedOrder);
                 }
+
+                // SendNotification to the buyer about Order Status Changed :- 
+                await sendNotification(orderExist.buyer.firebaseToken, "Order Status Changed", `Your Order Status has been Changed to ${data.status} `, {
+                    type: "orderStatusUpdateBySeller",
+                    data: updatedOrder
+                });
 
                 // Acknowledge the buyer that the order status was updated successfully
                 return acknowledgement && acknowledgement({ success: true, orderData: updatedOrder, message: __("ORDER_STATUS_UPDATED_SUCCESSFULLY") });
@@ -779,6 +796,12 @@ module.exports.setupSocket = async (server, app) => {
                 if (updatedOrder && orderExist.seller.socketId && orderExist.seller.socketStatus === 'yes') {
                     io.sockets.to(orderExist.seller.socketId).emit("orderStatusByBuyer", updatedOrder);
                 }
+
+                // Send Notification to the Seller
+                await sendNotification(orderExist.seller.firebaseToken, "Order Status Changed", `Your Order Status has been Changed to ${data.status} `, {
+                    type: "orderStatusUpdateBySeller",
+                    data: updatedOrder
+                });
 
                 // Acknowledge success
                 return acknowledgement && acknowledgement({

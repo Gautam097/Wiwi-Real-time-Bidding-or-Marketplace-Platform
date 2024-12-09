@@ -22,11 +22,11 @@ module.exports = {
             })
             .populate({
                 path: 'buyer',
-                select: 'name role profileImage userAddress addressName userLocation socketId socketConnectedAt socketStatus'
+                select: 'name role profileImage userAddress addressName firebaseToken userLocation socketId socketConnectedAt socketStatus'
             })
             .populate({
                 path: 'seller',
-                select: 'name role profileImage userAddress addressName userLocation socketId socketConnectedAt socketStatus'
+                select: 'name role profileImage userAddress addressName firebaseToken userLocation socketId socketConnectedAt socketStatus'
             })
         // .populate({
         //     path: 'paymentMethod',
@@ -83,7 +83,7 @@ module.exports = {
             { $skip: (pageNo - 1) * pageSize },
             { $limit: parseInt(pageSize) }
         ]);
-    },    
+    },
     aggregateList: async (obj, sortByField, sortOrder, pageNo, pageSize) => {
         return await orderModel.aggregate([
             {

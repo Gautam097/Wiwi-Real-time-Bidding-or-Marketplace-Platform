@@ -14,6 +14,7 @@ const sellerSubscriptionService = require('../../admin/services/sellerSubscripti
 const subscriptionPlanService = require('../../admin/services/subscriptionPlan.js');
 const moment = require('moment');
 const { getPaymentIntentChargeId, getSubscriptionChargeId } = require('../../../lib/stripe.js');
+const { sendNotification, sendNotificationToAll } = require('../../../lib/notification.js');
 
 exports.proceedToCheckout = async (req, res) => {
     try {
@@ -326,6 +327,11 @@ exports.webhookForPay = async (req, res) => {
                                     } else {
                                         console.warn(`Bidder for bid ID ${bid._id} does not have a valid socketId.`);
                                     }
+
+                                    // Notification to the all bidder those bids are not Accepted
+                                    const tokens = notAcceptedBids.map(bid => bid.bidder.firebaseToken).filter(token => token);
+                                    await sendNotificationToAll(tokens, "Bid Not Accepted", `Your bid has not been accepted for $${bid.bidAmount}.`);
+
                                 })
                             );
                         }
@@ -337,6 +343,12 @@ exports.webhookForPay = async (req, res) => {
                             bidId: bid._id,
                             orderId: order.orderID
                         });
+
+                        // Send Notification to the Seller regarding your Bid has Been Accepted
+                        await sendNotification(seller.firebaseToken, "Bid Accepted", `your Bid has been Accepted for Amount $${bid.bidAmount}`, {
+                            type: "bidAccepted",
+                            data: bidStatusUpdated
+                        })
 
                         // Update product availability and notify the seller
                         await productService.findAndUpdate(
