@@ -353,13 +353,13 @@ module.exports.setupSocket = async (server, app) => {
                     data: messageResponse,
                 });
 
-                const senderHasActiveSocket = data.sentBy === "buyer" ? messageResponse.buyerId?.socketId : messageResponse.sellerId?.socketId;
+                const senderHasActiveSocket = data.sentBy === "buyer" ? messageResponse.sellerId?.socketId : messageResponse.buyerId?.socketId;
 
                 console.log("Buyer Socket ID:", messageResponse.buyerId?.socketId);
                 console.log("Buyer Socket Status:", messageResponse.buyerId?.socketStatus);
                 console.log("Seller Socket ID:", messageResponse.sellerId?.socketId);
                 console.log("Seller Socket Status:", messageResponse.sellerId?.socketStatus);
-                console.log("Sender Has Active Socket:", senderHasActiveSocket);
+                console.log("Sender Has Active Socket ======>>>>>>:", senderHasActiveSocket);
 
                 // Only send notification if the sender does NOT have an active socket
                 if (!senderHasActiveSocket) {
