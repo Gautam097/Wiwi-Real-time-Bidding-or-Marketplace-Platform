@@ -332,6 +332,8 @@ exports.webhookForPay = async (req, res) => {
                                     const tokens = notAcceptedBids.map(bid => bid.bidder.firebaseToken).filter(token => token);
                                     await sendNotificationToAll(tokens, "Bid Not Accepted", `Your bid has not been accepted for $${bid.bidAmount}.`);
 
+                                    // Here I have to save Notification Data in Database
+
                                 })
                             );
                         }
@@ -349,6 +351,8 @@ exports.webhookForPay = async (req, res) => {
                             type: "bidAccepted",
                             data: bidStatusUpdated
                         })
+
+                        // Here I have to save Notification data in database
 
                         // Update product availability and notify the seller
                         await productService.findAndUpdate(

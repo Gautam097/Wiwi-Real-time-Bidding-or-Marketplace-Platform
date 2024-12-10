@@ -10,6 +10,36 @@ const mongoose = require('mongoose');
 const Crypto = require('crypto');
 const moment = require('moment');
 
+exports.subscriptionBillingPortal = async (req, res) => {
+    try {
+        const seller = req.seller;
+        // Check if the current plan exists and is active
+        const currentPlan = await sellerSubscriptioService.findOne({ _id: seller.currentPlan });
+        if (!currentPlan) {
+            return utils.sendErrorResponse({ message: __("PLAN_NOT_FOUND"), data: {} }, res);
+        }
+        if (currentPlan.status !== "active") {
+            return utils.sendErrorResponse({ message: __("PLAN_EXPIRED_OR_CANCELLED"), data: {} }, res);
+        }
+
+        // Upgrade the subscription
+        const response = await STRIPE.getBillingPortal(currentPlan.stripeSubscriptionId);
+
+        if (response) {
+            return utils.sendSuccessResponse({ message: __("LINK_GENERATED_FOR_UPGRADE"), data: response }, res);
+        }
+        else {
+            return utils.sendErrorResponse({ message: __("PLAN_UPGRADATION_ERROR") }, res);
+        }
+
+    }
+    catch (error) {
+        logger.error(req.logAction, "Subscription Upgrade using Billing Portal error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
+        error.error_description = "SUBSCRIPTION_PLAN controller";
+        return utils.sendErrorResponse(error, res);
+    }
+}
+
 exports.add = async (req, res) => {
     try {
         let data = req.body;

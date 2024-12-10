@@ -33,6 +33,35 @@ const list = (req, res, next) => {
     }
 };
 
+const markAsRead = (req, res, next) => {
+    req.logAction = {
+        uuid: req.uuid,
+        apiModule: "notification",
+        apiHandler: "markAsRead"
+    };
+    try {
+        logger.info(req.logAction, { REQUEST_BODY: req.body, PATH_PARAMS: req.params });
+
+        const schema = Joi.object().keys({
+            _id: Joi.string().required(),
+            read: Joi.boolean().optional().valid(true, false),
+        })
+
+        req.body._id = req.params._id;
+        let validFields = validateSchema(req.body, schema);
+
+        if (validFields) {
+            return next();
+        };
+
+    }
+    catch (error) {
+        logger.error(req.logAction, "Notification Update Mark as Read validation Error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
+        return utils.sendErrorResponse({ message: __(error) }, res);
+    }
+}
+
 module.exports = {
-    list
+    list,
+    markAsRead
 };

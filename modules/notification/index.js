@@ -6,5 +6,6 @@ const notificationValidators = require('./validators/notification');
 const notificationControllers = require('./controllers/notification');
 
 router.post('/list', authenticate, notificationValidators.list, notificationControllers.list);
+router.put('/markAsRead', authenticate, notificationValidators.markAsRead, notificationControllers.markAsRead);
 
 module.exports = router;

@@ -14,6 +14,8 @@ exports.list = async (req, res) => {
 
         let obj = {};
 
+        obj.user = req.user._id;
+
         if (data.fieldName && data.fieldValue) {
             obj[data.fieldName] = { $regex: data.fieldValue || '', $options: 'i' };
         }
@@ -48,3 +50,24 @@ exports.list = async (req, res) => {
         return utils.sendErrorResponse(error, res);
     }
 };
+
+exports.markAsRead = async (req, res) => {
+    try {
+        let notificationExist = await service.findOne({ _id: req.params._id });
+
+        if (!notificationExist) {
+            return utils.sendErrorResponse({ message: __("NOTIFICATION_DOES_NOT_EXIST") }, res);
+        }
+
+        let updateNotification = await service.findAndUpdate({ _id: notificationExist._id }, {
+            read: true,
+        });
+
+        return utils.sendSuccessResponse({ message: __("NOTIFICATION_UPDATED_SUCCESSFULLY"), data: updateNotification }, res);
+    }
+    catch (error) {
+        logger.error(req.logAction, "Notification Update MarkAsRead error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
+        error.error_description = "Notification controller";
+        return utils.sendErrorResponse(error, res);
+    }
+}
