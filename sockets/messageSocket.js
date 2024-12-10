@@ -347,22 +347,31 @@ module.exports.setupSocket = async (server, app) => {
                 const receiverToken = data.sentBy === "buyer" ? messageResponse.sellerId.firebaseToken : messageResponse.buyerId.firebaseToken;
                 const receiverTitle = "New Message Received";
                 const receiverMessage = data.type === 'text' ? data.message : `[${data.type.toUpperCase()}]`;
-                await sendNotification(receiverToken, receiverTitle, receiverMessage, {
-                    type: "chatNotify",
-                    data: messageResponse,
-                });
 
-                // Here I have to save notification Data in my Database
-                let notificationCreated = await notificationService.createOne({
-                    user: data.sentBy === "buyer" ? messageResponse.sellerId : messageResponse.buyerId,
-                    title: receiverTitle,
-                    message: receiverMessage,
-                    type: 'chatNotify',
-                    product: data.productId,
-                    sender: data.sentBy === "buyer" ? messageResponse.buyerId : messageResponse.sellerId
-                });
+                const senderHasActiveSocket =
+                    data.sentBy === "buyer"
+                        ? messageResponse.buyerId?.socketId && messageResponse.buyerId?.socketStatus === "yes"
+                        : messageResponse.sellerId?.socketId && messageResponse.sellerId?.socketStatus === "yes";
 
-                console.log("Notification Created ======>>>>", notificationCreated);
+                // Only send notification if the sender does NOT have an active socket
+                if (!senderHasActiveSocket) {
+                    await sendNotification(receiverToken, receiverTitle, receiverMessage, {
+                        type: "chatNotify",
+                        data: messageResponse,
+                    });
+
+                    // Save notification data in the database
+                    let notificationCreated = await notificationService.createOne({
+                        user: data.sentBy === "buyer" ? messageResponse.sellerId : messageResponse.buyerId,
+                        title: receiverTitle,
+                        message: receiverMessage,
+                        type: 'chatNotify',
+                        product: data.productId,
+                        sender: data.sentBy === "buyer" ? messageResponse.buyerId : messageResponse.sellerId
+                    });
+
+                    console.log("Notification Created ======>>>>", notificationCreated);
+                }
 
             } catch (error) {
                 console.error("Error in sendMessage socket: ", error);
