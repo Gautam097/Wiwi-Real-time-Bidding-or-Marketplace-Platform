@@ -75,6 +75,8 @@ module.exports = {
                     message: 1,
                     read: 1,
                     type: 1,
+                    createdAt: 1,
+                    updatedAt: 1,
                     receiver: {
                         _id: 1,
                         name: 1,

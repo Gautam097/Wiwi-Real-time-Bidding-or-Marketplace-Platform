@@ -387,6 +387,7 @@ exports.webhookForPay = async (req, res) => {
                             type: 'bidAccepted',
                             product: product._id,
                             sender: buyer._id,
+                            orderId: order._id,
                         });
 
                         console.log("Notification Data created in Accepted Bid in Webhooks ====>>>", notificationCreated);

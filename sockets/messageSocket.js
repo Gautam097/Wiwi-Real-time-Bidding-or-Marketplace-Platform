@@ -772,6 +772,7 @@ module.exports.setupSocket = async (server, app) => {
                     type: 'orderStatusUpdateBySeller',
                     product: orderExist.product._id,
                     sender: orderExist.seller._id,
+                    orderId: orderExist._id,
                 });
 
                 console.log("Notification Data created in order Status updated by Seller ====>>>", notificationCreated);
@@ -872,6 +873,7 @@ module.exports.setupSocket = async (server, app) => {
                     type: 'orderStatusUpdateBySeller',
                     product: orderExist.product._id,
                     sender: orderExist.buyer._id,
+                    orderId: orderExist._id,
                 });
 
                 console.log("Notification Data created in order Status updated by Buyer ====>>>", notificationCreated);
@@ -884,7 +886,6 @@ module.exports.setupSocket = async (server, app) => {
 
             } catch (error) {
                 console.error("Error in update order status by Buyer:", error);
-
                 // Respond with a user-friendly error message
                 return acknowledgement && acknowledgement({
                     error: __("ERROR_UPDATING_ORDER_STATUS")

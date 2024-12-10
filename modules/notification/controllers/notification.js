@@ -7,10 +7,10 @@ exports.list = async (req, res) => {
     try {
         let data = req.body;
 
-        var pageSize = data.limit || 10;
-        var sortByField = data.orderBy || "createdAt";
-        var sortOrder = data.order || -1;
-        var pageNo = data.pageNo || 1;
+        let pageSize = data.limit || 10;
+        let sortByField = data.orderBy || "createdAt";
+        let sortOrder = data.order || -1;
+        let pageNo = data.pageNo || 1;
 
         let obj = {};
 
