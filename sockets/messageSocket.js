@@ -359,7 +359,7 @@ module.exports.setupSocket = async (server, app) => {
                     message: receiverMessage,
                     type: 'chatNotify',
                     product: data.productId,
-                    sender: data.sendBy === "buyer" ? messageResponse.buyerId : messageResponse.sellerId
+                    sender: data.sentBy === "buyer" ? messageResponse.buyerId : messageResponse.sellerId
                 });
 
                 console.log("Notification Created ======>>>>", notificationCreated);
