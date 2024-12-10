@@ -715,12 +715,24 @@ module.exports.setupSocket = async (server, app) => {
                 }
 
                 // SendNotification to the BidRejection to Seller :- 
-                await sendNotification(bid.bidder.firebaseToken, "Bid Rejected", `Your bid of Price ${bid.bidAmount} has been rejected.`, {
+                let notification = await sendNotification(bid.bidder.firebaseToken, "Bid Rejected", `Your bid of Price ${bid.bidAmount} has been rejected.`, {
                     type: "bidReject",
                     data: bid
                 });
 
                 // Here I have to save Notification Data in Database
+                if (notification) {
+                    let notificationCreated = await notificationService.createOne({
+                        user: bid.bidder._id,
+                        title: "Bid Rejected",
+                        message: `Your bid of Price ${bid.bidAmount} has been rejected.`,
+                        type: 'bidReject',
+                        product: bid.product._id,
+                        sender: bid.receiver._id,
+                    })
+
+                    console.log("Notification Data Created in bidReject ====>>>", notificationCreated);
+                }
 
 
                 // Acknowledge the buyer that the bid was rejected successfully
@@ -766,13 +778,24 @@ module.exports.setupSocket = async (server, app) => {
                 }
 
                 // SendNotification to the buyer about Order Status Changed :- 
-                await sendNotification(orderExist.buyer.firebaseToken, "Order Status Changed", `Your Order Status has been Changed to ${data.status} `, {
+                let notification = await sendNotification(orderExist.buyer.firebaseToken, "Order Status Changed", `Your Order Status has been Changed to ${data.status} `, {
                     type: "orderStatusUpdateBySeller",
                     data: updatedOrder
                 });
 
                 // Here I have to save Notification data in Database 
+                if (notification) {
+                    let notificationCreated = await notificationService.createOne({
+                        user: orderExist.buyer._id,
+                        title: "Order Status Changed",
+                        message: `Your Order Status has been Changed to ${data.status} `,
+                        type: 'orderStatusUpdateBySeller',
+                        product: orderExist.product._id,
+                        sender: orderExist.seller._id,
+                    });
 
+                    console.log("Notification Data created in order Status updated by Seller ====>>>", notificationCreated);
+                }
 
                 // Acknowledge the buyer that the order status was updated successfully
                 return acknowledgement && acknowledgement({ success: true, orderData: updatedOrder, message: __("ORDER_STATUS_UPDATED_SUCCESSFULLY") });
@@ -857,12 +880,24 @@ module.exports.setupSocket = async (server, app) => {
                 }
 
                 // Send Notification to the Seller
-                await sendNotification(orderExist.seller.firebaseToken, "Order Status Changed", `Your Order Status has been Changed to ${data.status} `, {
+                let notification = await sendNotification(orderExist.seller.firebaseToken, "Order Status Changed", `Your Order Status has been Changed to ${data.status} `, {
                     type: "orderStatusUpdateBySeller",
                     data: updatedOrder
                 });
 
-                // Here I have to save Notification data in Database
+                // Here I have to save Notification data in Database 
+                if (notification) {
+                    let notificationCreated = await notificationService.createOne({
+                        user: orderExist.seller._id,
+                        title: "Order Status Changed",
+                        message: `Your Order Status has been Changed to ${data.status} `,
+                        type: 'orderStatusUpdateBySeller',
+                        product: orderExist.product._id,
+                        sender: orderExist.buyer._id,
+                    });
+
+                    console.log("Notification Data created in order Status updated by Buyer ====>>>", notificationCreated);
+                }
 
 
                 // Acknowledge success

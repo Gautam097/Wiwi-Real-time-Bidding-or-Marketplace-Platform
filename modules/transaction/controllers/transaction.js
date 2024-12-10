@@ -6,6 +6,7 @@ const userService = require('../../users/services/user');
 const bidService = require('../../bids/services/bids');
 const productService = require('../../products/services/product');
 const walletService = require('../../transaction/services/wallet');
+const notificationService = require('../../notification/services/notification.js');
 const logger = require('../../../config/logger');
 const STRIPE = require('../../../lib/stripe');
 const Crypto = require('crypto');
@@ -317,23 +318,51 @@ exports.webhookForPay = async (req, res) => {
                             console.log("not Accepted bids ===>>>>>", notAcceptedBids);
                             // Update the status of 'sent' bids to 'not_accepted'
                             await Promise.all(
-                                notAcceptedBids.map(async bid => {
-                                    await bidService.findAndUpdate({ _id: bid._id }, { $set: { status: 'not_accepted' } });
+                                notAcceptedBids.map(async (bid) => {
+                                    try {
+                                        // Update the status of the bid to 'not_accepted'
+                                        await bidService.findAndUpdate({ _id: bid._id }, { $set: { status: 'not_accepted' } });
 
-                                    // Emit a message to the bidder about the status change
-                                    if (bid.bidder?.socketId) {
-                                        io.to(bid.bidder.socketId).emit("bidNotAccepted", "Your bid was not accepted.");
-                                        console.log(`Message sent to bidder: ${bid.bidder.name} (${bid.bidder.socketId})`);
-                                    } else {
-                                        console.warn(`Bidder for bid ID ${bid._id} does not have a valid socketId.`);
+                                        // Emit a message to the bidder about the status change
+                                        if (bid.bidder?.socketId) {
+                                            io.to(bid.bidder.socketId).emit("bidNotAccepted", "Your bid was not accepted.");
+                                            console.log(`Message sent to bidder: ${bid.bidder.name} (${bid.bidder.socketId})`);
+                                        } else {
+                                            console.warn(`Bidder for bid ID ${bid._id} does not have a valid socketId.`);
+                                        }
+
+                                        // Prepare notification tokens for bidders
+                                        const tokens = bid.bidder?.firebaseToken ? [bid.bidder.firebaseToken] : [];
+                                        if (tokens.length > 0) {
+                                            // Send notification to bidders
+                                            const notificationSent = await sendNotificationToAll(
+                                                tokens,
+                                                "Bid Not Accepted",
+                                                `Your bid has not been accepted for $${bid.bidAmount}.`
+                                            );
+
+                                            // If the notification was sent successfully, save it in the database
+                                            if (notificationSent) {
+                                                const notificationCreated = await notificationService.createOne({
+                                                    user: bid.bidder._id,
+                                                    title: "Bid Not Accepted",
+                                                    message: `Your bid has not been accepted for $${bid.bidAmount}.`,
+                                                    type: 'bidNotAccepted',
+                                                    product: bid.product._id,
+                                                    sender: buyer._id, // Assuming the sender is the buyer
+                                                });
+
+                                                console.log(
+                                                    "Notification Data created in Not Accepted bid in Webhook Map ====>>>",
+                                                    notificationCreated
+                                                );
+                                            }
+                                        } else {
+                                            console.warn(`No valid Firebase token found for bidder ID: ${bid.bidder._id}`);
+                                        }
+                                    } catch (error) {
+                                        console.error(`Error handling bid ID ${bid._id}:`, error);
                                     }
-
-                                    // Notification to the all bidder those bids are not Accepted
-                                    const tokens = notAcceptedBids.map(bid => bid.bidder.firebaseToken).filter(token => token);
-                                    await sendNotificationToAll(tokens, "Bid Not Accepted", `Your bid has not been accepted for $${bid.bidAmount}.`);
-
-                                    // Here I have to save Notification Data in Database
-
                                 })
                             );
                         }
@@ -347,12 +376,24 @@ exports.webhookForPay = async (req, res) => {
                         });
 
                         // Send Notification to the Seller regarding your Bid has Been Accepted
-                        await sendNotification(seller.firebaseToken, "Bid Accepted", `your Bid has been Accepted for Amount $${bid.bidAmount}`, {
+                        let notification = await sendNotification(seller.firebaseToken, "Bid Accepted", `your Bid has been Accepted for Amount $${bid.bidAmount}`, {
                             type: "bidAccepted",
                             data: bidStatusUpdated
                         })
 
-                        // Here I have to save Notification data in database
+                        // Here I have to save Notification data in Database 
+                        if (notification) {
+                            let notificationCreated = await notificationService.createOne({
+                                user: seller._id,
+                                title: "Bid Accepted",
+                                message: `your Bid has been Accepted for Amount $${bid.bidAmount}`,
+                                type: 'bidAccepted',
+                                product: product._id,
+                                sender: buyer._id,
+                            });
+
+                            console.log("Notification Data created in Accepted Bid in Webhooks ====>>>", notificationCreated);
+                        }
 
                         // Update product availability and notify the seller
                         await productService.findAndUpdate(
