@@ -8,6 +8,7 @@ const notificationSchema = mongoose.Schema(
         read: { type: Boolean, default: false },
         type: { type: String, enum: ['bidCancelled', 'updatedBid', 'chatNotify', 'bidReject', 'orderStatusUpdateBySeller', 'orderStatusUpdateBySeller', 'bidAccepted', 'bidNotAccepted'], default: null },
         product: { type: mongoose.Schema.Types.ObjectId, ref: 'product' },
+        orderId: { type: mongoose.Schema.Types.ObjectId, ref: 'order' },
         sender: { type: mongoose.Schema.Types.ObjectId, ref: 'user' },
     },
     {

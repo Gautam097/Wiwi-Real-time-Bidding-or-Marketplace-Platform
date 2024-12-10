@@ -335,28 +335,26 @@ exports.webhookForPay = async (req, res) => {
                                         const tokens = bid.bidder?.firebaseToken ? [bid.bidder.firebaseToken] : [];
                                         if (tokens.length > 0) {
                                             // Send notification to bidders
-                                            const notificationSent = await sendNotificationToAll(
+                                            await sendNotificationToAll(
                                                 tokens,
                                                 "Bid Not Accepted",
                                                 `Your bid has not been accepted for $${bid.bidAmount}.`
                                             );
 
                                             // If the notification was sent successfully, save it in the database
-                                            if (notificationSent) {
-                                                const notificationCreated = await notificationService.createOne({
-                                                    user: bid.bidder._id,
-                                                    title: "Bid Not Accepted",
-                                                    message: `Your bid has not been accepted for $${bid.bidAmount}.`,
-                                                    type: 'bidNotAccepted',
-                                                    product: bid.product._id,
-                                                    sender: buyer._id, // Assuming the sender is the buyer
-                                                });
+                                            const notificationCreated = await notificationService.createOne({
+                                                user: bid.bidder._id,
+                                                title: "Bid Not Accepted",
+                                                message: `Your bid has not been accepted for $${bid.bidAmount}.`,
+                                                type: 'bidNotAccepted',
+                                                product: bid.product._id,
+                                                sender: buyer._id, // Assuming the sender is the buyer
+                                            });
 
-                                                console.log(
-                                                    "Notification Data created in Not Accepted bid in Webhook Map ====>>>",
-                                                    notificationCreated
-                                                );
-                                            }
+                                            console.log(
+                                                "Notification Data created in Not Accepted bid in Webhook Map ====>>>",
+                                                notificationCreated
+                                            );
                                         } else {
                                             console.warn(`No valid Firebase token found for bidder ID: ${bid.bidder._id}`);
                                         }
@@ -376,25 +374,22 @@ exports.webhookForPay = async (req, res) => {
                         });
 
                         // Send Notification to the Seller regarding your Bid has Been Accepted
-                        let notification = await sendNotification(seller.firebaseToken, "Bid Accepted", `your Bid has been Accepted for Amount $${bid.bidAmount}`, {
+                        await sendNotification(seller.firebaseToken, "Bid Accepted", `your Bid has been Accepted for Amount $${bid.bidAmount}`, {
                             type: "bidAccepted",
                             data: bidStatusUpdated
                         })
 
                         // Here I have to save Notification data in Database 
-                        if (notification) {
-                            let notificationCreated = await notificationService.createOne({
-                                user: seller._id,
-                                title: "Bid Accepted",
-                                message: `your Bid has been Accepted for Amount $${bid.bidAmount}`,
-                                type: 'bidAccepted',
-                                product: product._id,
-                                sender: buyer._id,
-                            });
+                        let notificationCreated = await notificationService.createOne({
+                            user: seller._id,
+                            title: "Bid Accepted",
+                            message: `your Bid has been Accepted for Amount $${bid.bidAmount}`,
+                            type: 'bidAccepted',
+                            product: product._id,
+                            sender: buyer._id,
+                        });
 
-                            console.log("Notification Data created in Accepted Bid in Webhooks ====>>>", notificationCreated);
-                        }
-
+                        console.log("Notification Data created in Accepted Bid in Webhooks ====>>>", notificationCreated);
                         // Update product availability and notify the seller
                         await productService.findAndUpdate(
                             { _id: product._id },

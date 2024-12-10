@@ -425,29 +425,25 @@ module.exports.setupSocket = async (server, app) => {
                     }
 
                     // Notification Send to the Buyer
-                    let notification = await sendNotification(updatedBid?.receiver?.firebaseToken, "Updated Bid Received", `A Updated bid of ${data.bidAmount} has been re-placed on your product.`, {
+                    await sendNotification(updatedBid?.receiver?.firebaseToken, "Updated Bid Received", `A Updated bid of ${data.bidAmount} has been re-placed on your product.`, {
                         type: "updatedBid",
                         data: updatedBid
                     });
 
                     // Here I have to Save Notification Data in my Database
-                    if (notification) {
-                        let notificationCreated = await notificationService.createOne({
-                            user: updatedBid.receiver._id,
-                            title: "Updated Bid Received",
-                            message: `A Updated bid of ${data.bidAmount} has been re-placed on your product.`,
-                            type: 'updatedBid',
-                            product: data.productId,
-                            sender: data.sellerId
-                        })
-
-                        console.log("Notification Data created for Seller Place Bids ====>>>", notificationCreated);
-                    }
+                    let notificationCreated = await notificationService.createOne({
+                        user: updatedBid.receiver._id,
+                        title: "Updated Bid Received",
+                        message: `A Updated bid of ${data.bidAmount} has been re-placed on your product.`,
+                        type: 'updatedBid',
+                        product: data.productId,
+                        sender: data.sellerId
+                    });
+                    console.log("Notification Data created for Seller Place Bids ====>>>", notificationCreated);
 
                     return acknowledgement && acknowledgement({ success: true, bidsData: updatedBid, message: "Bids Updated Succesfully" });
 
                 }
-
                 // Place a new bid
                 let bid = await bidService.findOne({
                     product: data.productId,
@@ -499,25 +495,21 @@ module.exports.setupSocket = async (server, app) => {
                 }
 
                 // Send notification to buyer about the new bid
-                let notification = await sendNotification(bidData?.receiver?.firebaseToken, "New Bid Received", `A new bid of ${data.bidAmount} has been placed on your product.`, {
+                await sendNotification(bidData?.receiver?.firebaseToken, "New Bid Received", `A new bid of ${data.bidAmount} has been placed on your product.`, {
                     type: "placeBid",
                     data: bidData
                 });
 
                 // Here I have to save Notification Data in Database
-                if (notification) {
-                    let notificationCreated = await notificationService.createOne({
-                        user: bidData.receiver._id,
-                        title: "New Bid Received",
-                        message: `A new bid of ${data.bidAmount} has been placed on your product.`,
-                        type: 'placeBid',
-                        product: data.productId,
-                        sender: data.sellerId
-                    })
-
-                    console.log("Notification Create for New Bid Received =====>>>", notificationCreated);
-                }
-
+                let notificationCreated = await notificationService.createOne({
+                    user: bidData.receiver._id,
+                    title: "New Bid Received",
+                    message: `A new bid of ${data.bidAmount} has been placed on your product.`,
+                    type: 'placeBid',
+                    product: data.productId,
+                    sender: data.sellerId
+                });
+                console.log("Notification Create for New Bid Received =====>>>", notificationCreated);
                 // Acknowledge the seller that the bid was placed successfully
                 return acknowledgement && acknowledgement({ success: true, bidsData: bid, message: "Bids Placed Succesfully" });
             }
@@ -554,23 +546,21 @@ module.exports.setupSocket = async (server, app) => {
                 }
 
                 // Notification send Buyer about Bid Cancellation
-                let notification = await sendNotification(bid.receiver.firebaseToken, "Bid Cancelled", `A bid of ${bid.bidAmount} has been cancelled by Bidder on your product.`, {
+                await sendNotification(bid.receiver.firebaseToken, "Bid Cancelled", `A bid of ${bid.bidAmount} has been cancelled by Bidder on your product.`, {
                     type: "bidCancelled",
                     data: bidCancelled
                 });
 
                 // Here I have to Save Notification Data in Database
-                if (notification) {
-                    let notificationCreated = await notificationService.createOne({
-                        user: bid.receiver._id,
-                        title: "Bid Cancelled",
-                        message: `A new bid of ${data.bidAmount} has been placed on your product.`,
-                        type: 'bidCancelled',
-                        product: bid.product._id,
-                        sender: bid.bidder._id,
-                    });
-                    console.log("Notification Data Created for bidCancelled =====>>>>", notificationCreated);
-                }
+                let notificationCreated = await notificationService.createOne({
+                    user: bid.receiver._id,
+                    title: "Bid Cancelled",
+                    message: `A new bid of ${data.bidAmount} has been placed on your product.`,
+                    type: 'bidCancelled',
+                    product: bid.product._id,
+                    sender: bid.bidder._id,
+                });
+                console.log("Notification Data Created for bidCancelled =====>>>>", notificationCreated);
 
                 // Acknowledge the buyer that the bid was rejected successfully
                 return acknowledgement && acknowledgement({ success: true, bidData: bid, message: __("YOUR_BID_HAS_BEEN_CANCELLED") });
@@ -713,26 +703,21 @@ module.exports.setupSocket = async (server, app) => {
                 }
 
                 // SendNotification to the BidRejection to Seller :- 
-                let notification = await sendNotification(bid.bidder.firebaseToken, "Bid Rejected", `Your bid of Price ${bid.bidAmount} has been rejected.`, {
+                await sendNotification(bid.bidder.firebaseToken, "Bid Rejected", `Your bid of Price ${bid.bidAmount} has been rejected.`, {
                     type: "bidReject",
                     data: bid
                 });
 
                 // Here I have to save Notification Data in Database
-                if (notification) {
-                    let notificationCreated = await notificationService.createOne({
-                        user: bid.bidder._id,
-                        title: "Bid Rejected",
-                        message: `Your bid of Price ${bid.bidAmount} has been rejected.`,
-                        type: 'bidReject',
-                        product: bid.product._id,
-                        sender: bid.receiver._id,
-                    })
-
-                    console.log("Notification Data Created in bidReject ====>>>", notificationCreated);
-                }
-
-
+                let notificationCreated = await notificationService.createOne({
+                    user: bid.bidder._id,
+                    title: "Bid Rejected",
+                    message: `Your bid of Price ${bid.bidAmount} has been rejected.`,
+                    type: 'bidReject',
+                    product: bid.product._id,
+                    sender: bid.receiver._id,
+                });
+                console.log("Notification Data Created in bidReject ====>>>", notificationCreated);
                 // Acknowledge the buyer that the bid was rejected successfully
                 return acknowledgement && acknowledgement({ success: true, bidData: bid, message: __("YOUR_BID_HAS_BEEN_REJECTED") });
 
@@ -744,10 +729,8 @@ module.exports.setupSocket = async (server, app) => {
 
         socket.on('updateOrderStatusBySeller', async function (data, acknowledgement) {
             try {
-
                 const orderExist = await orderService.findOneWithDetails({ _id: data.orderId });
-
-                console.log("our existed order is ", orderExist);
+                // console.log("our existed order is ", orderExist);
 
                 if (!orderExist) {
                     return acknowledgement && acknowledgement({ error: __("ORDER_NOT_FOUND") });
@@ -776,24 +759,22 @@ module.exports.setupSocket = async (server, app) => {
                 }
 
                 // SendNotification to the buyer about Order Status Changed :- 
-                let notification = await sendNotification(orderExist.buyer.firebaseToken, "Order Status Changed", `Your Order Status has been Changed to ${data.status} `, {
+                await sendNotification(orderExist.buyer.firebaseToken, "Order Status Changed", `Your Order Status has been Changed to ${data.status} `, {
                     type: "orderStatusUpdateBySeller",
                     data: updatedOrder
                 });
 
-                // Here I have to save Notification data in Database 
-                if (notification) {
-                    let notificationCreated = await notificationService.createOne({
-                        user: orderExist.buyer._id,
-                        title: "Order Status Changed",
-                        message: `Your Order Status has been Changed to ${data.status} `,
-                        type: 'orderStatusUpdateBySeller',
-                        product: orderExist.product._id,
-                        sender: orderExist.seller._id,
-                    });
+                // Here I have to save Notification data in Database
+                let notificationCreated = await notificationService.createOne({
+                    user: orderExist.buyer._id,
+                    title: "Order Status Changed",
+                    message: `Your Order Status has been Changed to ${data.status} `,
+                    type: 'orderStatusUpdateBySeller',
+                    product: orderExist.product._id,
+                    sender: orderExist.seller._id,
+                });
 
-                    console.log("Notification Data created in order Status updated by Seller ====>>>", notificationCreated);
-                }
+                console.log("Notification Data created in order Status updated by Seller ====>>>", notificationCreated);
 
                 // Acknowledge the buyer that the order status was updated successfully
                 return acknowledgement && acknowledgement({ success: true, orderData: updatedOrder, message: __("ORDER_STATUS_UPDATED_SUCCESSFULLY") });
@@ -878,26 +859,22 @@ module.exports.setupSocket = async (server, app) => {
                 }
 
                 // Send Notification to the Seller
-                let notification = await sendNotification(orderExist.seller.firebaseToken, "Order Status Changed", `Your Order Status has been Changed to ${data.status} `, {
+                await sendNotification(orderExist.seller.firebaseToken, "Order Status Changed", `Your Order Status has been Changed to ${data.status} `, {
                     type: "orderStatusUpdateBySeller",
                     data: updatedOrder
                 });
 
-                // Here I have to save Notification data in Database 
-                if (notification) {
-                    let notificationCreated = await notificationService.createOne({
-                        user: orderExist.seller._id,
-                        title: "Order Status Changed",
-                        message: `Your Order Status has been Changed to ${data.status} `,
-                        type: 'orderStatusUpdateBySeller',
-                        product: orderExist.product._id,
-                        sender: orderExist.buyer._id,
-                    });
+                // Here I have to save Notification data in Database
+                let notificationCreated = await notificationService.createOne({
+                    user: orderExist.seller._id,
+                    title: "Order Status Changed",
+                    message: `Your Order Status has been Changed to ${data.status} `,
+                    type: 'orderStatusUpdateBySeller',
+                    product: orderExist.product._id,
+                    sender: orderExist.buyer._id,
+                });
 
-                    console.log("Notification Data created in order Status updated by Buyer ====>>>", notificationCreated);
-                }
-
-
+                console.log("Notification Data created in order Status updated by Buyer ====>>>", notificationCreated);
                 // Acknowledge success
                 return acknowledgement && acknowledgement({
                     success: true,
