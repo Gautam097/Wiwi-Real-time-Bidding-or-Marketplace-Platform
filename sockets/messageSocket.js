@@ -348,10 +348,7 @@ module.exports.setupSocket = async (server, app) => {
                 const receiverTitle = "New Message Received";
                 const receiverMessage = data.type === 'text' ? data.message : `[${data.type.toUpperCase()}]`;
 
-                const senderHasActiveSocket =
-                    data.sentBy === "buyer"
-                        ? messageResponse.buyerId?.socketId && messageResponse.buyerId?.socketStatus === "yes"
-                        : messageResponse.sellerId?.socketId && messageResponse.sellerId?.socketStatus === "yes";
+                const senderHasActiveSocket = data.sentBy === "buyer" ? messageResponse.buyerId?.socketId : messageResponse.sellerId?.socketId;
 
                 console.log("Buyer Socket ID:", messageResponse.buyerId?.socketId);
                 console.log("Buyer Socket Status:", messageResponse.buyerId?.socketStatus);
@@ -911,12 +908,12 @@ module.exports.setupSocket = async (server, app) => {
 
         socket.on('disconnect', async (reason) => {
             console.log("socket Disconnected", socket.id);
-            await userService.findAndUpdate({
+            await userService.updateById({
                 socketId: socket.id
             }, {
                 socketId: null,
                 socketConnectedAt: null,
-                socketStatus: false
+                socketStatus: "no"
             });
         });
     });
