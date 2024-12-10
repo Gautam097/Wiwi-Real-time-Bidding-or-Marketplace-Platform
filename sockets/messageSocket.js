@@ -353,8 +353,14 @@ module.exports.setupSocket = async (server, app) => {
                         ? messageResponse.buyerId?.socketId && messageResponse.buyerId?.socketStatus === "yes"
                         : messageResponse.sellerId?.socketId && messageResponse.sellerId?.socketStatus === "yes";
 
+                console.log("Buyer Socket ID:", messageResponse.buyerId?.socketId);
+                console.log("Buyer Socket Status:", messageResponse.buyerId?.socketStatus);
+                console.log("Seller Socket ID:", messageResponse.sellerId?.socketId);
+                console.log("Seller Socket Status:", messageResponse.sellerId?.socketStatus);
+                console.log("Sender Has Active Socket:", senderHasActiveSocket);
+
                 // Only send notification if the sender does NOT have an active socket
-                if (!senderHasActiveSocket) {
+                if (!(senderHasActiveSocket)) {
                     await sendNotification(receiverToken, receiverTitle, receiverMessage, {
                         type: "chatNotify",
                         data: messageResponse,
@@ -372,6 +378,7 @@ module.exports.setupSocket = async (server, app) => {
 
                     console.log("Notification Created ======>>>>", notificationCreated);
                 }
+
 
             } catch (error) {
                 console.error("Error in sendMessage socket: ", error);
