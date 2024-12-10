@@ -19,7 +19,7 @@ let userSchema = mongoose.Schema(
         OTP: { type: String, default: null },
         OTPExp: { type: Date, default: null },
         languageId: { type: mongoose.Schema.Types.ObjectId, ref: 'language', default: "66d546852672517691d8dd0c" },
-        socketId: { type: String, default: null },
+        socketId: { type: String, default: null, index: true },
         socketConnectedAt: { type: Date, default: null },
         socketStatus: { type: String, enum: ["yes", "no"], default: "no" },
         firebaseToken: { type: String, default: null },

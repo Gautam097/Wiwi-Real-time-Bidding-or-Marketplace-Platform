@@ -348,6 +348,11 @@ module.exports.setupSocket = async (server, app) => {
                 const receiverTitle = "New Message Received";
                 const receiverMessage = data.type === 'text' ? data.message : `[${data.type.toUpperCase()}]`;
 
+                await sendNotification(receiverToken, receiverTitle, receiverMessage, {
+                    type: "chatNotify",
+                    data: messageResponse,
+                });
+
                 const senderHasActiveSocket = data.sentBy === "buyer" ? messageResponse.buyerId?.socketId : messageResponse.sellerId?.socketId;
 
                 console.log("Buyer Socket ID:", messageResponse.buyerId?.socketId);
@@ -357,12 +362,7 @@ module.exports.setupSocket = async (server, app) => {
                 console.log("Sender Has Active Socket:", senderHasActiveSocket);
 
                 // Only send notification if the sender does NOT have an active socket
-                if (!(senderHasActiveSocket)) {
-                    await sendNotification(receiverToken, receiverTitle, receiverMessage, {
-                        type: "chatNotify",
-                        data: messageResponse,
-                    });
-
+                if (!senderHasActiveSocket) {
                     // Save notification data in the database
                     let notificationCreated = await notificationService.createOne({
                         user: data.sentBy === "buyer" ? messageResponse.sellerId : messageResponse.buyerId,
@@ -908,7 +908,7 @@ module.exports.setupSocket = async (server, app) => {
 
         socket.on('disconnect', async (reason) => {
             console.log("socket Disconnected", socket.id);
-            await userService.updateById({
+            await userService.updateBySocketId({
                 socketId: socket.id
             }, {
                 socketId: null,

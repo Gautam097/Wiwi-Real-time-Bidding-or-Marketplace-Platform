@@ -42,6 +42,9 @@ module.exports = {
     updateById: async (id, data) => {
         return await userModel.findByIdAndUpdate(id, data, { new: true });
     },
+    updateBySocketId: async (socketId, data) => {
+        return await userModel.findOneAndUpdate({ socketId }, data, { new: true });
+    },
     findAndUpdate: async (find, data) => {
         return await userModel.findOneAndUpdate(find, data, { new: true })
             .populate({
