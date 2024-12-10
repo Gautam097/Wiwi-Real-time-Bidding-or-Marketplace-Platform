@@ -16,4 +16,4 @@ const notificationSchema = mongoose.Schema(
     }
 );
 
-module.exports = mongoose.model('Notification', notificationSchema);
+module.exports = mongoose.model('notification', notificationSchema);
