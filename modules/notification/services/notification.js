@@ -71,6 +71,10 @@ module.exports = {
             { $unwind: { path: "$order", preserveNullAndEmptyArrays: true } },
             {
                 $project: {
+                    title: 1,
+                    message: 1,
+                    read: 1,
+                    type: 1,
                     receiver: {
                         _id: 1,
                         name: 1,
