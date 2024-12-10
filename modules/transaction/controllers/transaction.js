@@ -869,16 +869,11 @@ exports.buyerOwnTransactionList = async (req, res) => {
             ];
         }
 
-        // Filter by status
-        if (data.status) {
-            query.status = data.status;
-        }
+        // Exclude transactions with 'pending' or 'failed' status
+        query.status = { $nin: ['pending', 'failed'] };
 
-        if (data.transactionType) {
-            query.transactionType = data.transactionType;
-        } else {
-            query.transactionType = 'orderPay'
-        }
+        // Filter by transactionType if provided, otherwise default to 'orderPay'
+        query.transactionType = data.transactionType || 'orderPay';
 
         const transactionHistory = await transactionService.aggregateList(query, sortByField, sortOrder, pageNo, pageSize);
 
@@ -889,7 +884,7 @@ exports.buyerOwnTransactionList = async (req, res) => {
         return utils.sendSuccessResponse({ message: __("TRANSACTION_HISTORY_LIST_SUCCESS"), data: transactionHistory, count: transactionHistory.length }, res);
     } catch (error) {
         logger.error(req.logAction, "Transaction History list error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
-        error.error_description = "Transaction Histroy controller";
+        error.error_description = "Transaction History controller";
         return utils.sendErrorResponse(error, res);
     }
 };
