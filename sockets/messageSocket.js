@@ -376,7 +376,6 @@ module.exports.setupSocket = async (server, app) => {
                     console.log("Notification Created ======>>>>", notificationCreated);
                 }
 
-
             } catch (error) {
                 console.error("Error in sendMessage socket: ", error);
                 acknowledgement && acknowledgement({ error: "Failed to send message." });

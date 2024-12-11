@@ -27,6 +27,9 @@ module.exports = {
     list: async (obj = {}) => {
         return await notification.find(obj);
     },
+    remove: async (id) => {
+        return await notification.findByIdAndDelete(id);
+    },
     countData: async (obj = {}) => {
         return await notification.countDocuments(obj);
     },

@@ -59,6 +59,12 @@ exports.markAsRead = async (req, res) => {
             return utils.sendErrorResponse({ message: __("NOTIFICATION_DOES_NOT_EXIST") }, res);
         }
 
+        let matchReqUser = await service.findOne({ user: req.user._id });
+
+        if (!matchReqUser) {
+            return utils.sendErrorResponse({ message: __("NOT_AUTHORIZED_TO_UPDATE_THIS_NOTIFICATION") }, res);
+        }
+
         let updateNotification = await service.findAndUpdate({ _id: notificationExist._id }, {
             read: true,
         });
@@ -67,6 +73,30 @@ exports.markAsRead = async (req, res) => {
     }
     catch (error) {
         logger.error(req.logAction, "Notification Update MarkAsRead error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
+        error.error_description = "Notification controller";
+        return utils.sendErrorResponse(error, res);
+    }
+}
+
+exports.deleteNotification = async (req, res) => {
+    try {
+        let notificationExist = await service.findOne({ _id: req.params._id });
+        if (!notificationExist) {
+            return utils.sendErrorResponse({ message: __("NOTIFICATION_DOES_NOT_EXIST") }, res);
+        }
+
+        let matchReqUser = await service.findOne({ user: req.user._id });
+
+        if (!matchReqUser) {
+            return utils.sendErrorResponse({ message: __("NOT_AUTHORIZED_TO_DELETE_THIS_NOTIFICATION") }, res);
+        }
+
+        await service.remove(notificationExist._id);
+
+        return utils.sendSuccessResponse({ message: __("NOTIFICATION_DELETED_SUCCESSFULLY") }, res);
+    }
+    catch (error) {
+        logger.error(req.logAction, "Notification Delete error", "ERROR" + ":" + error.message, "STACK" + ":" + error.stack);
         error.error_description = "Notification controller";
         return utils.sendErrorResponse(error, res);
     }
