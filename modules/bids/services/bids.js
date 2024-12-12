@@ -141,6 +141,7 @@ module.exports = {
                         features: 1,
                         productAvailable: 1,
                         images: 1,
+                        createdAt: 1,
                         category: {
                             _id: 1,
                             name: 1,
@@ -156,6 +157,7 @@ module.exports = {
                         userAddress: 1,
                         userLocation: 1,
                         addressName: 1,
+                        createdAt: 1,
                     },
                     receiver: {
                         _id: 1,
@@ -167,6 +169,7 @@ module.exports = {
                         userAddress: 1,
                         userLocation: 1,
                         addressName: 1,
+                        createdAt: 1,
                     },
                     order: 1
                 }

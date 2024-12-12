@@ -586,7 +586,7 @@ exports.webhookForPay = async (req, res) => {
 
                         console.log("seller subscription updated in customer.subscription.updated ==> 532", sellerUpdated);
 
-                        const remainBids = await userService.findOne({ _id: transaction.userId });
+                        const remainBids = await userService.findOne({ _id: transaction.userId }) || 0;
                         console.log("our remaining Bids are ===>>>", remainBids);
 
                         // Update user model

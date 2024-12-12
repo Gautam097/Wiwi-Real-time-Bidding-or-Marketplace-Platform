@@ -225,6 +225,7 @@ module.exports = {
                     features: 1,
                     productAvailable: 1,
                     images: 1,
+                    createdAt: 1,
                     category: {
                         _id: 1,
                         name: 1,
@@ -241,6 +242,7 @@ module.exports = {
                             name: 1,
                             profileImage: 1,
                             userAddress: 1,
+                            createdAt: 1,
                         },
 
                     },
@@ -307,8 +309,8 @@ module.exports = {
                     buyer: {
                         _id: 1,
                         name: 1,
-                        profileImage :1,
-                        userAddress : 1,
+                        profileImage: 1,
+                        userAddress: 1,
                     },
                     category: {
                         _id: 1,
