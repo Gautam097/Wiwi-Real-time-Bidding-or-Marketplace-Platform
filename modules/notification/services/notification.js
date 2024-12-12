@@ -41,10 +41,10 @@ module.exports = {
                     from: 'users',
                     localField: 'user',
                     foreignField: '_id',
-                    as: 'receiver'
+                    as: 'user'
                 }
             },
-            { $unwind: { path: "$receiver", preserveNullAndEmptyArrays: true } },
+            { $unwind: { path: "$user", preserveNullAndEmptyArrays: true } },
             {
                 $lookup: {
                     from: 'users',
@@ -81,7 +81,7 @@ module.exports = {
                     type: 1,
                     createdAt: 1,
                     updatedAt: 1,
-                    receiver: {
+                    user: {
                         _id: 1,
                         name: 1,
                         email: 1,
@@ -89,6 +89,7 @@ module.exports = {
                         role: 1,
                         firebaseToken: 1,
                         profileImage: 1,
+                        createdAt: 1,
                     },
                     sender: {
                         _id: 1,
@@ -98,6 +99,7 @@ module.exports = {
                         role: 1,
                         firebaseToken: 1,
                         profileImage: 1,
+                        createdAt: 1,
                     },
                     product: {
                         _id: 1,
@@ -112,6 +114,7 @@ module.exports = {
                         productAvailable: 1,
                         startingBid: 1,
                         latestBid: 1,
+                        createdAt: 1,
                     },
                     order: 1,
                 }
