@@ -345,7 +345,7 @@ exports.detail = async (req, res) => {
 
         rateDetail = await rateService.findOne({ ratedBy: req.user._id, productId: product._id });
 
-        let order = await orderService.findOne({ product: product._id });
+        let order = await orderService.findOneWithDetails({ product: product._id });
         let trackData = null;
         if (order) {
             trackData = {
@@ -364,6 +364,7 @@ exports.detail = async (req, res) => {
                 expectedDeliveryDate: order.expectedDeliveryDate,
                 cancelledAt: order.cancelledAt,
                 onTheWayAt: order.onTheWayAt,
+                seller: order.seller,
             }
         }
         let response = {

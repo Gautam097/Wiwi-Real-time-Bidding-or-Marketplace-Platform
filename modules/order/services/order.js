@@ -17,7 +17,8 @@ module.exports = {
             .populate({
                 path: 'product',
                 populate: {
-                    path: 'categoryId'
+                    path: 'categoryId', // Path to the nested field
+                    model: 'category'   // Model to use for population
                 }
             })
             .populate({
