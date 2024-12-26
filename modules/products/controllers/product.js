@@ -46,6 +46,7 @@ exports.list = async (req, res) => {
         if (data.search) {
             data.search = data.search.trim();
             query['$or'] = [
+                { title: { $regex: data.search || '', $options: 'i' } },
                 { description: { $regex: data.search || '', $options: 'i' } },
                 { details: { $regex: data.search || '', $options: 'i' } },
                 { 'category.name': { $regex: data.search || '', $options: 'i' } }
@@ -118,6 +119,7 @@ exports.selectedCategoryProduct = async (req, res) => {
         if (data.search) {
             data.search = data.search.trim();
             query['$or'] = [
+                { title: { $regex: data.search || '', $options: 'i' } },
                 { description: { $regex: data.search || '', $options: 'i' } },
                 { details: { $regex: data.search || '', $options: 'i' } },
                 { 'category.name': { $regex: data.search || '', $options: 'i' } }
@@ -164,6 +166,7 @@ exports.BuyerCurrentProductList = async (req, res) => {
         if (data.search) {
             data.search = data.search.trim();
             query['$or'] = [
+                { title: { $regex: data.search || '', $options: 'i' } },
                 { description: { $regex: data.search || '', $options: 'i' } },
                 { details: { $regex: data.search || '', $options: 'i' } },
                 { 'category.name': { $regex: data.search || '', $options: 'i' } }
@@ -212,8 +215,8 @@ exports.BuyerOwnProductList = async (req, res) => {
         if (data.search) {
             data.search = data.search.trim();
             query['$or'] = [
+                { title: { $regex: data.search || '', $options: 'i' } },
                 { description: { $regex: data.search || '', $options: 'i' } },
-                { details: { $regex: data.search || '', $options: 'i' } },
                 { 'category.name': { $regex: data.search || '', $options: 'i' } }
             ];
         }
@@ -276,8 +279,6 @@ exports.BuyerOwnProductList = async (req, res) => {
 //         return utils.sendErrorResponse(error, res);
 //     }
 // };
-
-
 
 exports.buyerOwnProductHistory = async (req, res) => {
     try {

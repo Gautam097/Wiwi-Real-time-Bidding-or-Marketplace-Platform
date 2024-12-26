@@ -25,6 +25,7 @@ exports.sellerCurrentProductList = async (req, res) => {
         if (data.search) {
             data.search = data.search.trim();
             query['$or'] = [
+                { "product.title": { $regex: data.search || '', $options: 'i' } },
                 { description: { $regex: data.search || '', $options: 'i' } },
                 { details: { $regex: data.search || '', $options: 'i' } },
                 { 'category.name': { $regex: data.search || '', $options: 'i' } }
@@ -110,8 +111,8 @@ exports.sellerOwnProductHistoryUpdated = async (req, res) => {
         if (data.search) {
             data.search = data.search.trim();
             obj['$or'] = [
+                { "product.title": { $regex: data.search || '', $options: 'i' } },
                 { status: { $regex: data.search || '', $options: 'i' } },
-                { "product.name": { $regex: data.search || '', $options: 'i' } } // Assuming product names might be searchable
             ];
         }
 

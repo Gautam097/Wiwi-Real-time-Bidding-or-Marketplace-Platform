@@ -64,6 +64,13 @@ const moduleConfig = [
         "routeName": "products"
     },
     {
+        "type": "rate",
+        "apiVersion": "v1",
+        "status": true,
+        "route": true,
+        "routeName": "rating"
+    },
+    {
         "type": "settings",
         "apiVersion": "v1",
         "status": true,

@@ -83,7 +83,6 @@ module.exports = {
     },
     aggregateListOwnProductSeller: async (obj, sortByField, sortOrder, pageNo, pageSize) => {
         return await bidModel.aggregate([
-            { $match: obj },
             {
                 $lookup: {
                     from: 'products',
@@ -123,6 +122,7 @@ module.exports = {
                     "order.status": { $nin: ['delivered', 'cancelled'] }
                 }
             },
+            { $match: obj },
             { $sort: { [sortByField]: sortOrder } },
             { $skip: (pageNo - 1) * pageSize },
             { $limit: pageSize },

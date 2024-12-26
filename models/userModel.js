@@ -49,6 +49,7 @@ let userSchema = mongoose.Schema(
 
         //Google Lens Token
         googleLensToken: { type: String, default: null },
+        avgRating: { type: Number, default: 0 },
 
     },
     {

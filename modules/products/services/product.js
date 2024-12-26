@@ -176,7 +176,6 @@ module.exports = {
     },
     aggregateListOwnProductBuyer: async (obj, sortByField, sortOrder, pageNo, pageSize) => {
         return await productModel.aggregate([
-            { $match: obj },
             {
                 $lookup: {
                     from: 'categories',
@@ -208,6 +207,7 @@ module.exports = {
                     "order.status": { $nin: ['delivered', 'cancelled'] }
                 }
             },
+            { $match: obj },
             { $sort: { [sortByField]: sortOrder } },
             { $skip: (pageNo - 1) * pageSize },
             { $limit: pageSize },
@@ -253,7 +253,6 @@ module.exports = {
     },
     aggregateList: async (obj, sortByField, sortOrder, pageNo, pageSize) => {
         return await productModel.aggregate([
-            { $match: obj },
             {
                 $lookup: {
                     from: 'categories',
@@ -289,6 +288,7 @@ module.exports = {
                 }
             },
             { $unwind: { path: '$order', preserveNullAndEmptyArrays: true } },
+            { $match: obj },
             { $sort: { [sortByField]: sortOrder } },
             { $skip: (pageNo - 1) * pageSize },
             { $limit: pageSize },

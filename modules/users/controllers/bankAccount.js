@@ -79,7 +79,7 @@ exports.list = async (req, res) => {
     }
 }
 
-exports.getFaqList = async (req, res) => {
+exports.getBankList = async (req, res) => {
     try {
         let bankAccount = await service.list({ userId: req.user._id });
 

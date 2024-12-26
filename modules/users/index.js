@@ -41,7 +41,7 @@ router.get('/details/:_id', authenticate, userController.detailsForAdmin);
 // Routes for handle Bank Acccount Apis for user :- 
 router.post('/bank/add', authenticate, bankValidators.addBankAccount, bankControllers.addBankAccount);
 router.post('/bank/list/admin', authenticate, bankValidators.list, bankControllers.list);
-router.get('/bank/list', authenticate, bankControllers.getFaqList);
+router.get('/bank/list', authenticate, bankControllers.getBankList);
 router.put('/bank/update/:_id', authenticate, bankValidators.update, bankControllers.update);
 router.get('/bank/detail/:_id', authenticate, bankValidators.detail, bankControllers.detail);
 router.delete('/bank/remove/:_id', authenticate, bankValidators.remove, bankControllers.remove);

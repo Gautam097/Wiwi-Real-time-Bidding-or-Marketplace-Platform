@@ -36,6 +36,22 @@ app.use(mongoSanitize());
 // gzip compression
 app.use(compression());
 
+// CORS setup
+// const allowedOrigins = ['http://localhost:3000', 'http://localhost:3001', 'https://frontend-nextjs-orpin.vercel.app', 'https://galileopay-admin.suffescom.dev'];
+// const corsOptions = {
+//     origin: (origin, callback) => {
+//         if (allowedOrigins.indexOf(origin) !== -1 || !origin) {
+//             callback(null, true);
+//         } else {
+//             callback(new Error('Not allowed by CORS'));
+//         }
+//     },
+//     methods: ['GET', 'POST', 'PUT', 'DELETE'],
+//     credentials: true, // Allow cookies
+// };
+// app.use(cors(corsOptions));
+
+
 // enable cors
 app.use(cors());
 

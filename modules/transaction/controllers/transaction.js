@@ -374,7 +374,7 @@ exports.webhookForPay = async (req, res) => {
                         });
 
                         // Send Notification to the Seller regarding your Bid has Been Accepted
-                        await sendNotification(seller.firebaseToken, "Bid Accepted", `your Bid has been Accepted for Amount $${bid.bidAmount}`, {
+                        await sendNotification(seller.firebaseToken, "Payment Successful", `your Bid has been Accepted for Amount $${bid.bidAmount} and payment Successfully Completed`, {
                             type: "bidAccepted",
                             data: bidStatusUpdated
                         })

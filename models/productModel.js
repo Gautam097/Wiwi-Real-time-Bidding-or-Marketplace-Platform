@@ -16,7 +16,7 @@ const productSchema = mongoose.Schema(
         bids: [{ type: mongoose.Schema.Types.ObjectId, ref: 'bid' }],
         productAvailable: { type: Boolean, enum: [true, false], default: true },
         startingBid: { type: Number, default: 0 },
-        latestBid: { type: Number, default: 0 }
+        latestBid: { type: Number, default: 0 },
     },
     {
         versionKey: false,

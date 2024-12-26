@@ -4,8 +4,8 @@ const chatMessageModel = require('../../../models/chatMessageModel');
 module.exports = {
     findOne: async (data) => {
         return await chatMessageModel.findOne(data)
-        .populate({ path: "buyerId", select: "name email profileImage status socketId socketStatus  firebaseToken mobileNumber countryCode" })
-        .populate({ path: "sellerId", select: "name email profileImage status socketId socketStatus  firebaseToken mobileNumber countryCode" });
+            .populate({ path: "buyerId", select: "name email profileImage status socketId socketStatus  firebaseToken mobileNumber countryCode" })
+            .populate({ path: "sellerId", select: "name email profileImage status socketId socketStatus  firebaseToken mobileNumber countryCode" });
     },
     find: async (data) => {
         return await chatMessageModel.find(data);
@@ -46,7 +46,6 @@ module.exports = {
                 }
             },
             { $unwind: { path: "$chat", preserveNullAndEmptyArrays: true } },
-            { $match: obj },
             {
                 $lookup: {
                     from: 'users',
@@ -65,6 +64,7 @@ module.exports = {
                 }
             },
             { $unwind: { path: "$seller", preserveNullAndEmptyArrays: true } },
+            { $match: obj },
             { $sort: { [sortByField]: parseInt(sortOrder) } },
             { $skip: (pageNo - 1) * pageSize },
             { $limit: parseInt(pageSize) }

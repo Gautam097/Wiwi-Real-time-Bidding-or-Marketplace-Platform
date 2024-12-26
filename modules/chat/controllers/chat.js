@@ -20,19 +20,22 @@ exports.chatList = async (req, res) => {
             obj[data.fieldName] = { $regex: data.fieldValue || '', $options: 'i' };
         }
 
-        if (data.search) {
+        if (data.search && data.search.trim()) {
             let searchQuery = data.search.trim();
             obj['$or'] = [
-                { 'seller.name': { $regex: searchQuery, $options: 'i' } },
-                { 'buyer.name': { $regex: searchQuery, $options: 'i' } },
+                { "product.title": { $regex: searchQuery, $options: 'i' } },
+                { "seller.name": { $regex: searchQuery, $options: 'i' } },
+                { "buyer.name": { $regex: searchQuery, $options: 'i' } },
             ];
         }
+
         if (req.seller) {
             obj.sellerId = req.seller._id
         }
         else if (req.buyer) {
             obj.buyerId = req.buyer._id
         }
+        console.log("our query for object is ===>> 38", obj, null, 2);
         let count = await chatService.countData(obj);
         let responseList = await chatService.aggregateList(obj, sortByField, sortOrder, pageNo, pageSize);
 
@@ -65,9 +68,9 @@ exports.chatMessagesList = async (req, res) => {
         if (data.search) {
             let searchQuery = data.search.trim();
             obj['$or'] = [
-                { 'message': { $regex: searchQuery, $options: 'i' } },
-                { 'seller.name': { $regex: searchQuery, $options: 'i' } },
-                { 'buyer.name': { $regex: searchQuery, $options: 'i' } }
+                { "message": { $regex: searchQuery || '', $options: 'i' } },
+                { "seller.name": { $regex: searchQuery || '', $options: 'i' } },
+                { "buyer.name": { $regex: searchQuery || '', $options: 'i' } }
             ];
         }
         if (data.chatId) {

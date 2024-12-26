@@ -69,7 +69,6 @@ module.exports = {
     },
     aggregateListsellerOwnProductHistory: async (obj, sortByField, sortOrder, pageNo, pageSize) => {
         return await orderModel.aggregate([
-            { $match: obj },
             {
                 $lookup: {
                     from: 'products', // Join with the products collection
@@ -79,6 +78,7 @@ module.exports = {
                 }
             },
             { $unwind: { path: "$product", preserveNullAndEmptyArrays: true } },
+            { $match: obj },
             { $sort: { [sortByField]: parseInt(sortOrder) } },
             { $skip: (pageNo - 1) * pageSize },
             { $limit: parseInt(pageSize) }

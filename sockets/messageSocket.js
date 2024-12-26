@@ -345,7 +345,7 @@ module.exports.setupSocket = async (server, app) => {
 
                 // Send Notification to the Receiver
                 const receiverToken = data.sentBy === "buyer" ? messageResponse.sellerId.firebaseToken : messageResponse.buyerId.firebaseToken;
-                const receiverTitle = "New Message Received";
+                const receiverTitle = data.sentBy === "buyer" ? messageResponse.sellerId.name : messageResponse.buyerId.name;
                 const receiverMessage = data.type === 'text' ? data.message : `[${data.type.toUpperCase()}]`;
 
                 await sendNotification(receiverToken, receiverTitle, receiverMessage, {

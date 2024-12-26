@@ -33,9 +33,51 @@ module.exports = {
     updateMany: async (filter, update) => {
         return await chatModel.updateMany(filter, update);
     },
+    // aggregateList: async (obj, sortByField, sortOrder, pageNo, pageSize) => {
+    //     return await chatModel.aggregate([
+    //         { $match: obj },
+    //         {
+    //             $lookup: {
+    //                 from: 'users',
+    //                 localField: 'buyerId',
+    //                 foreignField: '_id',
+    //                 as: 'buyer'
+    //             }
+    //         },
+    //         { $unwind: { path: "$buyer", preserveNullAndEmptyArrays: true } },
+    //         {
+    //             $lookup: {
+    //                 from: 'users',
+    //                 localField: 'sellerId',
+    //                 foreignField: '_id',
+    //                 as: 'seller'
+    //             }
+    //         },
+    //         { $unwind: { path: "$seller", preserveNullAndEmptyArrays: true } },
+    //         {
+    //             $lookup: {
+    //                 from: 'products',
+    //                 localField: 'productId',
+    //                 foreignField: '_id',
+    //                 as: 'product'
+    //             }
+    //         },
+    //         { $unwind: { path: "$product", preserveNullAndEmptyArrays: true } },
+    //         {
+    //             $lookup: {
+    //                 from: 'bids',
+    //                 localField: 'product.bids',
+    //                 foreignField: '_id',
+    //                 as: 'bidsDetails'
+    //             }
+    //         },
+    //         { $sort: { [sortByField]: parseInt(sortOrder) } },
+    //         { $skip: (pageNo - 1) * pageSize },
+    //         { $limit: parseInt(pageSize) }
+    //     ]);
+    // }
     aggregateList: async (obj, sortByField, sortOrder, pageNo, pageSize) => {
         return await chatModel.aggregate([
-            { $match: obj },
             {
                 $lookup: {
                     from: 'users',
@@ -71,9 +113,11 @@ module.exports = {
                     as: 'bidsDetails'
                 }
             },
+            // Move the match stage here after lookups
+            { $match: obj },
             { $sort: { [sortByField]: parseInt(sortOrder) } },
             { $skip: (pageNo - 1) * pageSize },
             { $limit: parseInt(pageSize) }
         ]);
-    }
+    }    
 };
