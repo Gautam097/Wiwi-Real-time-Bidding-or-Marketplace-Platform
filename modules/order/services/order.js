@@ -150,6 +150,7 @@ module.exports = {
                         email: 1,
                         mobileNumber: 1,
                         profileImage: 1,
+                        avgRating: 1,
                         walletBalance: 1,
                         userAddress: 1,
                     },
@@ -157,6 +158,7 @@ module.exports = {
                         name: 1,
                         email: 1,
                         mobileNumber: 1,
+                        avgRating: 1,
                         profileImage: 1,
                         walletBalance: 1
                     },

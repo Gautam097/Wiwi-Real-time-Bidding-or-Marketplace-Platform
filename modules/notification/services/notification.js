@@ -35,7 +35,6 @@ module.exports = {
     },
     aggregateList: async (obj, sortByField, sortOrder, pageNo, pageSize) => {
         return await notification.aggregate([
-            { $match: obj },
             {
                 $lookup: {
                     from: 'users',
@@ -89,6 +88,7 @@ module.exports = {
                         role: 1,
                         firebaseToken: 1,
                         profileImage: 1,
+                        avgRating: 1,
                         createdAt: 1,
                     },
                     sender: {
@@ -99,6 +99,7 @@ module.exports = {
                         role: 1,
                         firebaseToken: 1,
                         profileImage: 1,
+                        avgRating: 1,
                         createdAt: 1,
                     },
                     product: {
@@ -119,6 +120,7 @@ module.exports = {
                     order: 1,
                 }
             },
+            { $match: obj },
             { $sort: { [sortByField]: parseInt(sortOrder) } },
             { $skip: (pageNo - 1) * pageSize },
             { $limit: parseInt(pageSize) },

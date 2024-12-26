@@ -18,8 +18,8 @@ module.exports = {
                     model: 'category'   // Model to use for population
                 }
             })
-            .populate({ path: 'bidder', select: "name email profileImage status socketId socketStatus  firebaseToken mobileNumber countryCode" })
-            .populate({ path: 'receiver', select: "name email profileImage status socketId socketStatus  firebaseToken mobileNumber countryCode" });
+            .populate({ path: 'bidder', select: "name email profileImage status socketId socketStatus  firebaseToken mobileNumber countryCode avgRating" })
+            .populate({ path: 'receiver', select: "name email profileImage status socketId socketStatus  firebaseToken mobileNumber countryCode avgRating" });
     },
     find: async (data) => {
         return await bidModel.find(data)
@@ -39,7 +39,7 @@ module.exports = {
     },
     updateById: async (id, data) => {
         return await bidModel.findByIdAndUpdate(id, data, { new: true, upsert: true })
-            .populate({ path: 'receiver', select: "name email profileImage status socketId socketStatus  firebaseToken mobileNumber countryCode" })
+            .populate({ path: 'receiver', select: "name email profileImage status socketId socketStatus  firebaseToken mobileNumber countryCode avgRating" })
             .populate('product');
     },
     findAndUpdate: async (find, data) => {
@@ -52,7 +52,7 @@ module.exports = {
                     populate: ({
                         path: 'bidder',
                         model: 'user',
-                        select: "name email profileImage status socketId socketStatus  firebaseToken mobileNumber countryCode"
+                        select: "name email profileImage status socketId socketStatus  firebaseToken mobileNumber countryCode avgRating"
                     })
                 }
             }).lean();
@@ -154,6 +154,7 @@ module.exports = {
                         status: 1,
                         role: 1,
                         firebaseToken: 1,
+                        avgRating: 1,
                         userAddress: 1,
                         userLocation: 1,
                         addressName: 1,
@@ -165,6 +166,7 @@ module.exports = {
                         email: 1,
                         status: 1,
                         role: 1,
+                        avgRating: 1,
                         firebaseToken: 1,
                         userAddress: 1,
                         userLocation: 1,

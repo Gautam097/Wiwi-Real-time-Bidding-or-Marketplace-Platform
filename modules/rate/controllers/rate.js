@@ -44,7 +44,7 @@ exports.createRating = async (req, res) => {
             let avgRate = (sumOfRatings / totalRatings).toFixed(1); // Keep one decimal place
 
             // Update the user's average rating
-            let updateUserRate = await userService.findAndUpdate(
+            await userService.findAndUpdate(
                 { _id: user._id },
                 { $set: { avgRating: avgRate } }
             );
