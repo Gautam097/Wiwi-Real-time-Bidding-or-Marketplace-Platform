@@ -81,6 +81,104 @@ module.exports = {
             { $limit: parseInt(pageSize) }
         ]);
     },
+    // aggregateListOwnProductSeller: async (obj, sortByField, sortOrder, pageNo, pageSize) => {
+    //     return await bidModel.aggregate([
+    //         {
+    //             $lookup: {
+    //                 from: 'products',
+    //                 localField: 'product',
+    //                 foreignField: '_id',
+    //                 as: 'product'
+    //             }
+    //         },
+    //         { $unwind: { path: '$product', preserveNullAndEmptyArrays: true } },
+    //         {
+    //             $lookup: {
+    //                 from: 'users',
+    //                 localField: 'bidder',
+    //                 foreignField: '_id',
+    //                 as: 'bidder'
+    //             }
+    //         },
+    //         {
+    //             $lookup: {
+    //                 from: 'users',
+    //                 localField: 'receiver',
+    //                 foreignField: '_id',
+    //                 as: 'receiver'
+    //             }
+    //         },
+    //         {
+    //             $lookup: {
+    //                 from: 'orders',
+    //                 localField: 'order',
+    //                 foreignField: '_id',
+    //                 as: 'order'
+    //             }
+    //         },
+    //         { $unwind: { path: '$order', preserveNullAndEmptyArrays: true } },
+    //         {
+    //             $match: {
+    //                 "order.status": { $nin: ['delivered', 'cancelled'] }
+    //             }
+    //         },
+    //         { $match: obj },
+    //         { $sort: { [sortByField]: sortOrder } },
+    //         { $skip: (pageNo - 1) * pageSize },
+    //         { $limit: pageSize },
+    //         {
+    //             $project: {
+    //                 product: {
+    //                     _id: 1,
+    //                     description: 1,
+    //                     categoryId: 1,
+    //                     title: 1,
+    //                     // price: 1,
+    //                     currency: 1,
+    //                     currencySymbol: 1,
+    //                     quantity: 1,
+    //                     priceEachQuantity: 1,
+    //                     features: 1,
+    //                     productAvailable: 1,
+    //                     images: 1,
+    //                     createdAt: 1,
+    //                     category: {
+    //                         _id: 1,
+    //                         name: 1,
+    //                     },
+    //                 },
+    //                 bidder: {
+    //                     _id: 1,
+    //                     name: 1,
+    //                     email: 1,
+    //                     status: 1,
+    //                     role: 1,
+    //                     firebaseToken: 1,
+    //                     avgRating: 1,
+    //                     userAddress: 1,
+    //                     userLocation: 1,
+    //                     addressName: 1,
+    //                     createdAt: 1,
+    //                 },
+    //                 receiver: {
+    //                     _id: 1,
+    //                     name: 1,
+    //                     email: 1,
+    //                     status: 1,
+    //                     role: 1,
+    //                     avgRating: 1,
+    //                     firebaseToken: 1,
+    //                     userAddress: 1,
+    //                     userLocation: 1,
+    //                     addressName: 1,
+    //                     createdAt: 1,
+    //                 },
+    //                 order: 1
+    //             }
+    //         }
+    //     ]);
+    // }
+
     aggregateListOwnProductSeller: async (obj, sortByField, sortOrder, pageNo, pageSize) => {
         return await bidModel.aggregate([
             {
@@ -100,6 +198,7 @@ module.exports = {
                     as: 'bidder'
                 }
             },
+            { $unwind: { path: '$bidder', preserveNullAndEmptyArrays: true } },
             {
                 $lookup: {
                     from: 'users',
@@ -108,6 +207,7 @@ module.exports = {
                     as: 'receiver'
                 }
             },
+            { $unwind: { path: '$receiver', preserveNullAndEmptyArrays: true } },
             {
                 $lookup: {
                     from: 'orders',
@@ -122,10 +222,6 @@ module.exports = {
                     "order.status": { $nin: ['delivered', 'cancelled'] }
                 }
             },
-            { $match: obj },
-            { $sort: { [sortByField]: sortOrder } },
-            { $skip: (pageNo - 1) * pageSize },
-            { $limit: pageSize },
             {
                 $project: {
                     product: {
@@ -133,7 +229,6 @@ module.exports = {
                         description: 1,
                         categoryId: 1,
                         title: 1,
-                        // price: 1,
                         currency: 1,
                         currencySymbol: 1,
                         quantity: 1,
@@ -142,10 +237,6 @@ module.exports = {
                         productAvailable: 1,
                         images: 1,
                         createdAt: 1,
-                        category: {
-                            _id: 1,
-                            name: 1,
-                        },
                     },
                     bidder: {
                         _id: 1,
@@ -175,7 +266,13 @@ module.exports = {
                     },
                     order: 1
                 }
-            }
+            },
+            // Move the match stage here after all lookups
+            { $match: obj },
+            { $sort: { [sortByField]: parseInt(sortOrder) } },
+            { $skip: (pageNo - 1) * pageSize },
+            { $limit: parseInt(pageSize) },
         ]);
     }
+
 };
