@@ -3,6 +3,7 @@ const utils = require('../../../utils/globals');
 const service = require('../services/product');
 const orderService = require('../../order/services/order');
 const userService = require('../../users/services/user');
+const rateService = require('../../rate/services/rate');
 const logger = require('../../../config/logger');
 const mongoose = require('mongoose');
 
@@ -64,7 +65,7 @@ exports.list = async (req, res) => {
             };
         }
 
-        console.log("Query: ", JSON.stringify(query));
+        // console.log("Query: ", JSON.stringify(query));
 
         let count = await service.countData(query);
 
@@ -334,12 +335,16 @@ exports.update = async (req, res) => {
 
 exports.detail = async (req, res) => {
     try {
+        let rateDetail = null;
         let product = await service.findOneWithDetails(
             { _id: req.params._id },
         );
         if (!product) {
             return utils.sendErrorResponse({ message: __("PRODUCT_DOES_NOT_EXIST"), data: {} }, res);
         }
+
+        rateDetail = await rateService.findOne({ ratedBy: req.user._id, productId: product._id });
+
         let order = await orderService.findOne({ product: product._id });
         let trackData = null;
         if (order) {
@@ -363,7 +368,8 @@ exports.detail = async (req, res) => {
         }
         let response = {
             ...product,
-            trackData
+            trackData,
+            rateDetail
         }
         return utils.sendSuccessResponse({ message: __("PRODUCT_DETAILS_SUCCESS"), data: response }, res);
     }
