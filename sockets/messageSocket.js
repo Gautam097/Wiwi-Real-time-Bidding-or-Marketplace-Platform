@@ -217,6 +217,171 @@ module.exports.setupSocket = async (server, app) => {
 
         // updated sendMessage Listener with audio video and text
 
+        // socket.on("sendMessage", async (data, acknowledgement) => {
+        //     try {
+        //         // Validate required fields
+        //         if (!data.sellerId || !data.buyerId || !data.type || !data.sentBy || !data.productId) {
+        //             return acknowledgement({ message: "Please fill all required fields." });
+        //         }
+
+        //         // Validate type and corresponding field
+        //         const validTypes = ['text', 'bid', 'image', 'video', 'audio'];
+        //         if (!validTypes.includes(data.type)) {
+        //             return acknowledgement({ message: "Invalid message type provided." });
+        //         }
+
+        //         // Ensure the corresponding field for the type is present in the data
+        //         const typeFieldMap = {
+        //             text: 'message',
+        //             bid: 'bid',
+        //             image: 'image',
+        //             video: 'video',
+        //             audio: 'audio',
+        //         };
+        //         const fieldToUpdate = typeFieldMap[data.type];
+        //         if (!data[fieldToUpdate]) {
+        //             return acknowledgement({ message: `Field '${fieldToUpdate}' is required for type '${data.type}'.` });
+        //         }
+
+        //         // Check if chat already exists
+        //         let chatExists = null;
+        //         if (data.chatId) {
+        //             chatExists = await ChatService.findOne({ _id: data.chatId });
+        //         } else {
+        //             chatExists = await ChatService.findOne({
+        //                 buyerId: data.buyerId,
+        //                 sellerId: data.sellerId,
+        //                 productId: data.productId,
+        //                 status: "active"
+        //             });
+        //         }
+
+        //         let messageResponse = null;
+        //         let messageData = {
+        //             buyerId: data.buyerId,
+        //             sellerId: data.sellerId,
+        //             type: data.type,
+        //             sentBy: data.sentBy,
+        //             [fieldToUpdate]: data[fieldToUpdate], // Dynamically assign the correct field
+        //             createdAt: new Date(),
+        //         };
+
+        //         if (chatExists) {
+        //             // Increment unread count for the opposite party
+        //             const key = data.sentBy === "buyer" ? "sellerUnreadCount" : "buyerUnreadCount";
+
+        //             // Save message with existing chatId
+        //             messageData.chatId = chatExists._id;
+        //             const message = await chatMessageServices.createOne(messageData);
+        //             messageResponse = await chatMessageServices.findOne({ _id: message._id });
+
+        //             // Update chat's last message and unread count
+        //             const lastMessagePreview = data.type === 'text' ? data.message : `[${data.type.toUpperCase()}]`;
+        //             await ChatService.updateById(
+        //                 { _id: chatExists._id },
+        //                 {
+        //                     $set: { lastMessage: lastMessagePreview },
+        //                     $inc: { [key]: 1 }
+        //                 }
+        //             );
+
+        //             acknowledgement && acknowledgement(messageResponse);
+        //         } else {
+        //             // Creating a new chat if one doesn't exist
+        //             const lastMessagePreview = data.type === 'text' ? data.message : `[${data.type.toUpperCase()}]`;
+        //             const chatData = {
+        //                 buyerId: data.buyerId,
+        //                 sellerId: data.sellerId,
+        //                 productId: data.productId, // Ensure productId is included
+        //                 status: "active",
+        //                 lastMessage: lastMessagePreview,
+        //                 buyerUnreadCount: data.sentBy === "seller" ? 1 : 0,
+        //                 sellerUnreadCount: data.sentBy === "buyer" ? 1 : 0,
+        //             };
+
+        //             chatExists = await ChatService.createOne(chatData);
+
+        //             // Save the first message in the newly created chat
+        //             messageData.chatId = chatExists._id;
+        //             const message = await chatMessageServices.createOne(messageData);
+        //             messageResponse = await chatMessageServices.findOne({ _id: message._id });
+
+        //             acknowledgement && acknowledgement(messageResponse);
+        //         }
+
+        //         // Emit real-time message to the receiver
+        //         // if (messageResponse.sellerId && messageResponse.sentBy === "buyer" &&
+        //         //     messageResponse.sellerId?.socketStatus === "yes" && messageResponse.sellerId?.socketId) {
+        //         //     io.sockets.to(messageResponse.sellerId.socketId).emit("newMessage", messageResponse);
+
+        //         //     //Notification Send to the Seller for chat optional
+        //         //     if (messageResponse.sellerId.firebaseToken) {
+        //         //         console.log("in sent msg from msgRes in seller firbase token are 318 ===>>>", messageResponse.sellerId.firebaseToken);
+        //         //         const receiverMessage = data.type === 'text' ? data.message : `[${data.type.toUpperCase()}]`;
+        //         //         sendNotification(messageResponse.sellerId.firebaseToken, "New Message Received", receiverMessage, {
+        //         //             type: "New_chat_message",
+        //         //             data: messageResponse
+        //         //         });
+        //         //     }
+
+        //         // } else if (messageResponse.buyerId && messageResponse.sentBy === "seller" &&
+        //         //     messageResponse.buyerId?.socketStatus === "yes" && messageResponse.buyerId?.socketId) {
+        //         //     io.sockets.to(messageResponse.buyerId.socketId).emit("newMessage", messageResponse);
+
+        //         //     // Notification send to the Buyer for chat optional
+        //         //     if (messageResponse.buyerId.firebaseToken) {
+        //         //         console.log("in sent msg from msgRes in buyer firbase token are 332 ===>>>", messageResponse.buyerId.firebaseToken);
+        //         //         const receiverMessage = data.type === 'text' ? data.message : `[${data.type.toUpperCase()}]`;
+        //         //         sendNotification(messageResponse.buyerId.firebaseToken, "New Message Received", receiverMessage, {
+        //         //             type: "New_chat_message",
+        //         //             data: messageResponse
+        //         //         })
+        //         //     }
+        //         // }
+
+        //         // New way to emit and send Notification 9 Dec
+        //         // Emit real-time message
+        //         io.sockets.to(messageResponse.sentBy === "buyer" ? messageResponse.sellerId?.socketId : messageResponse.buyerId.socketId).emit("newMessage", messageResponse);
+
+        //         // Send Notification to the Receiver
+        //         const receiverToken = data.sentBy === "buyer" ? messageResponse.sellerId.firebaseToken : messageResponse.buyerId.firebaseToken;
+        //         const receiverTitle = data.sentBy === "buyer" ? messageResponse.sellerId.name : messageResponse.buyerId.name;
+        //         const receiverMessage = data.type === 'text' ? data.message : `[${data.type.toUpperCase()}]`;
+
+        //         await sendNotification(receiverToken, receiverTitle, receiverMessage, {
+        //             type: "chatNotify",
+        //             data: messageResponse,
+        //         });
+
+        //         const senderHasActiveSocket = data.sentBy === "buyer" ? messageResponse.sellerId?.socketId : messageResponse.buyerId?.socketId;
+
+        //         console.log("Buyer Socket ID:", messageResponse.buyerId?.socketId);
+        //         console.log("Buyer Socket Status:", messageResponse.buyerId?.socketStatus);
+        //         console.log("Seller Socket ID:", messageResponse.sellerId?.socketId);
+        //         console.log("Seller Socket Status:", messageResponse.sellerId?.socketStatus);
+        //         console.log("Sender Has Active Socket ======>>>>>>:", senderHasActiveSocket);
+
+        //         // Only send notification if the sender does NOT have an active socket
+        //         if (!senderHasActiveSocket) {
+        //             // Save notification data in the database
+        //             let notificationCreated = await notificationService.createOne({
+        //                 user: data.sentBy === "buyer" ? messageResponse.sellerId : messageResponse.buyerId,
+        //                 title: receiverTitle,
+        //                 message: receiverMessage,
+        //                 type: 'chatNotify',
+        //                 product: data.productId,
+        //                 sender: data.sentBy === "buyer" ? messageResponse.buyerId : messageResponse.sellerId
+        //             });
+
+        //             console.log("Notification Created ======>>>>", notificationCreated);
+        //         }
+
+        //     } catch (error) {
+        //         console.error("Error in sendMessage socket: ", error);
+        //         acknowledgement && acknowledgement({ error: "Failed to send message." });
+        //     }
+        // });
+
         socket.on("sendMessage", async (data, acknowledgement) => {
             try {
                 // Validate required fields

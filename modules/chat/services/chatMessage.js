@@ -7,6 +7,9 @@ module.exports = {
             .populate({ path: "buyerId", select: "name email profileImage avgRating status socketId socketStatus  firebaseToken mobileNumber countryCode" })
             .populate({ path: "sellerId", select: "name email profileImage avgRating status socketId socketStatus  firebaseToken mobileNumber countryCode" });
     },
+    findOneUnread: async (data) => {
+        return await chatMessageModel.findOne(data);
+    },
     find: async (data) => {
         return await chatMessageModel.find(data);
     },

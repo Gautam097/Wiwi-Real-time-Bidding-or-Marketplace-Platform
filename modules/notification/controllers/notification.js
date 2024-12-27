@@ -37,6 +37,13 @@ exports.list = async (req, res) => {
             obj.status = data.status;
         }
 
+        if (data.read) {
+            obj.read = data.read
+        }
+        else {
+            obj.read = 'false'
+        }
+
         let count = await service.countData(obj);
         let aggregateList = await service.aggregateList(obj, sortByField, sortOrder, pageNo, pageSize);
 
