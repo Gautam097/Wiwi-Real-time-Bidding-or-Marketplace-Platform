@@ -5,6 +5,7 @@ const crypto = require('crypto');
 const fs = require('fs');
 const csvParser = require('csv-parser');
 const { v4: uuidv4 } = require('uuid');
+const userService = require("../modules/users/services/user");
 
 let sendErrorResponse = function (err, res) {
     return res.status(err.status_code || 200)
@@ -241,7 +242,21 @@ const replacePlaceholders = (template, placeholders) => {
     }
 };
 
+const incrementUnreadNotificationCount = async (userId) => {
+    try {
+        if (!userId) return;
+        await userService.findAndUpdate(
+            { _id: userId },
+            { $inc: { notificationUnreadCount: 1 } } // Increment by 1
+        );
+        console.log(`Unread notification count incremented for user: ${userId}`);
+    } catch (error) {
+        console.log("Error incrementing notificationUnreadCount:", error);
+    }
+}
+
 module.exports = {
+    incrementUnreadNotificationCount,
     sendErrorResponse,
     sendSuccessResponse,
     getCurrentDateAndTimeInCityTimezoneFromUTC,

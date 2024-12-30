@@ -14,14 +14,14 @@ module.exports = {
             })
             .populate({
                 path: 'buyer',
-                select: 'name role profileImage userLocation addressName userAddress avgRating',
+                select: 'name role profileImage userLocation addressName userAddress avgRating notificationUnreadCount',
             })
             .populate({
                 path: 'bids',
                 select: 'bidAmount currency currencySymbol status createdAt',
                 populate: {
                     path: "bidder",
-                    select: 'name role bidAmount profileImage userLocation addressName userAddress avgRating'
+                    select: 'name role bidAmount profileImage userLocation addressName userAddress avgRating notificationUnreadCount'
                 },
                 options: {
                     sort: { [sortByField]: sortOrder },
@@ -39,14 +39,14 @@ module.exports = {
             })
             .populate({
                 path: 'buyer',
-                select: 'name role profileImage userLocation addressName userAddress socketId socketStatus  firebaseToken avgRating'// userLocation
+                select: 'name role profileImage userLocation addressName userAddress socketId socketStatus  firebaseToken avgRating notificationUnreadCount'// userLocation
             })
             .populate({
                 path: 'bids',
                 select: 'bidAmount currency currencySymbol status createdAt',
                 populate: {
                     path: "bidder",
-                    select: 'name role bidAmount profileImage userLocation addressName userAddress socketId socketStatus firebaseToken avgRating' //userLocation
+                    select: 'name role bidAmount profileImage userLocation addressName userAddress socketId socketStatus firebaseToken avgRating notificationUnreadCount' //userLocation
                 }
             });
 
@@ -244,6 +244,7 @@ module.exports = {
                             userAddress: 1,
                             createdAt: 1,
                             avgRating: 1,
+                            notificationUnreadCount: 1,
                         },
 
                     },
@@ -313,6 +314,7 @@ module.exports = {
                         profileImage: 1,
                         userAddress: 1,
                         avgRating: 1,
+                        notificationUnreadCount: 1,
                     },
                     category: {
                         _id: 1,
@@ -331,6 +333,7 @@ module.exports = {
                             profileImage: 1,
                             userAddress: 1,
                             avgRating: 1,
+                            notificationUnreadCount: 1,
                         },
 
                     },

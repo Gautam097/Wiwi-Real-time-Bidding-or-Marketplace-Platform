@@ -10,6 +10,7 @@ const transactionService = require('../modules/transaction/services/transaction.
 const walletService = require('../modules/transaction/services/wallet.js');
 const notificationService = require('../modules/notification/services/notification.js');
 const { sendNotification } = require('../lib/notification.js');
+const utils = require('../utils/globals.js');
 
 module.exports.setupSocket = async (server, app) => {
     var io = new Server(server, { cors: { origin: '*', } });
@@ -539,6 +540,10 @@ module.exports.setupSocket = async (server, app) => {
                     });
 
                     console.log("Notification Created ======>>>>", notificationCreated);
+
+                    const unread = await utils.incrementUnreadNotificationCount(notificationCreated.user);
+
+                    console.log("message count incremented =====>>>", unread);
                 }
 
             } catch (error) {
@@ -618,6 +623,9 @@ module.exports.setupSocket = async (server, app) => {
                     });
                     console.log("Notification Data created for Seller Place Bids ====>>>", notificationCreated);
 
+                    // Increment the unread notification count for the buyer
+                    await utils.incrementUnreadNotificationCount(notificationCreated.user);
+
                     return acknowledgement && acknowledgement({ success: true, bidsData: updatedBid, message: "Bids Updated Succesfully" });
 
                 }
@@ -687,6 +695,10 @@ module.exports.setupSocket = async (server, app) => {
                     sender: data.sellerId
                 });
                 console.log("Notification Create for New Bid Received =====>>>", notificationCreated);
+
+                const increment = await utils.incrementUnreadNotificationCount(notificationCreated.user);
+
+                console.log("when seller place bid then increment count in user ===>>>", increment);
                 // Acknowledge the seller that the bid was placed successfully
                 return acknowledgement && acknowledgement({ success: true, bidsData: bid, message: "Bids Placed Succesfully" });
             }
@@ -739,6 +751,9 @@ module.exports.setupSocket = async (server, app) => {
                 });
                 console.log("Notification Data Created for bidCancelled =====>>>>", notificationCreated);
 
+                let incrementCount = await utils.incrementUnreadNotificationCount(notificationCreated.user);
+
+                console.log("incrment count when sellerCancelled bid ====>>>", incrementCount);
                 // Acknowledge the buyer that the bid was rejected successfully
                 return acknowledgement && acknowledgement({ success: true, bidData: bid, message: __("YOUR_BID_HAS_BEEN_CANCELLED") });
 
@@ -895,6 +910,8 @@ module.exports.setupSocket = async (server, app) => {
                     sender: bid.receiver._id,
                 });
                 console.log("Notification Data Created in bidReject ====>>>", notificationCreated);
+
+                await utils.incrementUnreadNotificationCount(notificationCreated.user);
                 // Acknowledge the buyer that the bid was rejected successfully
                 return acknowledgement && acknowledgement({ success: true, bidData: bid, message: __("YOUR_BID_HAS_BEEN_REJECTED") });
 
@@ -954,6 +971,7 @@ module.exports.setupSocket = async (server, app) => {
 
                 console.log("Notification Data created in order Status updated by Seller ====>>>", notificationCreated);
 
+                await utils.incrementUnreadNotificationCount(notificationCreated.user);
                 // Acknowledge the buyer that the order status was updated successfully
                 return acknowledgement && acknowledgement({ success: true, orderData: updatedOrder, message: __("ORDER_STATUS_UPDATED_SUCCESSFULLY") });
 
@@ -1054,6 +1072,7 @@ module.exports.setupSocket = async (server, app) => {
                 });
 
                 console.log("Notification Data created in order Status updated by Buyer ====>>>", notificationCreated);
+                await utils.incrementUnreadNotificationCount(notificationCreated.user);
                 // Acknowledge success
                 return acknowledgement && acknowledgement({
                     success: true,

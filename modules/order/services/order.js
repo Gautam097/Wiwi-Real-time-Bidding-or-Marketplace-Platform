@@ -23,11 +23,11 @@ module.exports = {
             })
             .populate({
                 path: 'buyer',
-                select: 'name role profileImage userAddress addressName firebaseToken userLocation socketId socketConnectedAt socketStatus'
+                select: 'name role profileImage userAddress addressName firebaseToken userLocation socketId socketConnectedAt socketStatus avgRating notificationUnreadCount'
             })
             .populate({
                 path: 'seller',
-                select: 'name role profileImage userAddress addressName firebaseToken userLocation socketId socketConnectedAt socketStatus'
+                select: 'name role profileImage userAddress addressName firebaseToken userLocation socketId socketConnectedAt socketStatus avgRating notificationUnreadCount'
             })
         // .populate({
         //     path: 'paymentMethod',
@@ -154,6 +154,7 @@ module.exports = {
                         avgRating: 1,
                         walletBalance: 1,
                         userAddress: 1,
+                        notificationUnreadCount: 1,
                     },
                     seller: {
                         name: 1,
@@ -161,7 +162,8 @@ module.exports = {
                         mobileNumber: 1,
                         avgRating: 1,
                         profileImage: 1,
-                        walletBalance: 1
+                        walletBalance: 1,
+                        notificationUnreadCount: 1,
                     },
                     productCategory: {
                         name: 1,

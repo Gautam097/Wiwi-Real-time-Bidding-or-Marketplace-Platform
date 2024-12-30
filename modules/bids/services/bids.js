@@ -18,8 +18,8 @@ module.exports = {
                     model: 'category'   // Model to use for population
                 }
             })
-            .populate({ path: 'bidder', select: "name email profileImage status socketId socketStatus  firebaseToken mobileNumber countryCode avgRating" })
-            .populate({ path: 'receiver', select: "name email profileImage status socketId socketStatus  firebaseToken mobileNumber countryCode avgRating" });
+            .populate({ path: 'bidder', select: "name email profileImage status socketId socketStatus  firebaseToken mobileNumber countryCode avgRating notificationUnreadCount" })
+            .populate({ path: 'receiver', select: "name email profileImage status socketId socketStatus  firebaseToken mobileNumber countryCode avgRating notificationUnreadCount" });
     },
     find: async (data) => {
         return await bidModel.find(data)
@@ -39,7 +39,7 @@ module.exports = {
     },
     updateById: async (id, data) => {
         return await bidModel.findByIdAndUpdate(id, data, { new: true, upsert: true })
-            .populate({ path: 'receiver', select: "name email profileImage status socketId socketStatus  firebaseToken mobileNumber countryCode avgRating" })
+            .populate({ path: 'receiver', select: "name email profileImage status socketId socketStatus  firebaseToken mobileNumber countryCode avgRating notificationUnreadCount" })
             .populate('product');
     },
     findAndUpdate: async (find, data) => {
@@ -52,7 +52,7 @@ module.exports = {
                     populate: ({
                         path: 'bidder',
                         model: 'user',
-                        select: "name email profileImage status socketId socketStatus  firebaseToken mobileNumber countryCode avgRating"
+                        select: "name email profileImage status socketId socketStatus  firebaseToken mobileNumber countryCode avgRating notificationUnreadCount"
                     })
                 }
             }).lean();
@@ -246,6 +246,7 @@ module.exports = {
                         role: 1,
                         firebaseToken: 1,
                         avgRating: 1,
+                        notificationUnreadCount: 1,
                         userAddress: 1,
                         userLocation: 1,
                         addressName: 1,
@@ -258,6 +259,7 @@ module.exports = {
                         status: 1,
                         role: 1,
                         avgRating: 1,
+                        notificationUnreadCount: 1,
                         firebaseToken: 1,
                         userAddress: 1,
                         userLocation: 1,

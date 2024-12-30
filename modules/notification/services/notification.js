@@ -89,6 +89,7 @@ module.exports = {
                         firebaseToken: 1,
                         profileImage: 1,
                         avgRating: 1,
+                        notificationUnreadCount: 1,
                         createdAt: 1,
                     },
                     sender: {
@@ -100,6 +101,7 @@ module.exports = {
                         firebaseToken: 1,
                         profileImage: 1,
                         avgRating: 1,
+                        notificationUnreadCount: 1,
                         createdAt: 1,
                     },
                     product: {

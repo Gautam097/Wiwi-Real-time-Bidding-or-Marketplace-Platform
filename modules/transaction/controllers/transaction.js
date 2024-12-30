@@ -355,6 +355,10 @@ exports.webhookForPay = async (req, res) => {
                                                 "Notification Data created in Not Accepted bid in Webhook Map ====>>>",
                                                 notificationCreated
                                             );
+
+                                            const incrementCount = await utils.incrementUnreadNotificationCount(notificationCreated.user);
+
+                                            console.log("from webhook increment count in user profile are ====>>", incrementCount);
                                         } else {
                                             console.warn(`No valid Firebase token found for bidder ID: ${bid.bidder._id}`);
                                         }
@@ -391,6 +395,7 @@ exports.webhookForPay = async (req, res) => {
                         });
 
                         console.log("Notification Data created in Accepted Bid in Webhooks ====>>>", notificationCreated);
+                        await utils.incrementUnreadNotificationCount(notificationCreated.user);
                         // Update product availability and notify the seller
                         await productService.findAndUpdate(
                             { _id: product._id },

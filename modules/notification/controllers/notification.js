@@ -1,6 +1,7 @@
 'use strict'
 const utils = require('../../../utils/globals');
 const service = require('../services/notification');
+const userService = require('../../users/services/user');
 const logger = require('../../../config/logger');
 
 exports.list = async (req, res) => {
@@ -11,10 +12,11 @@ exports.list = async (req, res) => {
         let sortByField = data.orderBy || "createdAt";
         let sortOrder = data.order || -1;
         let pageNo = data.pageNo || 1;
+        let userId = req.user._id;
 
         let obj = {};
 
-        obj.user = req.user._id;
+        obj.user = userId;
 
         if (data.fieldName && data.fieldValue) {
             obj[data.fieldName] = { $regex: data.fieldValue || '', $options: 'i' };
@@ -49,6 +51,14 @@ exports.list = async (req, res) => {
 
         if (aggregateList.length == 0) {
             return utils.sendSuccessResponse({ message: __("NOTIFICATION_LIST_EMPTY"), data: [], count: 0 }, res);
+        }
+        else {
+            // Reset unread notification count
+            let updatedNotiCount = await userService.findAndUpdate(
+                { _id: userId },
+                { $set: { notificationUnreadCount: 0 } }
+            );
+            console.log("updated notification when user list all data of notification====>>> ", updatedNotiCount);
         }
         return utils.sendSuccessResponse({ message: __("NOTIFICATION_LIST_SUCCESS"), data: aggregateList, count: count }, res);
     } catch (error) {

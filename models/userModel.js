@@ -1,4 +1,5 @@
 const mongoose = require("mongoose");
+const notification = require("../modules/notification/services/notification");
 
 let userSchema = mongoose.Schema(
     {
@@ -50,6 +51,7 @@ let userSchema = mongoose.Schema(
         //Google Lens Token
         googleLensToken: { type: String, default: null },
         avgRating: { type: Number, default: 0 },
+        notificationUnreadCount: { type: Number, default: 0 }, // this is for notification unreadCount when any notification created for individual user
 
     },
     {

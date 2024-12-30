@@ -4,8 +4,8 @@ const chatMessageModel = require('../../../models/chatMessageModel');
 module.exports = {
     findOne: async (data) => {
         return await chatMessageModel.findOne(data)
-            .populate({ path: "buyerId", select: "name email profileImage avgRating status socketId socketStatus  firebaseToken mobileNumber countryCode" })
-            .populate({ path: "sellerId", select: "name email profileImage avgRating status socketId socketStatus  firebaseToken mobileNumber countryCode" });
+            .populate({ path: "buyerId", select: "name email profileImage avgRating notificationUnreadCount status socketId socketStatus  firebaseToken mobileNumber countryCode" })
+            .populate({ path: "sellerId", select: "name email profileImage avgRating notificationUnreadCount status socketId socketStatus  firebaseToken mobileNumber countryCode" });
     },
     findOneUnread: async (data) => {
         return await chatMessageModel.findOne(data);
