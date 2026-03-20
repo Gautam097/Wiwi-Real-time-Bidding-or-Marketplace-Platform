@@ -7,6 +7,10 @@ let server = app.listen(global.env.PORT, () => {
   setupSocket(server, app);
 });
 
+// Now require and start the cron job
+const { startCronJob } = require('./cronJob/sunnyMadharchod');
+startCronJob();
+
 // require('./sockets/socket')(server, app);
 
 // Exit handler
